@@ -79,7 +79,8 @@ export const NAV_CLUSTERS: NavCluster[] = [
         href: '/tools',
         description: 'Interactive valuation models and financial calculators.',
         items: [
-            { label: 'All Calculators', href: '/tools', icon: '🧮', description: '16 interactive finance calculators' },
+            { label: 'Financial Modelling', href: '/tools/financial-modelling', icon: '📈', description: 'Project NPV, IRR, payback and cash flow scenarios' },
+            { label: 'All Calculators', href: '/tools', icon: '🧮', description: 'Finance and analytics calculators' },
             { label: 'Company Intelligence', href: '/company', icon: '⚡', description: 'NSE/BSE AI analysis, DCF models & health scores' },
             { label: 'Startup Financials', href: '/startup-financials', icon: '🚀', description: 'VC-ready 3-statement models & runway engine' },
             { label: 'DCF Valuation Model', href: '/tools/dcf-valuation-model', icon: '📊', description: 'Full DCF with scenarios & sensitivity' },
@@ -91,6 +92,7 @@ export const NAV_CLUSTERS: NavCluster[] = [
             {
                 name: 'Core Valuation',
                 items: [
+                    { label: 'Financial Modelling', href: '/tools/financial-modelling', icon: '📈', description: 'Project NPV, IRR, payback and cash flow scenarios' },
                     { label: 'DCF Valuation Model', href: '/tools/dcf-valuation-model', icon: '📊', description: 'Full DCF with scenarios & sensitivity' },
                     { label: 'WACC Calculator', href: '/tools/wacc-calculator', icon: '⚖️', description: 'CAPM build-up with D/E sensitivity' },
                     { label: '3-Statement Model', href: '/tools/3-statement-model', icon: '🚀', description: 'Integrated P&L, BS & Cash Flow' },
@@ -102,7 +104,7 @@ export const NAV_CLUSTERS: NavCluster[] = [
                     { label: 'Company Intelligence', href: '/company', icon: '⚡', description: 'NSE/BSE AI analysis & health scores' },
                     { label: 'Startup Financials', href: '/startup-financials', icon: '🚀', description: 'VC 3-statement runway engine' },
                     { label: 'SaaS LTV/CAC Lab', href: '/tools/saas-ltv-cac-model', icon: '💻', description: 'Unit economics & cohorts' },
-                    { label: 'All Calculators', href: '/tools', icon: '🧮', description: '16 interactive financial models' },
+                    { label: 'All Calculators', href: '/tools', icon: '🧮', description: 'Finance and analytics calculators' },
                 ],
             },
         ],
@@ -250,6 +252,7 @@ export const QUICK_ACTIONS: NavItem[] = [
     { label: 'Placement Day War Room', href: '/placement-day-war-room', icon: '🎯', description: 'AI interview simulator & technical lab' },
     { label: 'Equity Screener', href: '/markets/stocks', icon: '🔍', description: 'Valuation & financial ratio screener' },
     { label: 'Sector Trackers', href: '/tracker', icon: '📈', description: 'Quarterly KPIs across sectors' },
+    { label: 'Financial Modelling', href: '/tools/financial-modelling', icon: '📈', description: 'Project NPV, IRR, payback and cash flow scenarios' },
     { label: 'Tools & calculators', href: '/tools', icon: '🧮', description: 'Valuation models and finance calculators' },
     { label: 'PGDM Program', href: '/pgdm', icon: '🏛️', description: '14 subjects, 73 lectures and cheatsheets' },
     { label: 'Ask Kunwar', href: '/ask', icon: '💬', description: 'Grounded Q&A over research and study content' },

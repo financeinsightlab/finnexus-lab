@@ -28,6 +28,11 @@ export const FALLBACK_VISUAL: CalculatorVisualMeta = {
 };
 
 export const CALCULATOR_VISUALS: Record<string, CalculatorVisualMeta> = {
+  'financial-modelling': {
+    ...FALLBACK_VISUAL, slug: 'financial-modelling', src: '/cards/project-appraisal.svg',
+    alt: 'Five annual receipts recovering the initial project investment over time',
+    category: 'Financial Model', badge: 'Project appraisal', highlights: ['NPV', 'IRR', 'Discounted payback'],
+  },
   'dcf-valuation-model': {
     slug: 'dcf-valuation-model',
     src: '/card-dcf-model.png',

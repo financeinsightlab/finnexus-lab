@@ -13,8 +13,8 @@ export default function ToolsPage() {
   return (
     <>
       <ToolsSubNav
-        title="Financial Modelling & Analytics Hub"
-        subtitle="16+ interactive valuation models, DCF engines, 3-statement projections, and venture unit economics."
+        title="Financial modelling &amp; analytics"
+        subtitle="Find a calculator by name, or choose a category to narrow the list."
       />
       <ToolsHubClient
         topSlot={<PromotionSlot slot="TOOL_SECTION" path="/tools" />}

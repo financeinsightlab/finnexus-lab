@@ -66,8 +66,8 @@ export default async function StructuredCoursePage({ params }: Props) {
       <header className="relative overflow-hidden border-b border-white/5 bg-brand-navy py-12 text-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-            <Link href="/study" className="hover:text-teal-300">Study Material</Link><span>/</span>
-            <Link href="/study/course" className="hover:text-teal-300">Skill Academy &amp; Analyst Levels</Link><span>/</span>
+            <Link prefetch={false} href="/study" className="hover:text-teal-300">Study Material</Link><span>/</span>
+            <Link prefetch={false} href="/study/course" className="hover:text-teal-300">Skill Academy &amp; Analyst Levels</Link><span>/</span>
             <span aria-current="page" className="text-white">{course.title}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-3">
@@ -89,6 +89,14 @@ export default async function StructuredCoursePage({ params }: Props) {
           </div>
         </div>
       </header>
+
+      {course.slug === 'academy-capital-budgeting' && (
+        <div className="mx-auto mt-6 max-w-5xl px-4 sm:px-6 lg:px-8">
+          <Link href="/tools/financial-modelling" prefetch={false} className="block rounded-xl bg-teal-100 px-5 py-4 text-teal-950 font-semibold hover:bg-teal-200">
+            Apply the lesson in the project cash flow model →
+          </Link>
+        </div>
+      )}
 
       {course.slug === 'academy-power-bi' && (
         <div className="mx-auto mt-6 max-w-5xl px-4 sm:px-6 lg:px-8">

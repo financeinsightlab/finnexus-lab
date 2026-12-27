@@ -36,6 +36,14 @@ describe('navigation model', () => {
         expect(hrefs).toContain('/predictions/ledger');
     });
 
+    it('connects the modelling lab to desktop, mobile and search', () => {
+        const hub = NAV_CLUSTERS.find(c => c.id === 'tools')!;
+        const entries = [hub.items, hub.groups!.flatMap(g => g.items), QUICK_ACTIONS];
+        for (const list of entries) {
+            expect(list.filter(item => item.href === '/tools/financial-modelling')).toHaveLength(1);
+        }
+    });
+
     it('quick actions are unique and internal', () => {
         const hrefs = QUICK_ACTIONS.map((i) => i.href);
         expect(new Set(hrefs).size).toBe(hrefs.length);

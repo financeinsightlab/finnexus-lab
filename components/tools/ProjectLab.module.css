@@ -1,0 +1,65 @@
+.lab {
+  --accent:#086c60; --ink:#0d2938; --muted:#49616b; --paper:#fff; --rule:#d7e3e2; --wash:#edf8f4;
+  color:var(--ink);max-width:1230px; margin:0 auto; padding:0 clamp(16px,3vw,44px) 56px; font-size:15px
+}
+:global(.dark) .lab { --accent:#73e7cc; --ink:#f0fafc; --muted:#b0c7d1; --paper:#112331; --rule:#304659; --wash:#133837 }
+.crumb,.heading,.heading button,.resources strong {display:flex;align-items:center;gap:8px}
+.crumb { flex-wrap:wrap; font-size:13px; color:var(--muted);padding:6px 0 25px }
+.crumb a { color:var(--accent) }
+.crumb a:hover { text-decoration:underline }
+.intro { margin-bottom:26px }
+.intro p:first-child { font:500 12px var(--font-mono),monospace;letter-spacing:.13em;text-transform:uppercase; color:var(--accent) }
+.intro h1 { color:var(--ink);font:600 clamp(34px,4vw,55px)/1.12 var(--font-serif), Georgia,serif;letter-spacing:-.04em; margin:9px 0 11px }
+.intro p:last-child,.inputs p,.method p {color:var(--muted);line-height:1.6}
+.intro p:last-child {max-width:73ch;font-size:16px}
+.workspace { display:grid; grid-template-columns:1fr 1.12fr; gap:20px; align-items:stretch }
+.inputs,.results,.sheet,.method,.resources a,.scenarios button {border-radius:16px; border:1px solid var(--rule); background:var(--paper); min-width:0; box-shadow:0 4px 16px #14232c05 }
+.inputs,.results { padding:clamp(18px,2vw,28px) }
+.inputs p,.results p { font-size:14px }
+.inputs p { margin:10px 0 17px }
+.heading {justify-content:space-between; flex-wrap:wrap}
+.heading button {font-size:13px;color:var(--accent);font-weight:650; padding:7px 0}
+.lab h2,.lab h3 {font-family:var(--font-inter),sans-serif; font-size:21px;color:var(--ink);font-weight:650;letter-spacing:-.035em;line-height:1.32}
+.lab h3 {font-size:16px; margin-top:22px;letter-spacing:-.015em}
+.pair,.flows {display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.flows {grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+.field {display:flex;flex-direction:column;gap:5px;min-width:0; font-size:13px;font-weight:600}
+.box { display:flex; position:relative; align-items:center }
+.box small {position:absolute;right:10px;font-size:11px;color:var(--muted);pointer-events:none}
+.box input { appearance:textfield; width:100%; min-width:0; color:var(--ink); border-radius:9px; border:1px solid var(--rule); font-size:16px; font-weight:500; font-variant-numeric:tabular-nums; background:var(--paper); padding:10px 33px 10px 11px; min-height:46px }
+.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button {appearance:none;margin:0}
+.box input:focus {outline:2px solid var(--accent);outline-offset:1px}
+.box input[aria-invalid=true] {border-color:#da5d48}
+.error { color:#b53121;font-size:12px }
+:global(.dark) .error { color:#ffa49b }
+.inputs p.local {border-top:1px solid var(--rule);padding-top:14px; margin:18px 0 0;font-size:12px}
+.results { background:linear-gradient(125deg,#103444,#071d2c);color:#fff; border-color:#2e5668; display:flex;flex-direction:column;justify-content:space-between }
+.numbers {display:flex;flex-wrap:wrap; gap:15px; justify-content:space-between;margin-top:21px;font-size:12px;color:#c6dbe3}
+.numbers strong {display:block; color:white;font-size:clamp(18px,1.75vw,26px);font-weight:600;letter-spacing:-.035em; line-height:1.5; overflow-wrap:anywhere}
+.numbers div:first-child strong { color:#8bf4da }
+.results p { color:#c5d8e1; margin-top:16px; line-height:1.55; font-size:13px }
+.section {margin-top:34px;min-width:0}
+.scenarios,.resources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:14px; margin-top:15px}
+.scenarios button,.resources a { padding:18px 20px; text-align:left; display:flex; flex-direction:column; align-items:stretch;justify-content:space-between;gap:7px; border-radius:12px; transition:border-color .15s; overflow-wrap:anywhere }
+.scenarios button[aria-pressed=true] { border-color:var(--accent);background:var(--wash);box-shadow: inset 0 0 0 1px var(--accent) }
+.scenarios button:hover,.resources a:hover {border-color:var(--accent)}
+.scenarios span,.resources span {font-size:13px;color:var(--muted)}
+.scenarios strong { font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em }
+.resources strong { color:var(--accent); font-size:15px;justify-content:space-between }
+.resources svg { flex-shrink:0 }
+.heading .export { background:var(--accent);color:var(--paper);padding:11px 16px;border-radius:9px }
+.sheet {overflow-x:auto;margin-top:14px}
+.sheet table { border-collapse:collapse; width:100%; text-align:right;white-space:nowrap }
+.sheet caption {text-align:left;padding:13px 18px;color:var(--muted);font-size:13px}
+.sheet td,.sheet th {padding:13px 18px;border-top:1px solid var(--rule);font-size:14px;background:var(--paper); color:var(--ink); text-align:right}
+.sheet th {font-weight:600;font-size:13px}
+.sheet td {font-family:var(--font-mono),monospace}
+.sheet thead th,.sheet tr:last-child td {background:var(--wash)}
+.sheet th:first-child { position:sticky; left:0; text-align:left }
+.method {margin-top:22px;padding:17px 21px}
+.method summary {cursor:pointer; font-weight:650; color:var(--ink)}
+.method p {margin-top:13px;font-size:14px;max-width:88ch}
+.method code {color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:1130px) { .workspace{ grid-template-columns:1fr } .results {display:grid;grid-template-columns:minmax(0,1fr)} .results svg{max-height:260px} .lab{max-width:830px} }
+@media(max-width:820px) { .scenarios,.resources{grid-template-columns:1fr} .scenarios button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;padding:14px 16px} .scenarios button span:last-child{grid-column:1/-1} .scenarios strong{font-size:18px} }
+@media(max-width:540px) { .pair,.flows{gap:12px;grid-template-columns:1fr 1fr} .crumb {padding-bottom:18px;font-size:12px} .lab h2 {font-size:19px} .intro p:last-child {font-size:15px} .numbers{display:grid;gap:12px;grid-template-columns:1fr 1fr} .numbers div:first-child{grid-column:1/-1} .numbers strong{font-size:21px} .numbers div:first-child strong{font-size:26px} .results,.inputs{padding:16px} .field{font-size:12px} }

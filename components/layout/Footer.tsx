@@ -127,7 +127,7 @@ export default function Footer() {
                   <ul className="space-y-3">
                     {enquiryTopics.map((item) => (
                       <li key={item.name}>
-                        <Link href={item.href} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
+                        <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
                           <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                           {item.name}
                         </Link>
@@ -142,7 +142,7 @@ export default function Footer() {
                     <ul className="space-y-2.5">
                       {transparencyTopics.map((item) => (
                         <li key={item.name}>
-                          <Link href={item.href} className="group flex items-center gap-2 text-xs text-content-secondary transition-colors hover:text-content-primary">
+                          <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-xs text-content-secondary transition-colors hover:text-content-primary">
                             <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                             {item.name}
                           </Link>
@@ -161,7 +161,7 @@ export default function Footer() {
                     <ul className="space-y-3">
                       {cluster.items.map((item) => (
                         <li key={`${cluster.id}-${item.href}`}>
-                          <Link href={item.href} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
+                          <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
                             <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                             {item.label}
                           </Link>
@@ -178,7 +178,7 @@ export default function Footer() {
                   <ul className="space-y-3">
                     {policies.map((item) => (
                       <li key={item.name}>
-                        <Link href={item.href} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
+                        <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
                           <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                           {item.name}
                         </Link>

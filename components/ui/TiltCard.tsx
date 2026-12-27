@@ -1,7 +1,8 @@
 // FILE: components/ui/TiltCard.tsx
 'use client'
 
-import { ReactNode, useRef, useCallback, useState } from 'react'
+import { ReactNode, useRef, useCallback } from 'react'
+import { useReducedMotion } from './useReducedMotion'
 
 interface TiltCardProps {
   children: ReactNode
@@ -27,14 +28,7 @@ export default function TiltCard({
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
-  const [reduced, setReduced] = useState(false)
-
-  // Check reduced-motion preference once on mount
-  useState(() => {
-    if (typeof window !== 'undefined') {
-      setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    }
-  })
+  const reduced = useReducedMotion()
 
   const handleMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {

@@ -1,0 +1,34 @@
+.cases {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #061a25;
+  border: 1px solid #294654;
+}
+.cases button {
+  flex: 1;
+  color: #bdd3dc;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 9px 3px;
+  min-height: 40px;
+  background: transparent;
+  border-radius: 8px;
+  transition: background .16s, color .16s;
+}
+.cases button:hover { color: #fff; background: #183b48 }
+.cases button[aria-pressed=true] { color: #052928; background: #83efd5; font-weight: 700 }
+.cases button:focus-visible { outline: 2px solid #ffc276; outline-offset: 1px }
+.chart { padding-top: 18px }
+.chart svg { display:block; width:100%; overflow: visible; font-family: var(--font-mono), monospace }
+.legend { display:flex; gap: 16px; align-items:center; color:#d3e2e6; font-size: 12px; margin-bottom: 13px }
+.legend span { display:inline-flex; align-items:center; gap:6px }
+.legend span::before { content:""; width:15px; border-top: 2px dashed #ffc276 }
+.legend span:nth-child(2)::before { border-top: 3px solid #61efd0 }
+.legend small { margin-left:auto; font-size:11px; color:#b3cbd5 }
+@media (max-width:560px) {
+  .legend { gap: 9px; font-size:11px; flex-wrap:wrap }
+  .legend span::before { width:11px }
+  .cases button { font-size:12px }
+}

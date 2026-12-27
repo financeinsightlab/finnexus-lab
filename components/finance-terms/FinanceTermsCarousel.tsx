@@ -270,7 +270,7 @@ export default function FinanceTermsCarousel({
             </p>
           </div>
           {showExploreLink && (
-            <Link
+            <Link prefetch={false}
               href="/finance-terms"
               className="inline-flex min-h-10 shrink-0 items-center gap-2 self-start rounded-xl border border-border bg-card/80 px-4 py-2 text-xs font-bold text-foreground shadow-sm transition-all hover:border-teal-500/50 hover:text-brand-hover dark:hover:text-brand-hover sm:self-auto"
             >
@@ -527,7 +527,7 @@ export default function FinanceTermsCarousel({
 
               {/* Footer Row: Full Article Link & Controls */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/50 pt-5">
-                <Link
+                <Link prefetch={false}
                   href={`/finance-terms/${current.slug}`}
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-600 dark:text-teal-400 underline-offset-4 hover:underline"
                 >

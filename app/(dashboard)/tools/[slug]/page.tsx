@@ -124,13 +124,16 @@ export default async function CalculatorPage({ params }: PageProps) {
       <header className="border-b border-border bg-gradient-to-b from-card via-card to-background pt-8 pb-8">
         <div className="wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-4">
             <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
             <span aria-hidden="true">/</span>
             <Link href="/tools" className="hover:text-foreground transition-colors">Calculators &amp; Models</Link>
             <span aria-hidden="true">/</span>
             <span className="text-foreground font-medium truncate max-w-[200px] sm:max-w-none">{tool?.title}</span>
           </nav>
+          <Link href="/tools/financial-modelling" prefetch={false} className="inline-block mb-4 text-sm font-semibold text-teal-700 dark:text-teal-300 hover:underline">
+            Open financial modelling lab →
+          </Link>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex-1 max-w-3xl">
@@ -169,7 +172,7 @@ export default async function CalculatorPage({ params }: PageProps) {
                   {relatedCalculators.map((rel) => (
                     <Link
                       key={rel.slug}
-                      href={`/tools/${rel.slug}`}
+                      href={`/tools/${rel.slug}`} prefetch={false}
                       className="px-2.5 py-1 rounded-md bg-muted/70 hover:bg-muted text-foreground border border-border/80 transition-colors"
                     >
                       {rel.title.split('—')[0].trim()} →
