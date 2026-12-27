@@ -3,8 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
-  GraduationCap, BookOpen, Clock3, Layers, Target, ListTree, Library,
-  PlayCircle, Construction, ChevronRight, FlaskConical,
+  GraduationCap, BookOpen, Clock3, Target, ListTree, Library,
+  Construction, ChevronRight, FlaskConical,
 } from 'lucide-react';
 import { SUBJECTS, getSubject } from '@/lib/pgdm/curriculum';
 import { QUIZZES } from '@/lib/pgdm/quizzes';
@@ -201,6 +201,11 @@ export default async function SubjectPage({ params }: PageProps) {
 
       <PromotionRailLayout path={`/pgdm/${subject.slug}`} tags={[subject.track, meta.label]}>
         <main className="content-page py-10 space-y-10">
+        {subject.slug === 'financial-modeling-valuation' && (
+          <Link href="/tools/financial-modelling" prefetch={false} className="block p-5 rounded-xl bg-teal-100 text-teal-950 font-semibold hover:bg-teal-200">
+            Practise NPV, IRR and project payback in the financial modelling lab →
+          </Link>
+        )}
           {/* Promotion slot: CONTENT_TOP */}
           <PromotionSlot slot="CONTENT_TOP" path={`/pgdm/${subject.slug}`} tags={[subject.track, meta.label]} className="w-full" />
         {/* ── COURSE OUTCOMES ── */}

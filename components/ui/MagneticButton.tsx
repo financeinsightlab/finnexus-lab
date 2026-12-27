@@ -1,7 +1,8 @@
 // FILE: components/ui/MagneticButton.tsx
 'use client'
 
-import { ReactNode, useRef, useCallback, useState } from 'react'
+import { ReactNode, useRef, useCallback } from 'react'
+import { useReducedMotion } from './useReducedMotion'
 
 interface MagneticButtonProps {
   children: ReactNode
@@ -26,13 +27,7 @@ export default function MagneticButton({
 }: MagneticButtonProps) {
   const ref = useRef<HTMLElement>(null)
   const rafRef = useRef<number | null>(null)
-  const [reduced, setReduced] = useState(false)
-
-  useState(() => {
-    if (typeof window !== 'undefined') {
-      setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    }
-  })
+  const reduced = useReducedMotion()
 
   const handleMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {

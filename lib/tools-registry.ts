@@ -14,6 +14,13 @@ export interface Tool {
 
 export const TOOLS: Tool[] = [
   {
+    id: 17, slug: 'financial-modelling', icon: '📈',
+    title: 'Financial Modelling Lab',
+    category: 'Financial Model', tool: 'Interactive', difficulty: 'Beginner', gated: false,
+    desc: 'Compare NPV, IRR and discounted payback across three scenarios for a five-year project. Export your results to CSV.',
+    includes: ['Project cash flow modeling', 'Discounted payback and IRR', 'Excel-ready CSV export'],
+  },
+  {
     id: 1,
     icon: '📊',
     title: 'DCF Valuation Model — Comprehensive',

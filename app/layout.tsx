@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     template: '%s | Kunwar Analytics'
   },
   description:
-    'Financial intelligence platform: institutional-grade research, market insights, PGDM finance & analytics courses with 73 full lectures, and 16 free calculators.',
+    'Financial intelligence platform: institutional-grade research, market insights, PGDM finance & analytics courses with 73 full lectures, and financial modelling tools.',
   keywords: [
     'financial analysis',
     'market research',

@@ -90,6 +90,14 @@ export default async function StructuredCoursePage({ params }: Props) {
         </div>
       </header>
 
+      {course.slug === 'academy-capital-budgeting' && (
+        <div className="mx-auto mt-6 max-w-5xl px-4 sm:px-6 lg:px-8">
+          <Link href="/tools/financial-modelling" prefetch={false} className="block rounded-xl bg-teal-100 px-5 py-4 text-teal-950 font-semibold hover:bg-teal-200">
+            Apply the lesson in the project cash flow model →
+          </Link>
+        </div>
+      )}
+
       {course.slug === 'academy-power-bi' && (
         <div className="mx-auto mt-6 max-w-5xl px-4 sm:px-6 lg:px-8">
           <Link href="/study/courses" prefetch={false} target="_blank" rel="noopener" className="font-semibold text-primary underline underline-offset-4">Practice in the interactive Power BI lab with audio lessons (opens in a new tab)</Link>

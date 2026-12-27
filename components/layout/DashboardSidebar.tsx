@@ -106,7 +106,7 @@ className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 o
               {collapsed ? (
                 /* Collapsed: icon links straight to the cluster landing page */
                 <Link
-                  href={cluster.href}
+                  href={cluster.href} prefetch={false}
                   aria-current={pathname === cluster.href ? 'page' : undefined}
                   title={cluster.label}
                   className={`flex items-center justify-center px-3 py-2.5 rounded-xl transition-all duration-200 ${active
@@ -144,11 +144,11 @@ className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 o
                         className="overflow-hidden ml-4 mt-1 pl-3 border-l border-border-subtle space-y-0.5"
                       >
                         {cluster.items.map((item) => {
-                          const itemActive = isActive(item.href);
+                          const itemActive = item.href === cluster.href ? pathname === item.href : isActive(item.href);
                           return (
                             <Link
                               key={`${cluster.id}-${item.href}`}
-                              href={item.href}
+                              href={item.href} prefetch={false}
                               aria-current={pathname === item.href ? 'page' : undefined}
                               className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${itemActive
                                   ? 'bg-brand-muted text-brand font-medium'

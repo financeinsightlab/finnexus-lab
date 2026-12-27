@@ -10,7 +10,7 @@ const brand = `# Kunwar Analytics — Financial Intelligence Platform
 
 > Institutional-grade financial research, market insights, and a complete PGDM
 > curriculum (Finance major + Business Analytics minor) with 73 full lectures,
-> worked examples, case studies, quizzes, cheat sheets and 16 free interactive
+> worked examples, case studies, quizzes, cheat sheets and interactive
 > calculators. The following links are public. Progress, tests and certificates may require sign-in.
 
 ## Core sections
@@ -27,7 +27,7 @@ const brand = `# Kunwar Analytics — Financial Intelligence Platform
 - [Research library](${BASE}/research) — institutional market reports
 - [Strategic insights](${BASE}/insights) — market briefs and executive notes
 - [Data Lab](${BASE}/data-lab) — interactive dashboards and downloadable datasets
-- [Tools](${BASE}/tools) — 16 free interactive finance & analytics calculators
+- [Tools](${BASE}/tools) — Free and Pro financial modelling and analytics tools
 - [Study material](${BASE}/study) — structured notes, courses and placement prep
 - [Trackers](${BASE}/tracker) — live Indian sector metrics (quick commerce, fintech, EV)
 - [About](${BASE}/about) · [Contact](${BASE}/contact) · [Services](${BASE}/services) · [Pricing](${BASE}/pricing)

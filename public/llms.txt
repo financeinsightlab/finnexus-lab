@@ -2,7 +2,7 @@
 
 > Institutional-grade financial research, market insights, and a complete PGDM
 > curriculum (Finance major + Business Analytics minor) with 73 full lectures,
-> worked examples, case studies, quizzes, cheat sheets and 16 free interactive
+> worked examples, case studies, quizzes, cheat sheets and interactive
 > calculators. The following links are public. Progress, tests and certificates may require sign-in.
 
 ## Core sections
@@ -19,7 +19,7 @@
 - [Research library](https://kunwaranalytics.in/research) — institutional market reports
 - [Strategic insights](https://kunwaranalytics.in/insights) — market briefs and executive notes
 - [Data Lab](https://kunwaranalytics.in/data-lab) — interactive dashboards and downloadable datasets
-- [Tools](https://kunwaranalytics.in/tools) — 16 free interactive finance & analytics calculators
+- [Tools](https://kunwaranalytics.in/tools) — Free and Pro financial modelling and analytics tools
 - [Study material](https://kunwaranalytics.in/study) — structured notes, courses and placement prep
 - [Trackers](https://kunwaranalytics.in/tracker) — live Indian sector metrics (quick commerce, fintech, EV)
 - [About](https://kunwaranalytics.in/about) · [Contact](https://kunwaranalytics.in/contact) · [Services](https://kunwaranalytics.in/services) · [Pricing](https://kunwaranalytics.in/pricing)
@@ -248,6 +248,7 @@ Lectures:
 
 ## Interactive calculators
 
+- [Financial Modelling Lab](https://kunwaranalytics.in/tools/financial-modelling) — Compare NPV, IRR and discounted payback across three scenarios for a five-year project. Export your results to CSV.
 - [DCF Valuation Model — Comprehensive](https://kunwaranalytics.in/tools/dcf-valuation-model) — Full DCF model with 3 scenarios, sensitivity analysis, and WACC calculator.
 - [Startup 3-Statement Financial Model](https://kunwaranalytics.in/tools/3-statement-model) — Complete financial model for early-stage companies.
 - [Market Sizing Framework (TAM/SAM/SOM)](https://kunwaranalytics.in/tools/market-sizing-framework) — Templates for market size estimation and analysis.

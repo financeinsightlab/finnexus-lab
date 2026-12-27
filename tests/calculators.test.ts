@@ -387,7 +387,10 @@ describe('10. Calculator Visual Registry & Asset Integrity', () => {
     const { TOOLS } = await import('../lib/tools-registry');
     const { CALCULATOR_VISUALS, FALLBACK_VISUAL } = await import('../lib/tool-images');
 
-    expect(TOOLS.length).toBe(16);
+    expect(TOOLS.length).toBe(17);
+    expect(new Set(TOOLS.map(t => t.slug)).size).toBe(TOOLS.length);
+    expect(new Set(TOOLS.map(t => t.id)).size).toBe(TOOLS.length);
+    expect(TOOLS.find(t => t.slug === 'financial-modelling')?.gated).toBe(false);
 
     // Verify fallback asset
     const fallbackPath = path.join(process.cwd(), 'public', FALLBACK_VISUAL.src);

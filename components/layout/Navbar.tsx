@@ -74,8 +74,8 @@ function ThemeToggle() {
 
 function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" onClick={onClick} className="flex items-center group shrink-0">
-      <span className="text-base sm:text-lg font-bold text-content-primary group-hover:text-brand transition-colors duration-200">
+    <Link prefetch={false} href="/" onClick={onClick} className="flex items-center group shrink-0">
+      <span className="text-base max-[370px]:text-[13px] sm:text-lg font-bold text-content-primary group-hover:text-brand transition-colors duration-200">
         Kunwar<span className="text-brand">Analytics</span>
       </span>
     </Link>
@@ -110,6 +110,7 @@ export default function Navbar() {
     return () => document.body.removeAttribute('data-public-navigation-open');
   }, [mobileOpen]);
 
+  const itemActive = (href: string, parent: string) => href === parent ? pathname === href : isNavActive(pathname, href);
   const isActive = (href: string) => isNavActive(pathname, href);
 
   const clusterActive = (cluster: NavCluster) =>
@@ -185,7 +186,7 @@ export default function Navbar() {
       </a>
 
       <header className="fixed top-0 inset-x-0 z-50 h-16 glass-cinema border-b border-border-subtle shadow-depth-1">
-        <nav className="h-full max-w-[1400px] mx-auto px-2 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+        <nav className="h-full max-w-[1400px] mx-auto px-2 sm:px-6 lg:px-8 flex items-center justify-between gap-1 sm:gap-4">
 
           {/* ── LOGO ── */}
           <Logo />
@@ -201,14 +202,13 @@ export default function Navbar() {
               >
                 <Link
                   ref={(element) => { clusterTriggerRefs.current[cluster.id] = element; }}
-                  href={cluster.href}
+                  href={cluster.href} prefetch={false}
                   onFocus={() => setOpenCluster(cluster.id)}
                   aria-expanded={openCluster === cluster.id}
                   aria-controls={`nav-cluster-menu-${cluster.id}`}
                   aria-current={pathname === cluster.href ? 'page' : undefined}
                   className={clusterButtonClass(cluster)}
                 >
-                  <span className="text-sm opacity-75">{cluster.icon}</span>
                   {cluster.label}
                   <ChevronDown open={openCluster === cluster.id} />
                   <span className="absolute inset-x-2 bottom-0.5 h-px bg-gradient-to-r from-teal-500/0 via-teal-500 to-teal-500/0 scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
@@ -249,18 +249,18 @@ export default function Navbar() {
                               {group.items.map((item) => (
                                 <Link
                                   key={`${cluster.id}-${item.href}`}
-                                  href={item.href}
+                                  href={item.href} prefetch={false}
                                   aria-current={pathname === item.href ? 'page' : undefined}
                                   onClick={() => setOpenCluster(null)}
                                   className={`flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors group/item ${
-                                    isActive(item.href) ? 'bg-brand-muted text-brand' : 'hover:bg-accent'
+                                    itemActive(item.href, cluster.href) ? 'bg-brand-muted text-brand' : 'hover:bg-accent'
                                   }`}
                                 >
                                   <span className="mt-0.5 text-sm leading-none shrink-0">{item.icon}</span>
                                   <span className="min-w-0">
                                     <span
                                       className={`block text-xs font-semibold ${
-                                        isActive(item.href)
+                                        itemActive(item.href, cluster.href)
                                           ? 'text-brand'
                                           : 'text-content-secondary group-hover/item:text-content-primary'
                                       }`}
@@ -283,18 +283,18 @@ export default function Navbar() {
                           {cluster.items.map((item) => (
                             <Link
                               key={`${cluster.id}-${item.href}`}
-                              href={item.href}
+                              href={item.href} prefetch={false}
                               aria-current={pathname === item.href ? 'page' : undefined}
                               onClick={() => setOpenCluster(null)}
                               className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors group/item ${
-                                isActive(item.href) ? 'bg-brand-muted' : 'hover:bg-accent'
+                                itemActive(item.href, cluster.href) ? 'bg-brand-muted' : 'hover:bg-accent'
                               }`}
                             >
                               <span className="mt-0.5 text-base leading-none">{item.icon}</span>
                               <span className="min-w-0">
                                 <span
                                   className={`block text-sm font-medium ${
-                                    isActive(item.href)
+                                    itemActive(item.href, cluster.href)
                                       ? 'text-brand'
                                       : 'text-content-secondary group-hover/item:text-content-primary'
                                   }`}
@@ -314,7 +314,7 @@ export default function Navbar() {
 
                       <div className="mt-4 border-t border-border-subtle px-2 pt-3 flex items-center justify-between">
                         <Link
-                          href={cluster.href}
+                          href={cluster.href} prefetch={false}
                           onClick={() => setOpenCluster(null)}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-hover transition-colors"
                         >
@@ -334,6 +334,7 @@ export default function Navbar() {
 
           {/* ── RIGHT CONTROLS ── */}
           <div className="flex items-center gap-0 sm:gap-1 shrink-0">
+            <span id="mobile-ask-slot" className="w-8 h-9 shrink-0 lg:hidden" />
             {/* Search — also opens with Ctrl+K */}
             <button
               ref={searchButtonRef}
@@ -343,7 +344,7 @@ export default function Navbar() {
             >
               <SearchIcon />
               <span className="hidden xl:inline">Search</span>
-              <kbd className="hidden xl:inline rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-content-muted">⌘K</kbd>
+              <kbd className="hidden xl:inline rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-content-muted">Ctrl K</kbd>
             </button>
 
             {/* Language (Pillar F2) */}
@@ -353,18 +354,18 @@ export default function Navbar() {
             <ThemeToggle />
 
             {/* Pro Plans */}
-            <Link
+            <Link prefetch={false}
               href="/pricing"
               className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-400 hover:border-amber-400 hover:bg-amber-500/25 transition-all text-xs font-bold shadow-sm"
             >
-              <span>⚡</span>
+
               <span>Pro Plans</span>
             </Link>
 
             {/* User dropdown — desktop */}
             <div className="hidden lg:flex items-center ml-1" data-user-dropdown>
               {!session ? (
-                <Link
+                <Link prefetch={false}
                   href="/auth/signin"
                   className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-teal-500/20 hover:bg-primary-hover hover:scale-[1.02] transition-all duration-200"
                 >
@@ -395,7 +396,7 @@ export default function Navbar() {
                         </div>
                       </div>
                       <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto px-2 pb-1" data-lenis-prevent>
-                        <Link
+                        <Link prefetch={false}
                           href="/dashboard"
                           onClick={() => setUserOpen(false)}
                           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors group/item text-content-secondary hover:bg-accent hover:text-content-primary"
@@ -404,7 +405,7 @@ export default function Navbar() {
                           <span className="flex-1">Dashboard</span>
                           <span className="text-content-muted group-hover/item:text-brand transition-colors text-xs">→</span>
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/account"
                           onClick={() => setUserOpen(false)}
                           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors group/item text-content-secondary hover:bg-accent hover:text-content-primary"
@@ -414,7 +415,7 @@ export default function Navbar() {
                           <span className="text-content-muted group-hover/item:text-brand transition-colors text-xs">→</span>
                         </Link>
                         {['ADMIN', 'ANALYST'].includes((session.user as { role?: string })?.role || '') && (
-                          <Link
+                          <Link prefetch={false}
                             href={(session.user as { role?: string })?.role === 'ADMIN' ? "/admin" : "/admin/cms"}
                             onClick={() => setUserOpen(false)}
                             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors group/item text-content-secondary hover:bg-accent hover:text-content-primary"
@@ -439,11 +440,10 @@ export default function Navbar() {
             </div>
 
             {/* CTA — desktop only */}
-            <Link
+            <Link prefetch={false}
               href={NAV_CTA.href}
               className="hidden xl:flex items-center gap-2 ml-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-teal-500/20 hover:bg-primary-hover hover:scale-[1.02] transition-all duration-200 whitespace-nowrap"
             >
-              <span>{NAV_CTA.icon}</span>
               {NAV_CTA.label}
             </Link>
 
@@ -525,7 +525,7 @@ export default function Navbar() {
               >
                 <SearchIcon className="text-brand shrink-0" />
                 <span className="text-content-secondary text-sm">Search anything…</span>
-                <span className="ml-auto text-xs text-content-muted bg-surface-muted px-2 py-0.5 rounded-md">⌘K</span>
+                <span className="ml-auto text-xs text-content-muted bg-surface-muted px-2 py-0.5 rounded-md">Ctrl K</span>
               </button>
             </div>
 
@@ -534,7 +534,7 @@ export default function Navbar() {
               {NAV_CLUSTERS.map((cluster) => (
                 <div key={cluster.id}>
                   <Link
-                    href={cluster.href}
+                    href={cluster.href} prefetch={false}
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 px-1 mb-2"
                   >
@@ -546,17 +546,17 @@ export default function Navbar() {
                     {cluster.items.map((item) => (
                       <Link
                         key={`${cluster.id}-${item.href}`}
-                        href={item.href}
+                        href={item.href} prefetch={false}
                         aria-current={pathname === item.href ? 'page' : undefined}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive(item.href)
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${itemActive(item.href, cluster.href)
                           ? 'bg-brand-muted text-brand border border-brand/20'
                           : 'text-content-secondary hover:bg-accent hover:text-content-primary border border-transparent'
                           }`}
                       >
                         <span className="text-base w-6 text-center">{item.icon}</span>
                         {item.label}
-                        {isActive(item.href) && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" />}
+                        {itemActive(item.href, cluster.href) && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand" />}
                       </Link>
                     ))}
                   </div>
@@ -570,7 +570,7 @@ export default function Navbar() {
             <div className="px-0 pb-2">
               <p className="text-[10px] text-content-muted font-semibold uppercase tracking-widest mb-3 px-1">Account</p>
               {!session ? (
-                <Link
+                <Link prefetch={false}
                   href="/auth/signin"
                   onClick={() => setMobileOpen(false)}
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:opacity-90 transition-opacity"
@@ -585,12 +585,12 @@ export default function Navbar() {
                     <p className="text-sm font-medium text-content-primary truncate mt-0.5">{session.user?.email}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Link href="/account" onClick={() => setMobileOpen(false)} className="col-span-2 flex items-center justify-between px-3 py-2 border border-border text-content-secondary rounded-xl text-xs font-medium hover:bg-accent transition-all"><span>👤 Account, Notifications &amp; Badges</span><span>&rarr;</span></Link>
-                    <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center justify-center gap-2 py-2.5 border border-brand/40 text-brand rounded-xl text-sm font-medium hover:bg-brand-muted transition-all">
+                    <Link prefetch={false} href="/account" onClick={() => setMobileOpen(false)} className="col-span-2 flex items-center justify-between px-3 py-2 border border-border text-content-secondary rounded-xl text-xs font-medium hover:bg-accent transition-all"><span>👤 Account, Notifications &amp; Badges</span><span>&rarr;</span></Link>
+                    <Link prefetch={false} href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center justify-center gap-2 py-2.5 border border-brand/40 text-brand rounded-xl text-sm font-medium hover:bg-brand-muted transition-all">
                       Dashboard
                     </Link>
                     {['ADMIN', 'ANALYST'].includes((session.user as { role?: string })?.role || '') && (
-                      <Link
+                      <Link prefetch={false}
                         href={(session.user as { role?: string })?.role === 'ADMIN' ? "/admin" : "/admin/cms"}
                         onClick={() => setMobileOpen(false)}
                         className="flex items-center justify-center gap-2 py-2.5 bg-info text-content-inverse rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
@@ -611,12 +611,11 @@ export default function Navbar() {
 
             {/* CTA */}
             <div className="px-0 pb-0 pt-3">
-              <Link
+              <Link prefetch={false}
                 href={NAV_CTA.href}
                 onClick={() => setMobileOpen(false)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl shadow-lg shadow-teal-500/20 hover:bg-primary-hover hover:scale-[1.01] transition-all"
               >
-                <span>{NAV_CTA.icon}</span>
                 {NAV_CTA.label}
               </Link>
             </div>

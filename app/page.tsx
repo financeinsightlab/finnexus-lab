@@ -11,7 +11,7 @@ import { getFeaturedFinanceTerms } from '@/lib/finance-terms';
 export const metadata: Metadata = {
   title: { absolute: 'Kunwar Analytics — Finance Research, Tools and Courses' },
   description:
-    'Institutional-grade financial research, market insights and a full PGDM Finance & Analytics curriculum — 73 lectures, quizzes, 16 free calculators.',
+    'Institutional-grade financial research, market insights and a full PGDM Finance & Analytics curriculum — 73 lectures, quizzes, financial modelling tools.',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Kunwar Analytics — Financial Intelligence Platform',
@@ -113,7 +113,7 @@ export default async function HomePage() {
 
   const pillars = [
     { icon: '📊', title: 'Research Intelligence', desc: 'Deep-dive reports on market trends, competitive analysis, and strategic positioning.', href: '/research', glow: 'blue' as const, image: '/images/pillars/research-intelligence-v2.jpg' },
-    { icon: '📈', title: 'Data Analytics', desc: 'Quantitative perspectives and financial metrics for analysis.', href: '/data-lab', glow: 'cyan' as const, image: '/images/pillars/data-analytics-v2.jpg' },
+    { icon: '📈', title: 'Financial Modelling', desc: 'Compare project cash flows, NPV and payback across three scenarios.', href: '/tools/financial-modelling', glow: 'cyan' as const, image: '/images/pillars/data-analytics-v2.jpg' },
     { icon: '🧠', title: 'Strategic Insights', desc: 'Expert commentary on sector developments and investment opportunities.', href: '/insights', glow: 'violet' as const, image: '/images/pillars/strategic-insights-v2.jpg' },
     { icon: '🔧', title: 'Financial Tools', desc: 'Practical frameworks and calculators for financial analysis.', href: '/tools', glow: 'amber' as const, image: '/images/pillars/financial-tools-v2.jpg' },
     { icon: '📊', title: 'Data Lab', desc: 'Analytics projects, Power BI dashboards, and Python data analyses.', href: '/data-lab', glow: 'aurora' as const, image: '/images/pillars/data-lab-v2.jpg' },
@@ -123,8 +123,8 @@ export default async function HomePage() {
 
   const trackersData = trackers ?? [
     { emoji: '🚀', sector: 'Quick Commerce', metric: 'GMV Growth: 42% YoY', href: '/tracker/quick-commerce', value: 42, suffix: '%', label: 'YoY Growth' },
-    { emoji: '💰', sector: 'Fintech', metric: 'Digital Payments: ₹12.4T', href: '/tracker/fintech', value: 12, prefix: '₹', suffix: 'T', label: 'Payment Volume' },
-    { emoji: '⚡', sector: 'EV', metric: 'EV Adoption: 8.5%', href: '/tracker/ev', value: 8, suffix: '%', label: 'Adoption Rate' },
+    { emoji: '💰', sector: 'Fintech', metric: 'Digital Payments: ₹12.4T', href: '/tracker/fintech', value: 12.4, prefix: '₹', suffix: 'T', label: 'Payment Volume' },
+    { emoji: '⚡', sector: 'EV', metric: 'EV Adoption: 8.5%', href: '/tracker/ev', value: 8.5, suffix: '%', label: 'Adoption Rate' },
     { emoji: '🍔', sector: 'Food Delivery', metric: 'Order Volume: 18M/month', href: '/tracker/food-delivery', value: 18, suffix: 'M', label: 'Monthly Orders' },
   ]
 
@@ -156,7 +156,7 @@ export default async function HomePage() {
             {pillars.map((pillar, i) => (
               <ScrollReveal key={pillar.title} delay={i * 80}>
                 <GlassCard3D glow={pillar.glow} className="h-full">
-                  <Link href={pillar.href} className="block h-full group cursor-pointer">
+                  <Link href={pillar.href} prefetch={false} className="block h-full group cursor-pointer">
                     {/* Cinematic 3D image header */}
                     <div className="relative h-52 md:h-56 overflow-hidden">
                       <Image
@@ -164,7 +164,7 @@ export default async function HomePage() {
                         alt={pillar.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        priority={i === 0}
+                        loading="lazy"
                         quality={90}
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
                       />
@@ -234,7 +234,7 @@ export default async function HomePage() {
             <SectionHeader
               label="Stored Sector Indicators"
               title="Sector Intelligence Trackers"
-              subtitle="Selected figures from stored sector content. This summary is not a live feed; source and refresh details are not shown for every figure."
+              subtitle="Historical snapshots. Open a sector to explore the underlying metrics and reporting periods."
               align="center"
               light
             />
@@ -258,7 +258,7 @@ export default async function HomePage() {
                         {tracker.value !== null && (
                           <>
                             <p className="text-3xl font-bold cinema-text-gradient mb-2">
-                              <AnimatedCounter value={tracker.value} prefix={tracker.prefix ?? ''} suffix={tracker.suffix ?? ''} duration={2000} />
+                              <AnimatedCounter value={tracker.value} decimals={Number.isInteger(tracker.value) ? 0 : 1} prefix={tracker.prefix ?? ''} suffix={tracker.suffix ?? ''} duration={2000} />
                             </p>
                             <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">{tracker.label}</p>
                           </>

@@ -51,6 +51,12 @@ try {
   const lessons = links.filter(path => /^\/study\/course\/[^/]+\/[^/]+$/.test(path));
   console.log('Sitemap courses:', courses.length, 'lessons:', lessons.length);
   assert.ok(courses.length >= 69 && lessons.length >= 383);
+  const labPath = '/tools/financial-modelling';
+  assert.ok(home.text.includes('href="' + labPath + '"'), 'Missing homepage entry to modelling');
+  assert.ok(links.includes(labPath), 'Missing modelling lab in sitemap');
+  const modelling = await read(labPath);
+  assert.ok(modelling.text.includes('Project cash flow model') && modelling.text.includes('/tools/wacc-calculator'));
+  assert.ok(!home.text.includes('Live Indian &amp; Global Sector Trackers'));
   const excel = '/study/course/academy-excel';
   const lesson = lessons.find(path => path.startsWith(excel + '/'));
   assert.ok(lesson, 'Expected public Excel lessons');

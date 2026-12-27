@@ -7,6 +7,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
+import { MessageCircle, X } from 'lucide-react';
 import { safeAskHref } from './safe-ask-link';
 
 interface Citation {
@@ -69,7 +71,14 @@ export default function AskKunwarBubble() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
-    const [hasOpened, setHasOpened] = useState(false);
+    const [mobileSlot, setMobileSlot] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+        const compact = window.matchMedia('(max-width: 1023px)');
+        const place = () => setMobileSlot(compact.matches ? document.getElementById('mobile-ask-slot') : null);
+        place();
+        compact.addEventListener('change', place);
+        return () => compact.removeEventListener('change', place);
+    }, []);
     const messagesContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const launcherRef = useRef<HTMLButtonElement>(null);
@@ -118,7 +127,6 @@ export default function AskKunwarBubble() {
 
     const handleOpen = () => {
         setOpen(true);
-        setHasOpened(true);
         if (messages.length === 0) {
             setMessages([{
                 id: 'welcome',
@@ -256,56 +264,26 @@ export default function AskKunwarBubble() {
         );
     };
 
+    // Keep the launcher away from small-screen inputs and charts.
+    const launcher = (
+        <button type="button" ref={launcherRef} onClick={() => open ? setOpen(false) : handleOpen()}
+            aria-expanded={open} aria-controls="ask-kunwar-chat-panel"
+            aria-label={open ? 'Close Ask Kunwar' : 'Ask Kunwar AI'}
+            title={open ? 'Close Ask Kunwar' : 'Ask Kunwar AI'}
+            className={mobileSlot
+                ? 'h-9 w-8 flex items-center justify-center rounded-lg text-teal-800 dark:text-teal-200 hover:bg-accent'
+                : 'flex h-12 w-12 items-center justify-center rounded-full bg-teal-800 text-white shadow-lg hover:bg-teal-700 focus-visible:outline focus-visible:outline-2'}>
+            {open ? <X size={20} aria-hidden /> : <MessageCircle size={mobileSlot ? 18 : 23} aria-hidden />}
+        </button>
+    );
+
     return (
         <>
-            {/* Floating bubble button */}
-            <div
-                className="fixed z-[40] flex flex-col items-end gap-3"
-                data-floating-ui="ask-launcher"
-                style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom))', right: 'calc(1.5rem + env(safe-area-inset-right))' }}
-            >
-                {/* Tooltip label when not yet opened */}
-                {!hasOpened && !open && (
-                    <div className="pointer-events-none animate-bounce-gentle">
-                        <div className="flex items-center gap-2 rounded-2xl bg-[#0f1c2d] border border-teal-500/30 px-4 py-2.5 shadow-xl shadow-black/40">
-                            <span className="text-sm font-semibold text-white">Ask Kunwar AI</span>
-                            <span className="text-base">📊</span>
-                        </div>
-                        <div className="w-3 h-3 bg-[#0f1c2d] border-b border-r border-teal-500/30 rotate-45 ml-auto mr-5 -mt-1.5" />
-                    </div>
-                )}
-
-                <button
-                    ref={launcherRef}
-                    onClick={() => open ? setOpen(false) : handleOpen()}
-                    className="group relative flex h-14 w-14 items-center justify-center rounded-full shadow-2xl shadow-teal-500/30 transition-all duration-300 hover:scale-110 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
-                    aria-expanded={open}
-                    aria-controls="ask-kunwar-chat-panel"
-                    style={{
-                        background: 'linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #7c3aed 100%)',
-                    }}
-                    aria-label={open ? 'Close Ask Kunwar' : 'Ask Kunwar AI'}
-                >
-                    {/* Ping ring */}
-                    {!open && !hasOpened && (
-                        <span className="absolute inset-0 rounded-full animate-ping opacity-30"
-                            style={{ background: 'linear-gradient(135deg, #0d9488, #0891b2)' }}
-                        />
-                    )}
-
-                    <span className="text-2xl transition-transform duration-300" style={{ transform: open ? 'rotate(90deg)' : 'none' }}>
-                        {open ? '✕' : '🤖'}
-                    </span>
-
-                    {/* Live dot */}
-                    {!open && (
-                        <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500" />
-                        </span>
-                    )}
-                </button>
-            </div>
+            {mobileSlot ? createPortal(launcher, mobileSlot) : (
+                <div className="fixed z-[40] bottom-5 right-5" data-floating-ui="ask-launcher">
+                    {launcher}
+                </div>
+            )}
 
             {/* Chat panel */}
             <div
@@ -313,7 +291,7 @@ export default function AskKunwarBubble() {
                 className={`fixed z-[39] flex min-h-0 w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b1520] shadow-2xl shadow-black/60 transition-all duration-300 ${open ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}
                 style={{
                     right: 'max(1rem, env(safe-area-inset-right))',
-                    bottom: 'calc(6rem + env(safe-area-inset-bottom))',
+                    bottom: mobileSlot ? 'calc(1rem + env(safe-area-inset-bottom))' : 'calc(6rem + env(safe-area-inset-bottom))',
                     width: 'min(360px, calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)))',
                     maxHeight: 'min(520px, calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)))',
                 }}
