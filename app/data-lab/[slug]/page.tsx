@@ -61,6 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!project) return { title: 'Not Found' };
   const img = project.image ?? `/images/data-lab/${project.slug}.jpg`;
   return {
+    alternates: { canonical: `/data-lab/${project.slug}` },
     title: `${project.title} | Data Lab`,
     description: project.businessQuestion,
     openGraph: {

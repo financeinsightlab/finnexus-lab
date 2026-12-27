@@ -10,7 +10,8 @@ import PromotionSlot from '@/components/promotions/PromotionSlot';
 import ResearchSubNav from '@/components/hub-navigation/ResearchSubNav';
 
 export const metadata: Metadata = {
-  title: 'Case Studies | Kunwar Analytics',
+  alternates: { canonical: '/case-studies' },
+  title: 'Case Studies',
   description: 'Business and strategy case studies with data — how Indian companies price, scale and compete, with the numbers behind each decision.',
 };
 

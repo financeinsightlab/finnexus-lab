@@ -5,6 +5,7 @@ import HeroBackground from '@/components/ui/HeroBackground';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/speaking' },
   title: 'Speaking & Media',
   description: 'Available for speaking engagements, media coverage, and expert interviews on Indian markets, fintech, and data-driven strategy.'
 };

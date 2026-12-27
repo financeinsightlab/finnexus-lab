@@ -8,12 +8,13 @@ import DataLabExplorer from '@/components/data-lab/DataLabExplorer';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import { getAllDataLab } from '@/lib/content';
 import Link from 'next/link';
-import { ArrowUpRight, Download, ChartSpline } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import PromotionSlot from '@/components/promotions/PromotionSlot';
 import ResearchSubNav from '@/components/hub-navigation/ResearchSubNav';
 
 export const metadata: Metadata = {
-  title: 'Data Lab | Kunwar Analytics',
+  alternates: { canonical: '/data-lab' },
+  title: 'Data Lab',
   description:
     'Browse published data-analysis project pages, interactive views, and downloads where available. Data sources and update details vary by project.',
 };

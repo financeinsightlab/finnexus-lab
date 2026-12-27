@@ -11,7 +11,6 @@ import LessonCompletionControl from '@/components/learning/LessonCompletionContr
 import ContentFaq from '@/components/content/ContentFaq';
 import RelatedContentSection from '@/components/content/RelatedContentSection';
 import PromotionSlot from '@/components/promotions/PromotionSlot';
-import PromotionRailLayout from '@/components/promotions/PromotionRailLayout';
 import RelatedFinanceTerms from '@/components/finance-terms/RelatedFinanceTerms';
 import { TRACK_META } from '@/lib/pgdm/types';
 
@@ -37,6 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const found = getLecture(subject, lecture);
   if (!found) return {};
   return {
+    alternates: { canonical: `/pgdm/${found.subject.slug}/${found.lecture.slug}` },
     title: { absolute: titleCap(`${found.lecture.title} — ${found.subject.code} Lecture`) },
     description: found.lecture.summary.slice(0, 150),
   };

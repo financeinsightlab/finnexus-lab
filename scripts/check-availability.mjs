@@ -68,6 +68,28 @@ try {
   assert.ok(tracks.length > 0 && !lab.text.includes('data:audio/mpeg;base64,'));
   const audio = await read(tracks[0][1]);
   assert.ok(audio.bytes.equals(readFileSync('public' + tracks[0][1])));
+
+  // Only the isolated CI server is contacted. A sitemap entry must render its own
+  // canonical URL, including when Next streams a redirect inside a 200 response.
+  const paths = [...new Set(links)];
+  assert.equal(paths.length, links.length, 'Duplicate sitemap path');
+  const problems = [];
+  for (const path of paths) {
+    assert.ok(path.startsWith('/') && !/^\/(?:\/|api(?:\/|$)|admin(?:\/|$)|auth(?:\/|$)|account(?:\/|$)|dashboard(?:\/|$))/.test(path), 'Non-public sitemap path ' + path);
+    const local = new URL(path, base);
+    assert.equal(local.origin, base);
+    const response = await fetch(local, { redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+    const html = await response.text();
+    const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1].replace(/\/$/, ''));
+    const expected = 'https://kunwaranalytics.in' + path.replace(/\/$/, '');
+    if (response.status !== 200 || html.includes('id="__next_error__"') ||
+        html.includes('NEXT_REDIRECT;') || html.includes('NEXT_HTTP_ERROR_FALLBACK;404') ||
+        canonical.length !== 1 || canonical[0] !== expected) {
+      problems.push({ path, status: response.status, canonical });
+    }
+  }
+  console.log('Public sitemap paths checked:', paths.length, 'problems:', problems.length);
+  assert.deepEqual(problems.slice(0, 10), [], 'Invalid sitemap pages or canonicals ' + JSON.stringify(problems.slice(0, 10)));
 } finally {
   server.kill();
 }
