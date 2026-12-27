@@ -3,6 +3,7 @@
 // Animated cartoon sector video player — plays the looping wide MP4 for a sector.
 // Videos are lazy-loaded and only autoplay when scrolled into view.
 
+import { getImageProps } from 'next/image';
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 export default function SectorVideo({ slug, className = '', priority = false }: { slug: string; className?: string; priority?: boolean }) {
@@ -42,12 +43,14 @@ export default function SectorVideo({ slug, className = '', priority = false }: 
 
   const handleError = useCallback(() => setFailed(true), []);
 
+  // Use the same optimised image for the video and its placeholder.
+  const { props } = getImageProps({ src: `/cartoon-${slug}.png`, alt: `${slug} sector`, width: 384, height: 216, quality: 75 });
   if (failed) {
     // eslint-disable-next-line @next/next/no-img-element
     return (
       <div ref={containerRef}>
         <img
-          src={`/cartoon-${slug}.png`}
+          src={props.src}
           alt={`${slug} sector`}
           className={`h-full w-full object-cover ${className}`}
           loading="lazy"
@@ -63,7 +66,7 @@ export default function SectorVideo({ slug, className = '', priority = false }: 
           ref={videoRef}
           className={`h-full w-full object-cover ${className}`}
           src={`/videos/${slug}.mp4`}
-          poster={`/cartoon-${slug}.png`}
+          poster={props.src}
           autoPlay loop muted playsInline
           preload={priority ? 'auto' : 'none'}
           onError={handleError}
@@ -73,7 +76,7 @@ export default function SectorVideo({ slug, className = '', priority = false }: 
         // Show poster image until video is needed
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`/cartoon-${slug}.png`}
+          src={props.src}
           alt={`${slug} sector`}
           className={`h-full w-full object-cover ${className}`}
           loading="lazy"

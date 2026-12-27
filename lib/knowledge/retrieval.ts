@@ -10,8 +10,7 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { liveDataConnectors } from './live-connectors';
 import { externalKnowledgeSearch } from './external-search';
-import { websiteKnowledgeIndexer } from './website-indexer';
-import type { GroundedCitation, KnowledgeSourceType } from './types';
+import type { KnowledgeSourceType } from './types';
 
 export interface RetrievedPassage {
   index: number;
@@ -57,7 +56,8 @@ export class KnowledgeRetrievalEngine {
     }
 
     // 2. Fetch candidate chunks from DB
-    let chunksWithDocs = await prisma.knowledgeChunk.findMany({
+    const chunksWithDocs = await prisma.knowledgeChunk.findMany({
+      where: { document: { status: 'INDEXED' } },
       take: 80,
       include: {
         document: {
@@ -72,24 +72,8 @@ export class KnowledgeRetrievalEngine {
       orderBy: { createdAt: 'desc' },
     });
 
-    // If DB is empty, run instant seed from site catalog
-    if (chunksWithDocs.length === 0) {
-      await websiteKnowledgeIndexer.indexAllWebsiteContent();
-      chunksWithDocs = await prisma.knowledgeChunk.findMany({
-        take: 80,
-        include: {
-          document: {
-            select: {
-              title: true,
-              sourceUrl: true,
-              sourceType: true,
-              category: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-    }
+    // A chat request must never rebuild or write to the knowledge index.
+    // Index refresh is an explicit operation in the AI control center.
 
     // 3. Score candidates
     const scoredChunks: Array<{
@@ -138,13 +122,18 @@ export class KnowledgeRetrievalEngine {
     const passages: RetrievedPassage[] = [];
     let idx = 1;
 
-    for (const item of scoredChunks.slice(0, limit)) {
-      const url = item.chunk.document.sourceUrl || `/knowledge/${item.chunk.documentId}`;
-      if (!seenUrls.has(url) || passages.length < 3) {
-        seenUrls.add(url);
+    for (const item of scoredChunks) {
+      if (passages.length >= limit) break;
+      // An indexed upload may only have a title. Keep it as a non-clickable
+      // citation and deduplicate its chunks without exposing internal IDs.
+      const source = item.chunk.document.sourceUrl?.trim() ?? '';
+      const url = /^(?:https?:\/\/|\/(?!\/))/i.test(source) ? source : '';
+      const key = url || `document:${item.chunk.documentId}`;
+      if (!seenUrls.has(key)) {
+        seenUrls.add(key);
         passages.push({
           index: idx++,
-          title: item.chunk.title || item.chunk.document.title,
+          title: url ? (item.chunk.title || item.chunk.document.title) : item.chunk.document.title,
           url,
           snippet: item.chunk.content.slice(0, 320),
           sourceType: (item.chunk.document.sourceType as KnowledgeSourceType) || 'WEBSITE',
@@ -160,6 +149,9 @@ export class KnowledgeRetrievalEngine {
       if (externalResult.evidencePassages.length > 0) {
         usedExternal = true;
         for (const ext of externalResult.evidencePassages) {
+          if (passages.length >= limit) break;
+          if (!/^https?:\/\//i.test(ext.url) || seenUrls.has(ext.url)) continue;
+          seenUrls.add(ext.url);
           passages.push({
             index: idx++,
             title: ext.title,

@@ -11,9 +11,16 @@ const brand = `# Kunwar Analytics — Financial Intelligence Platform
 > Institutional-grade financial research, market insights, and a complete PGDM
 > curriculum (Finance major + Business Analytics minor) with 73 full lectures,
 > worked examples, case studies, quizzes, cheat sheets and 16 free interactive
-> calculators. All content is free and public.
+> calculators. The following links are public. Progress, tests and certificates may require sign-in.
 
 ## Core sections
+
+- [Study paths](${BASE}/study/course) — course outlines and individual lessons
+- [Power BI lab](${BASE}/study/courses) — guided practice with audio
+- [Market examples](${BASE}/markets) — illustrative quotes and charts for learning
+- [Dated economic indicators](${BASE}/financial-intelligence) — check each observation date
+- [Source and update status](${BASE}/data-freshness) — verify freshness before citing a value
+- [Finance glossary](${BASE}/finance-terms) — terms and definitions
 
 - [Home](${BASE}) — platform overview, featured research
 - [PGDM curriculum hub](${BASE}/pgdm) — 14 subjects: Core (PGDM 301–302), Finance major (F01–F06), Business Analytics minor (BA01–BA06)

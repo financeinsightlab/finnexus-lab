@@ -8,8 +8,9 @@ import LessonCompletionControl from '@/components/learning/LessonCompletionContr
 import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Public file-backed catalog only. Account state loads separately after sign-in.
+export const dynamic = 'force-static';
+export const revalidate = false;
 
 type Props = { params: Promise<{ courseSlug: string; lessonSlug: string }> };
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: 'Course lesson not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const url = `https://kunwaranalytics.in/study/course/${courseSlug}/${lessonSlug}`;
   return {
-    title: `${found.lesson.title} | ${found.course.title} | Kunwar Analytics`,
+    title: `${found.lesson.title} | ${found.course.title}`,
     description: found.lesson.summary.slice(0, 158),
     alternates: { canonical: url },
     openGraph: { title: found.lesson.title, description: found.lesson.summary, url, type: 'article' },
@@ -69,7 +70,7 @@ export default async function StructuredCourseLessonPage({ params }: Props) {
           <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <Link href="/study" className="hover:text-primary">Study</Link><span>/</span>
             <Link href="/study/course" className="hover:text-primary">Courses</Link><span>/</span>
-            <Link href={`/study/course/${course.slug}`} className="hover:text-primary">{course.title}</Link><span>/</span>
+            <Link prefetch={false} href={`/study/course/${course.slug}`} className="hover:text-primary">{course.title}</Link><span>/</span>
             <span aria-current="page" className="text-foreground">{lesson.title}</span>
           </nav>
           <p className="text-xs font-bold uppercase tracking-wider text-primary">{course.icon} {course.title} · Lesson {lessonIndex + 1} of {course.lessons.length}</p>
@@ -86,22 +87,22 @@ export default async function StructuredCourseLessonPage({ params }: Props) {
         <LessonCompletionControl courseSlug={course.slug} lessonSlug={lesson.slug} returnTo={`/study/course/${course.slug}/${lesson.slug}`} />
         <nav aria-label="Course lesson navigation" className="grid gap-3 sm:grid-cols-2">
           {previous ? (
-            <Link href={`/study/course/${course.slug}/${previous.slug}`} className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary">
+            <Link prefetch={false} href={`/study/course/${course.slug}/${previous.slug}`} className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary">
               <ArrowLeft className="h-4 w-4 shrink-0" /><span><span className="block text-xs font-normal text-muted-foreground">Previous lesson</span>{previous.title}</span>
             </Link>
           ) : <span />}
           {next ? (
-            <Link href={`/study/course/${course.slug}/${next.slug}`} className="flex min-h-16 items-center justify-end gap-3 rounded-xl border border-border bg-card p-4 text-right text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary">
+            <Link prefetch={false} href={`/study/course/${course.slug}/${next.slug}`} className="flex min-h-16 items-center justify-end gap-3 rounded-xl border border-border bg-card p-4 text-right text-sm font-semibold text-foreground hover:border-primary/40 hover:text-primary">
               <span><span className="block text-xs font-normal text-muted-foreground">Next lesson</span>{next.title}</span><ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           ) : (
-            <Link href={`/study/course/${course.slug}#final-test`} className="flex min-h-16 items-center justify-end gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-right text-sm font-semibold text-primary hover:bg-primary/10">
+            <Link prefetch={false} href={`/study/course/${course.slug}#final-test`} className="flex min-h-16 items-center justify-end gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-right text-sm font-semibold text-primary hover:bg-primary/10">
               <span><span className="block text-xs font-normal text-muted-foreground">Up next</span>Course final test</span><ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           )}
         </nav>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/study/course/${course.slug}`} className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent">Back to course overview</Link>
+          <Link prefetch={false} href={`/study/course/${course.slug}`} className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent">Back to course overview</Link>
           <Link href="/study/course" className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent">Browse all courses</Link>
         </div>
       </main>

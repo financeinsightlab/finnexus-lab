@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import CommoditiesClient from './CommoditiesClient';
 
 export const metadata: Metadata = {
-  title: 'Commodities Terminal — Gold, Silver, Crude Oil & Metals | KunwarAnalytics',
+  alternates: { canonical: '/markets/commodities' },
+  title: 'Commodities Terminal — Gold, Silver, Crude Oil & Metals',
   description:
-    'Institutional commodities intelligence tracking Gold, Silver, Brent crude, WTI, Natural Gas, Copper, Gold/Silver ratio, crack spreads, and energy benchmarks.',
+    'Educational snapshot. Institutional commodities intelligence tracking Gold, Silver, Brent crude, WTI, Natural Gas, Copper, Gold/Silver ratio, crack spreads, and energy benchmarks.',
 };
 
 export default function CommoditiesPage() {

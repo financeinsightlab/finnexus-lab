@@ -474,7 +474,7 @@ export async function ingestRbiMonetaryPolicy(): Promise<{
  * When database is empty or cold starting, these verified baseline observations
  * ensure the platform is informative and never displays a blank dashboard.
  */
-export const BASELINE_INDICATORS: MetricRecord[] = [
+const referenceData: Omit<MetricRecord, 'freshness'>[] = [
     // Forex (indicative ECB reference)
     {
         key: 'fx:usd-inr',
@@ -488,7 +488,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'ECB reference rates — free to reuse',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     {
         key: 'fx:eur-inr',
@@ -502,7 +501,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'ECB reference rates — free to reuse',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     {
         key: 'fx:gbp-inr',
@@ -516,7 +514,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'ECB reference rates — free to reuse',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     {
         key: 'fx:jpy-inr',
@@ -530,7 +527,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'ECB reference rates — free to reuse',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     // Macro indicators (India)
     {
@@ -545,7 +541,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=IN',
         license: 'CC BY 4.0',
         frequency: 'ANNUAL',
-        freshness: { status: 'annual', ageDays: 300, isStale: false },
     },
     {
         key: 'macro:india-cpi',
@@ -559,7 +554,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://mospi.gov.in',
         license: 'Open Government Data',
         frequency: 'MONTHLY',
-        freshness: { status: 'monthly', ageDays: 32, isStale: false },
     },
     {
         key: 'macro:india-wpi',
@@ -573,7 +567,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://eaindustry.nic.in',
         license: 'Open Government Data',
         frequency: 'MONTHLY',
-        freshness: { status: 'monthly', ageDays: 32, isStale: false },
     },
     {
         key: 'macro:india-forex-reserves',
@@ -587,7 +580,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'WEEKLY',
-        freshness: { status: 'weekly', ageDays: 14, isStale: false },
     },
     // RBI Monetary Policy
     {
@@ -601,7 +593,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 23, isStale: false },
     },
     {
         key: 'rbi:standing-deposit-facility',
@@ -614,7 +605,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 23, isStale: false },
     },
     {
         key: 'rbi:marginal-standing-facility',
@@ -627,7 +617,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 23, isStale: false },
     },
     {
         key: 'rbi:crr',
@@ -640,7 +629,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 23, isStale: false },
     },
     {
         key: 'rbi:slr',
@@ -653,7 +641,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://rbi.org.in',
         license: 'Official',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 23, isStale: false },
     },
     // Fixed Income & Sovereign Yields
     {
@@ -667,7 +654,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://ccilindia.com',
         license: 'Reference Benchmark',
         frequency: 'END_OF_DAY',
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'bond:us-10y-yield',
@@ -680,7 +666,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         sourceUrl: 'https://home.treasury.gov',
         license: 'Public Domain',
         frequency: 'DAILY_REFERENCE',
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     // Commodities
     {
@@ -695,7 +680,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Public Benchmark',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     {
         key: 'commodity:wti-crude',
@@ -709,7 +693,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Public Benchmark',
         frequency: 'DAILY_REFERENCE',
         delayMinutes: 1440,
-        freshness: { status: 'daily-reference', ageDays: 1, isStale: false },
     },
     {
         key: 'commodity:gold',
@@ -723,7 +706,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'End-of-day reference',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'commodity:silver',
@@ -737,7 +719,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'End-of-day reference',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     // Major Equity Indices (Indicative End-of-Day Benchmarks)
     {
@@ -752,7 +733,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Official Closing Reference',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'equity:sensex',
@@ -766,7 +746,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Official Closing Reference',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'equity:nifty-bank',
@@ -780,7 +759,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Official Closing Reference',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'equity:sp500',
@@ -794,7 +772,6 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Closing Benchmark',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
     {
         key: 'equity:nasdaq',
@@ -808,9 +785,17 @@ export const BASELINE_INDICATORS: MetricRecord[] = [
         license: 'Closing Benchmark',
         frequency: 'END_OF_DAY',
         delayMinutes: 1440,
-        freshness: { status: 'end-of-day', ageDays: 1, isStale: false },
     },
 ];
+
+function historicalReferences(now: Date): MetricRecord[] {
+    return referenceData.map(record => ({
+        ...record,
+        freshness: { ...classifyFreshness(record.frequency, record.observedAt, now), isStale: true, status: 'stale' as const },
+    }));
+}
+
+export const BASELINE_INDICATORS = historicalReferences(new Date());
 
 export async function getLatestMetrics({
     category,
@@ -852,7 +837,7 @@ export async function getLatestMetrics({
                 license: def.sourceProvider.license ?? '',
                 frequency: def.frequency,
                 delayMinutes: def.delayMinutes ?? undefined,
-                freshness,
+                freshness: freshness.isStale ? { ...freshness, status: 'stale' } : freshness,
             });
         }
 
@@ -864,10 +849,7 @@ export async function getLatestMetrics({
     }
 
     // Baseline fallback if database is empty or down
-    if (category) {
-        return BASELINE_INDICATORS.filter((m) => m.category === category);
-    }
-    return BASELINE_INDICATORS;
+    return historicalReferences(now).filter(m => !category || m.category === category).slice(0, limit);
 }
 
 export async function getMetricHistory({
@@ -906,6 +888,7 @@ export async function getFreshnessSummary(): Promise<{
     aging: number;
     stale: number;
     failed: number;
+    availability: 'observed' | 'empty' | 'unavailable';
     lastSuccessfulIngestion: Date | null;
     latestObservation: Date | null;
     providerStatus: Array<{ name: string; slug: string; status: string; lastRun: Date | null }>;
@@ -913,15 +896,15 @@ export async function getFreshnessSummary(): Promise<{
     const now = new Date();
 
     try {
-        const [metrics, runs] = await Promise.all([
+        const [metrics, lastSuccessful] = await Promise.all([
             prisma.metricDefinition.findMany({
                 where: { isActive: true },
                 include: { observations: { orderBy: { observedAt: 'desc' }, take: 1 } },
             }),
-            prisma.ingestionRun.findMany({
+            prisma.ingestionRun.findFirst({
+                where: { status: 'DONE' },
                 orderBy: { startedAt: 'desc' },
-                distinct: ['providerId'],
-                include: { provider: true },
+                select: { startedAt: true },
             }),
         ]);
 
@@ -932,7 +915,7 @@ export async function getFreshnessSummary(): Promise<{
 
         for (const def of metrics) {
             const latest = def.observations[0];
-            if (!latest) continue;
+            if (!latest || latest.observedAt > now) { stale += 1; continue; }
 
             const ageDays = Math.floor((now.getTime() - latest.observedAt.getTime()) / 86_400_000);
             if (!latestObservation || latest.observedAt > latestObservation) {
@@ -944,10 +927,6 @@ export async function getFreshnessSummary(): Promise<{
             else stale += 1;
         }
 
-        const lastSuccessful = runs
-            .filter((r) => r.status === 'DONE')
-            .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
-
         const providers = await prisma.dataProvider.findMany({
             include: {
                 ingestionRuns: {
@@ -958,35 +937,37 @@ export async function getFreshnessSummary(): Promise<{
         });
 
         return {
-            total: metrics.length || BASELINE_INDICATORS.length,
-            fresh: fresh || BASELINE_INDICATORS.filter(b => b.freshness.ageDays < 3).length,
-            aging: aging || BASELINE_INDICATORS.filter(b => b.freshness.ageDays >= 3 && b.freshness.ageDays < 14).length,
-            stale: stale || BASELINE_INDICATORS.filter(b => b.freshness.ageDays >= 14).length,
-            failed: runs.filter((r) => r.status === 'FAILED').length,
-            lastSuccessfulIngestion: lastSuccessful?.startedAt ?? new Date(),
-            latestObservation: latestObservation ?? new Date(),
+            availability: latestObservation ? 'observed' : 'empty',
+            total: metrics.length,
+            fresh,
+            aging,
+            stale,
+            failed: providers.filter(p => p.ingestionRuns[0]?.status === 'FAILED').length,
+            lastSuccessfulIngestion: lastSuccessful?.startedAt ?? null,
+            latestObservation,
             providerStatus: providers.map((p) => ({
                 name: p.name,
                 slug: p.slug,
-                status: p.status,
+                status: p.ingestionRuns[0]?.status ?? 'NO RUN',
                 lastRun: p.ingestionRuns[0]?.startedAt ?? null,
             })),
         };
     } catch (e) {
-        logger.warn('Freshness summary database query failed, falling back to baseline stats', { error: String(e) });
+        logger.warn('Freshness summary database query failed', { error: String(e) });
         return {
-            total: BASELINE_INDICATORS.length,
-            fresh: BASELINE_INDICATORS.filter(b => b.freshness.ageDays < 3).length,
-            aging: BASELINE_INDICATORS.filter(b => b.freshness.ageDays >= 3 && b.freshness.ageDays < 14).length,
-            stale: BASELINE_INDICATORS.filter(b => b.freshness.ageDays >= 14).length,
+            availability: 'unavailable',
+            total: 0,
+            fresh: 0,
+            aging: 0,
+            stale: 0,
             failed: 0,
-            lastSuccessfulIngestion: new Date(),
-            latestObservation: new Date(),
+            lastSuccessfulIngestion: null,
+            latestObservation: null,
             providerStatus: Object.values(PROVIDERS).map(p => ({
                 name: p.name,
                 slug: p.slug,
-                status: 'ACTIVE',
-                lastRun: new Date(),
+                status: 'UNKNOWN',
+                lastRun: null,
             })),
         };
     }

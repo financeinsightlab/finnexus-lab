@@ -179,7 +179,8 @@ export async function fetchActivePromotions(): Promise<PromotionRecord[]> {
 }
 
 const cachedActivePromotions = unstable_cache(fetchActivePromotions, ['active-promotions-v4'], {
-  revalidate: 120,
+  // This nested TTL also bounds the full-page cache. Edits still invalidate this tag.
+  revalidate: 3600,
   tags: [PROMOTIONS_CACHE_TAG],
 });
 

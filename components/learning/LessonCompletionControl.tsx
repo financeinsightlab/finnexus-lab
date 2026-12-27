@@ -2,10 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-
-interface ProgressSnapshot {
-  progress?: { completed: boolean; completedAt: string | null; startedAt: string | null } | null;
-}
+import { useSession } from 'next-auth/react';
 
 export default function LessonCompletionControl({
   courseSlug,
@@ -16,6 +13,8 @@ export default function LessonCompletionControl({
   lessonSlug: string;
   returnTo: string;
 }) {
+  const { data: session, status: sessionStatus } = useSession();
+  const userId = session?.user?.id;
   const [status, setStatus] = useState<'loading' | 'anonymous' | 'ready' | 'completed' | 'error'>('loading');
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [requiredSeconds, setRequiredSeconds] = useState(60);
@@ -24,16 +23,14 @@ export default function LessonCompletionControl({
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    if (sessionStatus === 'loading') return;
+    setStartedAt(null);
+    if (!userId) { setStatus('anonymous'); return; }
+    setStatus('loading');
     const controller = new AbortController();
     async function initialise() {
       try {
-        const params = new URLSearchParams({ courseSlug, lessonSlug });
-        const previous = await fetch(`/api/learning/progress?${params}`, { cache: 'no-store', signal: controller.signal });
-        if (previous.status === 401) { setStatus('anonymous'); return; }
-        if (!previous.ok) throw new Error('Progress could not be loaded. Please try again.');
-        const snapshot = await previous.json() as ProgressSnapshot;
-        if (snapshot.progress?.completed) { setStatus('completed'); return; }
-
+        // The start endpoint already checks for completed lessons before any write.
         const started = await fetch('/api/learning/progress/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -41,6 +38,7 @@ export default function LessonCompletionControl({
           cache: 'no-store',
           signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         if (started.status === 401) { setStatus('anonymous'); return; }
         if (!started.ok) throw new Error('Learning session could not be started. Please retry.');
         const data = await started.json() as { startedAt?: string; requiredSeconds?: number; completed?: boolean };
@@ -60,7 +58,7 @@ export default function LessonCompletionControl({
     }
     void initialise();
     return () => controller.abort();
-  }, [courseSlug, lessonSlug]);
+  }, [courseSlug, lessonSlug, userId, sessionStatus]);
 
   useEffect(() => {
     if (status !== 'ready' || !startedAt) return;

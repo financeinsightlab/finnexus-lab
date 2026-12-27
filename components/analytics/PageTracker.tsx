@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 // Generates or retrieves a persistent anonymous session ID
@@ -16,9 +16,6 @@ function getSessionId(): string {
 
 export default function PageTracker() {
   const pathname = usePathname();
-  const startTime = useRef<number>(Date.now());
-  const lastPath = useRef<string>(pathname);
-
   const sendView = (path: string, durationMs: number) => {
     // Skip admin pages from being tracked
     if (path.startsWith("/admin")) return;
@@ -29,9 +26,7 @@ export default function PageTracker() {
       referrer: typeof document !== "undefined" ? document.referrer : null,
     };
     // Use sendBeacon for reliability on page unload
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon("/api/analytics/track", JSON.stringify(data));
-    } else {
+    if (!navigator.sendBeacon?.("/api/analytics/track", JSON.stringify(data))) {
       fetch("/api/analytics/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -42,36 +37,33 @@ export default function PageTracker() {
   };
 
   useEffect(() => {
-    // When path changes, record time on previous path
-    if (lastPath.current !== pathname) {
-      const duration = Date.now() - startTime.current;
-      sendView(lastPath.current, duration);
-      lastPath.current = pathname;
-      startTime.current = Date.now();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
-
-  useEffect(() => {
-    startTime.current = Date.now();
-
-    const handleUnload = () => {
-      const duration = Date.now() - startTime.current;
-      sendView(pathname, duration);
+    if (!pathname || pathname.startsWith("/admin")) return;
+    let start = document.hidden ? null : performance.now();
+    let duration = 0;
+    const pause = () => {
+      if (start !== null) duration += performance.now() - start;
+      start = null;
     };
-
-    window.addEventListener("beforeunload", handleUnload);
-    // Send a heartbeat every 60s (reduced from 30s) to keep duration live while reducing server load
-    const interval = setInterval(() => {
-      const duration = Date.now() - startTime.current;
-      sendView(pathname, duration);
-    }, 60000);
-
+    const resume = () => {
+      if (!document.hidden && start === null) start = performance.now();
+    };
+    const visibility = () => document.hidden ? pause() : resume();
+    const flush = () => {
+      pause();
+      if (duration >= 1) {
+        try { sendView(pathname, Math.min(86_400_000, Math.round(duration))); } catch { /* storage disabled */ }
+      }
+      duration = 0;
+    };
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("pageshow", resume);
     return () => {
-      window.removeEventListener("beforeunload", handleUnload);
-      clearInterval(interval);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("pageshow", resume);
+      flush();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return null;

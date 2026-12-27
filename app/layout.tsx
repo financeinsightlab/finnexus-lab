@@ -71,13 +71,7 @@ export const metadata: Metadata = {
   creator: 'Kunwar Analytics',
   publisher: 'Kunwar Analytics',
   metadataBase: new URL('https://kunwaranalytics.in'),
-  alternates: {
-    canonical: 'https://kunwaranalytics.in/',
-    languages: {
-      'en-IN': 'https://kunwaranalytics.in',
-      'en-US': 'https://kunwaranalytics.in/en-US',
-    },
-  },
+  // Each public route owns its canonical URL. Do not point every page at the homepage.
   openGraph: {
     type: 'website',
     locale: 'en_IN',
@@ -85,7 +79,6 @@ export const metadata: Metadata = {
     title: 'Kunwar Analytics — Financial Intelligence Platform',
     description:
       'Data-driven insights on markets, strategy, and capital. Institutional-quality research, business analytics, and educational study materials for finance professionals.',
-    url: 'https://kunwaranalytics.in',
     images: [
       {
         url: '/og/default.png',

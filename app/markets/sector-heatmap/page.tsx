@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import SectorHeatmapView from '@/components/markets/SectorHeatmapView';
 
 export const metadata: Metadata = {
-  title: 'Interactive Sector & Market Heatmap | KunwarAnalytics',
+  alternates: { canonical: '/markets/sector-heatmap' },
+  title: 'Interactive Sector & Market Heatmap',
   description:
-    'Visual market-capitalization weighted heatmap across Indian and global equities with 1D change and 1Y return gradients, sector clustering, and valuation tiles.',
+    'Educational snapshot. Visual market-capitalization weighted heatmap across Indian and global equities with 1D change and 1Y return gradients, sector clustering, and valuation tiles.',
 };
 
 export default function SectorHeatmapPage() {

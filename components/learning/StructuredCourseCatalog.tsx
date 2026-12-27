@@ -144,6 +144,7 @@ export default function StructuredCourseCatalog({
               {items.map((course) => (
                 <Link
                   key={course.slug}
+                  prefetch={false}
                   href={course.href}
                   className="group flex min-h-64 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-500/40 hover:shadow-lg dark:border-white/10 dark:bg-[#151c29]"
                 >

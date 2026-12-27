@@ -124,6 +124,7 @@ class CentralAIGateway {
 
     // 2. Check Fallback Eligibility
     const canFallback =
+      !options.signal?.aborted &&
       route.fallbackProvider &&
       route.fallbackProvider !== route.primaryProvider &&
       (primaryError === null || isEligibleForFallback(primaryError));

@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import MarketsOverviewClient from './MarketsOverviewClient';
 
 export const metadata: Metadata = {
-  title: 'Global Markets Terminal — Multi-Asset Overview | KunwarAnalytics',
+  alternates: { canonical: '/markets' },
+  title: 'Global Markets Terminal — Multi-Asset Overview',
   description:
-    'Institutional financial market overview covering NIFTY 50, SENSEX, S&P 500, NASDAQ, FTSE 100, DAX, Nikkei 225, market breadth, and real-time terminal analytics.',
+    'Educational snapshot. Institutional financial market overview covering NIFTY 50, SENSEX, S&P 500, NASDAQ, FTSE 100, DAX, Nikkei 225, market breadth, and illustrative terminal analytics.',
 };
 
 export default function MarketsOverviewPage() {

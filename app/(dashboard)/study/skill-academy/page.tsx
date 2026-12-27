@@ -4,10 +4,10 @@ import StructuredCourseCatalog from '@/components/learning/StructuredCourseCatal
 import LearnSubNav from '@/components/hub-navigation/LearnSubNav';
 import { getSkillAcademyLearningCatalog } from '@/lib/learning-course-catalog';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: 'Skill Academy — Zero to Expert | Kunwar Analytics',
+  title: 'Skill Academy — Zero to Expert',
   description: 'Explore 54 separately selectable Skill Academy tracks with 383 lessons, individual progress, final assessments, and course certificates.',
   alternates: { canonical: 'https://kunwaranalytics.in/study/skill-academy' },
 };

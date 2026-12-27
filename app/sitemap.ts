@@ -3,6 +3,7 @@ import { MetadataRoute } from 'next';
 import { getAllResearch, getAllInsights, getAllDataLab, getAllCaseStudies, getAllPodcastEpisodes } from '@/lib/content';
 import { SUBJECTS } from '@/lib/pgdm/curriculum';
 import { TOOLS } from '@/lib/tools-registry';
+import { getLearningCatalog, getStructuredLearningCourse } from '@/lib/learning-course-catalog';
 import { CERTIFICATES } from '@/lib/certificates';
 
 const BASE = 'https://kunwaranalytics.in';
@@ -10,7 +11,7 @@ const BASE = 'https://kunwaranalytics.in';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const safeDate = (value: unknown) => {
     const d = value instanceof Date ? value : new Date(typeof value === 'string' || typeof value === 'number' ? value : '');
-    return Number.isFinite(d.getTime()) ? d : new Date();
+    return Number.isFinite(d.getTime()) ? d : undefined;
   };
 
   // ─── Research & Editorial Content (Unified MDX + CMS) ───
@@ -168,39 +169,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // ── Static Pages ──
   const statics: MetadataRoute.Sitemap = [
-    { url: `${BASE}/`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 1.0 },
-    { url: `${BASE}/research`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${BASE}/insights`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${BASE}/pgdm`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 },
-    { url: `${BASE}/study`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${BASE}/finance-terms`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${BASE}/study/placement-prep`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.9 },
-    { url: `${BASE}/data-lab`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${BASE}/tracker`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${BASE}/tools`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${BASE}/predictions`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.7 },
-    { url: `${BASE}/predictions/ledger`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.8 },
-    { url: `${BASE}/ask`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${BASE}/status`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.4 },
-    { url: `${BASE}/podcast`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/case-studies`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${BASE}/services`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${BASE}/pricing`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/enterprise`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/about`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/resume`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/projects`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 },
-    { url: `${BASE}/certificates`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 },
-    { url: `${BASE}/contact`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 },
-    { url: `${BASE}/privacy`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
-    { url: `${BASE}/terms`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
-    { url: `${BASE}/cookies`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.2 },
-    { url: `${BASE}/gdpr`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.2 },
-    { url: `${BASE}/security`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.2 },
-    { url: `${BASE}/ethics`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 },
-    { url: `${BASE}/radar`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.6 },
-    { url: `${BASE}/data-freshness`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.5 },
+    { url: `${BASE}/`, changeFrequency: 'weekly' as const, priority: 1.0 },
+    { url: `${BASE}/research`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${BASE}/insights`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${BASE}/pgdm`, changeFrequency: 'monthly' as const, priority: 0.9 },
+    { url: `${BASE}/study`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${BASE}/finance-terms`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${BASE}/study/placement-prep`, changeFrequency: 'weekly' as const, priority: 0.9 },
+    { url: `${BASE}/data-lab`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${BASE}/tracker`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${BASE}/tools`, changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${BASE}/predictions`, changeFrequency: 'weekly' as const, priority: 0.7 },
+    { url: `${BASE}/predictions/ledger`, changeFrequency: 'daily' as const, priority: 0.8 },
+    { url: `${BASE}/ask`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${BASE}/status`, changeFrequency: 'weekly' as const, priority: 0.4 },
+    { url: `${BASE}/podcast`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/case-studies`, changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${BASE}/services`, changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${BASE}/pricing`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/enterprise`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/about`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/resume`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/projects`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${BASE}/certificates`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${BASE}/contact`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/privacy`, changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${BASE}/terms`, changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${BASE}/cookies`, changeFrequency: 'yearly' as const, priority: 0.2 },
+    { url: `${BASE}/gdpr`, changeFrequency: 'yearly' as const, priority: 0.2 },
+    { url: `${BASE}/security`, changeFrequency: 'yearly' as const, priority: 0.2 },
+    { url: `${BASE}/ethics`, changeFrequency: 'yearly' as const, priority: 0.3 },
+    { url: `${BASE}/radar`, changeFrequency: 'weekly' as const, priority: 0.6 },
+    { url: `${BASE}/data-freshness`, changeFrequency: 'daily' as const, priority: 0.5 },
   ];
 
-  return [...statics, ...utilityPages, ...research, ...insights, ...dataLab, ...caseStudies, ...podcasts, ...studyMaterials, ...financeTerms, ...cmsLessons, ...authorPages, ...pgdmPages, ...toolPages, ...certificatePages];
+  // Only public catalog pages belong here. Never include account activity.
+  const academy: MetadataRoute.Sitemap = [
+    '/study/course', '/study/skill-academy', '/study/analyst-complete', '/study/courses',
+    '/study/analyst-levels', '/markets', '/markets/india', '/markets/global', '/financial-intelligence',
+    '/markets/stocks', '/markets/sector-heatmap', '/markets/forex', '/markets/commodities',
+    '/markets/bonds', '/markets/derivatives', '/markets/economy', '/markets/calendar', '/markets/news',
+  ].map(path => ({ url: BASE + path }));
+  for (const item of getLearningCatalog()) {
+    const course = getStructuredLearningCourse(item.slug);
+    if (!course) continue;
+    const url = BASE + item.href;
+    academy.push({ url }, ...course.lessons.map(lesson => ({ url: `${url}/${lesson.slug}` })));
+  }
+  const all = [...statics, ...academy, ...utilityPages, ...research, ...insights, ...dataLab, ...caseStudies, ...podcasts, ...studyMaterials, ...financeTerms, ...cmsLessons, ...authorPages, ...pgdmPages, ...toolPages, ...certificatePages];
+  return Array.from(new Map(all.map(entry => [entry.url, entry])).values());
 }

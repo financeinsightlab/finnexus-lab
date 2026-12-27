@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { existsSync } from 'node:fs';
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,9 +23,8 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    // Inline CSS in <head> to eliminate render-blocking stylesheet requests.
-    // Great for Tailwind (atomic CSS) — keeps pages painting instantly.
-    inlineCss: true,
+    // Reuse hashed stylesheets across pages rather than repeating them in every HTML response.
+    inlineCss: false,
 
     // Tree-shake barrel exports for heavy packages — massive bundle reduction
     optimizePackageImports: [
@@ -69,9 +69,30 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  async rewrites() {
+    const generated = existsSync('public/course-media/power-bi.html');
+    return {
+      beforeFiles: generated ? [{ source: '/study/courses', destination: '/course-media/power-bi.html' }] : [],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
+  async redirects() {
+    return [{ source: '/login', destination: '/auth/signin', permanent: true }];
+  },
+
   // Aggressive caching headers for static assets — serve from edge/browser cache
   async headers() {
     return [
+      {
+        source: '/course-media/:name.mp3',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/study/courses',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=86400' }],
+      },
       {
         // Public images, videos, fonts — 1 year with revalidation
         source: '/:path*.(png|jpg|jpeg|webp|avif|svg|ico|mp4|webm|woff2|woff)',

@@ -16,7 +16,7 @@ export default function TopMarketTicker() {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       role="region"
-      aria-label="Real-time Financial Market Ticker"
+      aria-label="Illustrative Financial Market Ticker"
     >
       <div className="flex items-center">
         {/* Fixed Terminal Badge */}
@@ -25,7 +25,7 @@ export default function TopMarketTicker() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
           </span>
-          MARKETS
+          EXAMPLES
         </div>
 
         {/* Scrolling Strip */}
@@ -52,6 +52,7 @@ export default function TopMarketTicker() {
             return (
               <Link
                 key={`${quote.symbol}-${idx}`}
+                prefetch={false}
                 href={targetUrl}
                 className="inline-flex items-center gap-2 px-3 border-r border-neutral-800/60 hover:bg-neutral-800/40 transition-colors group"
               >

@@ -11,24 +11,26 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { symbol } = await params;
-  const upper = decodeURIComponent(symbol).toUpperCase();
+  const upper = symbol.toUpperCase();
   const stock = STOCK_UNIVERSE.find((s) => s.symbol.toUpperCase() === upper);
 
   if (!stock) {
     return {
-      title: `${upper} — Company Intelligence | KunwarAnalytics`,
+      title: 'Company not found',
+      robots: { index: false, follow: true },
     };
   }
 
   return {
-    title: `${stock.name} (${stock.symbol}) — Valuation, Financials & Technicals | KunwarAnalytics`,
-    description: `Comprehensive equity intelligence on ${stock.name} (${stock.symbol}): P/E ${stock.peRatio}x, ROE ${stock.roe}%, 5-year financials, technical charts, and peer comparison.`,
+    title: `${stock.name} (${stock.symbol}) — Valuation Example`,
+    alternates: { canonical: `/markets/company/${encodeURIComponent(stock.symbol)}` },
+    description: `Explore an illustrative valuation, financial statements, charts and peer comparisons for ${stock.name}. Values are for practice.`,
   };
 }
 
 export default async function CompanyDetailPage({ params }: Props) {
   const { symbol } = await params;
-  const upper = decodeURIComponent(symbol).toUpperCase();
+  const upper = symbol.toUpperCase();
   const stock = STOCK_UNIVERSE.find((s) => s.symbol.toUpperCase() === upper);
 
   if (!stock) {
@@ -97,7 +99,7 @@ export default async function CompanyDetailPage({ params }: Props) {
               <span>{isPos1D ? '▲' : '▼'}</span>
               <span>{isPos1D ? '+' : ''}{stock.changePercent.toFixed(2)}% (1D)</span>
             </div>
-            <div className="text-[11px] text-neutral-500 mt-0.5">NSE Real-time Delayed</div>
+            <div className="text-[11px] text-neutral-500 mt-0.5">Illustrative market snapshot</div>
           </div>
         </div>
 

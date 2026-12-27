@@ -2,11 +2,11 @@
 import Link from 'next/link';
 
 type ErrorPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default function AuthErrorPage({ searchParams }: ErrorPageProps) {
-  const raw = searchParams?.error;
+export default async function AuthErrorPage({ searchParams }: ErrorPageProps) {
+  const raw = (await searchParams)?.error;
   const errorCode =
     typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : undefined;
 

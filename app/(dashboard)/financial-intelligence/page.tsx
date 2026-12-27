@@ -9,7 +9,7 @@ import PromotionSlot from '@/components/promotions/PromotionSlot';
 import FinancialIntelligenceClient from './FinancialIntelligenceClient';
 
 export const metadata: Metadata = {
-  title: 'Financial Intelligence Dashboard | Kunwar Analytics',
+  title: 'Financial Intelligence Dashboard',
   description:
     'Institutional-grade financial intelligence terminal featuring Indian macroeconomic indicators, RBI monetary policy rates, sovereign yields, ECB reference FX, commodity benchmarks, and sector intelligence.',
   alternates: { canonical: 'https://kunwaranalytics.in/financial-intelligence' },
@@ -91,7 +91,7 @@ export default async function FinancialIntelligenceDashboard() {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'FinancialProduct',
+    '@type': 'Dataset',
     name: 'Kunwar Analytics Financial Intelligence Dashboard',
     description:
       'Institutional financial intelligence terminal with Indian macroeconomic indicators, RBI monetary policy benchmark rates, sovereign yields, ECB reference FX, and sector operational snapshots.',
@@ -101,12 +101,13 @@ export default async function FinancialIntelligenceDashboard() {
       name: 'Kunwar Analytics',
       url: 'https://kunwaranalytics.in',
     },
-    dataset: metrics.map((m) => ({
+    variableMeasured: metrics.map((m) => ({
       '@type': 'PropertyValue',
       name: m.label,
       value: m.value,
       unitText: m.unit,
-      dateModified: m.observedAt,
+      description: `Observed ${m.observedAt.slice(0, 10)}. Source: ${m.source}.`,
+      url: m.sourceUrl || undefined,
     })),
   };
 
@@ -134,7 +135,9 @@ export default async function FinancialIntelligenceDashboard() {
                 Financial Intelligence Platform
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-                Verified Indian macro indicators, RBI monetary policy benchmarks, sovereign yields, ECB foreign exchange rates, and sector performance matrix.
+                {metrics.some(m => m.freshness.status === 'stale') || freshness.availability !== 'observed'
+                  ? 'Historical reference values. Check observation dates before using these figures.'
+                  : 'Indian macro indicators, policy rates, sovereign yields and foreign exchange. Check the date of each observation.'}
               </p>
             </div>
 

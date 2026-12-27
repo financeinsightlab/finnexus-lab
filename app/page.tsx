@@ -8,7 +8,7 @@ import FinanceTermsCarousel from '@/components/finance-terms/FinanceTermsCarouse
 import { getFeaturedFinanceTerms } from '@/lib/finance-terms';
 
 export const metadata: Metadata = {
-  title: 'Home | Kunwar Analytics',
+  title: { absolute: 'Kunwar Analytics — Finance Research, Tools and Courses' },
   description:
     'Institutional-grade financial research, market insights and a full PGDM Finance & Analytics curriculum — 73 lectures, quizzes, 16 free calculators.',
   alternates: { canonical: '/' },
@@ -45,22 +45,25 @@ async function getHomePagePosts() {
   try {
     // Import only inside the guarded path so static content remains renderable without a database client.
     const { prisma } = await import('@/lib/prisma');
-    const [dbResearch, dbInsights, dbHeroStats, dbTrackers] = await Promise.all([
-      prisma.featuredContent.findMany({ where: { section: 'RESEARCH' }, orderBy: { order: 'asc' } }),
-      prisma.featuredContent.findMany({ where: { section: 'INSIGHTS' }, orderBy: { order: 'asc' } }),
-      prisma.homePageItem.findMany({ where: { section: 'HERO_STATS', enabled: true }, orderBy: { order: 'asc' } }),
-      prisma.homePageItem.findMany({ where: { section: 'TRACKERS', enabled: true }, orderBy: { order: 'asc' } }),
+    // Preserve the configured order while sharing two connections across four home sections.
+    const [featured, items] = await Promise.all([
+      prisma.featuredContent.findMany({ where: { section: { in: ['RESEARCH', 'INSIGHTS'] } }, orderBy: { order: 'asc' } }),
+      prisma.homePageItem.findMany({ where: { section: { in: ['HERO_STATS', 'TRACKERS'] }, enabled: true }, orderBy: { order: 'asc' } }),
     ]);
+    const dbResearch = featured.filter(row => row.section === 'RESEARCH');
+    const dbInsights = featured.filter(row => row.section === 'INSIGHTS');
+    const dbHeroStats = items.filter(row => row.section === 'HERO_STATS');
+    const dbTrackers = items.filter(row => row.section === 'TRACKERS');
+    const posts = featured.length ? await prisma.post.findMany({
+      where: { id: { in: featured.map(row => row.contentId) } },
+      select: { id: true, title: true, slug: true, excerpt: true, publishedAt: true, tags: true, featuredImage: true },
+    }) : [];
+    const idToPost = Object.fromEntries(posts.map(post => [post.id, post]));
 
     let research: ResearchPost[];
     let insights: InsightPost[];
 
     if (dbResearch.length > 0) {
-      const dbPosts = await prisma.post.findMany({
-        where: { id: { in: dbResearch.map(r => r.contentId) } },
-        select: { id: true, title: true, slug: true, excerpt: true, type: true, publishedAt: true, tags: true, viewCount: true, featuredImage: true },
-      });
-      const idToPost = Object.fromEntries(dbPosts.map(p => [p.id, p]));
       research = dbResearch
         .map(r => idToPost[r.contentId])
         .filter(Boolean)
@@ -75,11 +78,6 @@ async function getHomePagePosts() {
     }
 
     if (dbInsights.length > 0) {
-      const dbPosts = await prisma.post.findMany({
-        where: { id: { in: dbInsights.map(r => r.contentId) } },
-        select: { id: true, title: true, slug: true, excerpt: true, type: true, publishedAt: true, featuredImage: true },
-      });
-      const idToPost = Object.fromEntries(dbPosts.map(p => [p.id, p]));
       insights = dbInsights
         .map(r => idToPost[r.contentId])
         .filter(Boolean)
@@ -112,7 +110,7 @@ export default async function HomePage() {
 
   const pillars = [
     { icon: '📊', title: 'Research Intelligence', desc: 'Deep-dive reports on market trends, competitive analysis, and strategic positioning.', href: '/research', glow: 'blue' as const, image: '/images/pillars/research-intelligence-v2.jpg' },
-    { icon: '📈', title: 'Data Analytics', desc: 'Quantitative perspectives and financial metrics for analysis.', href: '/about', glow: 'cyan' as const, image: '/images/pillars/data-analytics-v2.jpg' },
+    { icon: '📈', title: 'Data Analytics', desc: 'Quantitative perspectives and financial metrics for analysis.', href: '/data-lab', glow: 'cyan' as const, image: '/images/pillars/data-analytics-v2.jpg' },
     { icon: '🧠', title: 'Strategic Insights', desc: 'Expert commentary on sector developments and investment opportunities.', href: '/insights', glow: 'violet' as const, image: '/images/pillars/strategic-insights-v2.jpg' },
     { icon: '🔧', title: 'Financial Tools', desc: 'Practical frameworks and calculators for financial analysis.', href: '/tools', glow: 'amber' as const, image: '/images/pillars/financial-tools-v2.jpg' },
     { icon: '📊', title: 'Data Lab', desc: 'Analytics projects, Power BI dashboards, and Python data analyses.', href: '/data-lab', glow: 'aurora' as const, image: '/images/pillars/data-lab-v2.jpg' },

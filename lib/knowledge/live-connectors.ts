@@ -31,68 +31,35 @@ export class LiveDataConnectors {
     try {
       // Check MetricObservation table
       const observations = await prisma.metricObservation.findMany({
+        where: { metric: { isActive: true }, observedAt: { lte: new Date() } },
         take: 10,
         orderBy: { observedAt: 'desc' },
-        include: { metric: true },
+        include: { metric: { include: { sourceProvider: true } } },
       });
 
       if (observations.length > 0) {
         return observations.map((obs) => ({
-          symbol: obs.metric.label || obs.metric.key,
+          symbol: `${obs.metric.label || obs.metric.key} (${obs.metric.unit})`,
           price: Number(obs.value),
           change: 0,
           changePercent: 0,
           lastUpdated: obs.observedAt.toISOString(),
-          source: obs.metric.category || 'Kunwar Terminal Feed',
+          source: obs.metric.sourceProvider.name,
         }));
       }
     } catch {
       // ignore
     }
 
-    // Default institutional terminal benchmarks
-    return [
-      {
-        symbol: 'NIFTY 50',
-        price: 24200.5,
-        change: 85.2,
-        changePercent: 0.35,
-        lastUpdated: new Date().toISOString(),
-        source: 'NSE India / Terminal Feed',
-      },
-      {
-        symbol: 'SENSEX',
-        price: 79800.0,
-        change: 240.5,
-        changePercent: 0.3,
-        lastUpdated: new Date().toISOString(),
-        source: 'BSE India / Terminal Feed',
-      },
-      {
-        symbol: 'INDIA 10Y G-SEC',
-        price: 6.82,
-        change: -0.02,
-        changePercent: -0.29,
-        lastUpdated: new Date().toISOString(),
-        source: 'RBI / Clearing Corp of India',
-      },
-      {
-        symbol: 'USD/INR',
-        price: 84.45,
-        change: 0.05,
-        changePercent: 0.06,
-        lastUpdated: new Date().toISOString(),
-        source: 'FX Spot Interbank',
-      },
-    ];
+    return [];
   }
 
   buildLiveMarketContext(snippets: LiveMarketDataSnippet[]): string {
-    const lines = snippets.map(
-      (s) =>
-        `• ${s.symbol}: ₹${s.price.toLocaleString('en-IN')} (${s.changePercent >= 0 ? '+' : ''}${s.changePercent}%) — Source: ${s.source} (Timestamp: ${s.lastUpdated})`
+    if (!snippets.length) return '';
+    const lines = snippets.map(s =>
+      `${s.symbol}: ${s.price} | Source: ${s.source} | Observed: ${s.lastUpdated}`
     );
-    return `[LIVE MARKET CONNECTOR DATA]\n${lines.join('\n')}\n*Note: Verified live indicators from terminal feeds. Do not hallucinate or extrapolate beyond these values.*`;
+    return `[Historical observations only. Never quote these as current prices.]\n${lines.join('\n')}`;
   }
 }
 

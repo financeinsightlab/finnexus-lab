@@ -140,7 +140,7 @@ export default function FinancialIntelligenceClient({
           <div className="hidden md:flex items-center gap-3 shrink-0 text-xs">
             <span className="flex items-center gap-1.5 text-slate-400 font-mono text-[11px]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              SLA: {freshnessSummary.fresh}/{freshnessSummary.total} Fresh
+              {freshnessSummary.total ? `${freshnessSummary.fresh}/${freshnessSummary.total} observed in the last 3 days` : 'No verified current readings'}
             </span>
             <Link
               href="/data-freshness"

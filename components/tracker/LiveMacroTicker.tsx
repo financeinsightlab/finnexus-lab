@@ -15,6 +15,7 @@ interface MetricPoint {
   value: number;
   unit: string;
   asOf: string;
+  isStale?: boolean;
   source: string;
   sourceUrl: string;
   license: string;
@@ -28,7 +29,7 @@ interface MetricPoint {
 }
 
 interface LiveMetricsResponse {
-  updatedAt: string;
+  updatedAt: string | null;
   count: number;
   metrics: MetricPoint[];
 }
@@ -84,10 +85,10 @@ export default function LiveMacroTicker() {
           <div>
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-emerald-500" />
-              Live Macro &amp; Reference Indicators
+              Macro &amp; Reference Indicators
             </h2>
             <p className="text-xs text-muted-foreground">
-              Keyless public feeds with full source provenance (ECB &middot; World Bank Open Data)
+              Dates below show when each value was observed. Historical values may appear.
             </p>
           </div>
         </div>
@@ -123,7 +124,7 @@ export default function LiveMacroTicker() {
 
       {error && !data && (
         <div className="py-4 text-center text-xs text-muted-foreground">
-          Reference data is temporarily refreshing. Cached benchmarks remain active.
+          Reference data is unavailable. Please try again later.
         </div>
       )}
 
@@ -161,11 +162,9 @@ export default function LiveMacroTicker() {
                 <span className="truncate max-w-[130px]" title={metric.source}>
                   {metric.source.replace('Open Data', '').replace('(European Central Bank)', 'ECB').trim()}
                 </span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                  {metric.provenance.ageDays === 0
-                    ? 'today'
-                    : `${metric.provenance.ageDays}d ago`}
-                </span>
+                <time className="font-mono text-muted-foreground" dateTime={metric.asOf}>
+                  {metric.isStale ? 'Stale · ' : ''}{metric.asOf.slice(0, 10)}
+                </time>
               </div>
             </div>
           ))}

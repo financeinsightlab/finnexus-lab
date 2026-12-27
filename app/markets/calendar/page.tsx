@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import CalendarClient from './CalendarClient';
 
 export const metadata: Metadata = {
-  title: 'Economic Calendar — Global Macro Announcements & Central Banks | KunwarAnalytics',
+  alternates: { canonical: '/markets/calendar' },
+  title: 'Economic Calendar — Global Macro Announcements & Central Banks',
   description:
-    'Institutional economic release schedule tracking RBI policy rate decisions, US Fed FOMC meetings, CPI inflation prints, GDP figures, and employment reports.',
+    'Educational snapshot. Institutional economic release schedule tracking RBI policy rate decisions, US Fed FOMC meetings, CPI inflation prints, GDP figures, and employment reports.',
 };
 
 export default function CalendarPage() {
