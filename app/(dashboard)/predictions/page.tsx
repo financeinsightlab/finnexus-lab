@@ -8,7 +8,8 @@ import { logger } from '@/lib/logger';
 import { captureError } from '@/lib/observability';
 
 export const metadata: Metadata = {
-  title: 'Predictions Board | Kunwar Analytics',
+  alternates: { canonical: '/predictions' },
+  title: 'Predictions Board',
   description:
     'Every prediction made by Kunwar Analytics analysts — tracked, timestamped, and resolved publicly. Full accountability in financial intelligence.',
 };

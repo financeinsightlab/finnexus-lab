@@ -92,7 +92,8 @@ const METHODOLOGY: MethodologyStep[] = [
 ];
 
 export const metadata: Metadata = {
-  title: 'About | Kunwar Analytics',
+  alternates: { canonical: '/about' },
+  title: 'About',
   description: 'Learn about Kunwar Analytics\'s mission to provide institutional-quality financial research and analysis free of charge.',
 };
 

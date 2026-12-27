@@ -24,7 +24,8 @@ import {
 import type { PodcastEpisode } from '@/types';
 
 export const metadata: Metadata = {
-  title: 'Podcast | Kunwar Analytics',
+  alternates: { canonical: '/podcast' },
+  title: 'Podcast',
   description: 'The Kunwar Analytics podcast: markets, strategy and data conversations with practitioners — episode notes, transcripts and takeaways.',
 };
 
@@ -166,30 +167,6 @@ export default async function PodcastPage({
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-95"
                 >
                   <Play className="h-4 w-4 fill-current" /> Listen to latest
-                </a>
-                <a
-                  href="https://open.spotify.com/show/example"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold text-foreground transition-colors hover:bg-accent"
-                >
-                  🎵 Spotify
-                </a>
-                <a
-                  href="https://podcasts.apple.com/example"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold text-foreground transition-colors hover:bg-accent"
-                >
-                  🍎 Apple
-                </a>
-                <a
-                  href="https://podcasts.google.com/example"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold text-foreground transition-colors hover:bg-accent"
-                >
-                  📻 Google
                 </a>
                 <a
                   href="/podcast/feed.xml"
@@ -361,25 +338,12 @@ export default async function PodcastPage({
             Never miss an episode
           </h2>
           <p className="mx-auto mb-10 max-w-xl text-lg text-muted-foreground">
-            Market intelligence in 30 minutes, delivered to your favourite podcast app. Subscribe free —
-            no spam, ever.
+            Add the RSS feed to your podcast app or explore the research behind the episodes.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            {[
-              { label: 'Spotify', icon: '🎵', href: 'https://open.spotify.com/show/example' },
-              { label: 'Apple Podcasts', icon: '🍎', href: 'https://podcasts.apple.com/example' },
-              { label: 'Google Podcasts', icon: '📻', href: 'https://podcasts.google.com/example' },
-            ].map((p) => (
-              <a
-                key={p.label}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-95"
-              >
-                <span>{p.icon}</span> {p.label}
-              </a>
-            ))}
+            <Link href="/research" className="inline-flex items-center rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+              Read the research
+            </Link>
             <a
               href="/podcast/feed.xml"
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-colors hover:bg-accent"

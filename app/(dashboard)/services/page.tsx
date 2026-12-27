@@ -58,7 +58,8 @@ const ENQUIRY_TOPICS: EnquiryTopic[] = [
 ];
 
 export const metadata: Metadata = {
-  title: 'Research & Analytics Enquiries | Kunwar Analytics',
+  alternates: { canonical: '/services' },
+  title: 'Research & Analytics Enquiries',
   description: 'Enquire about potential research, financial modelling, and analytics work. Availability and scope are confirmed separately.',
 };
 

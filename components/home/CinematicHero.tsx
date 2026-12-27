@@ -38,7 +38,8 @@ const HERO_STATS = [
   { value: 5, suffix: '+', label: 'Sectors' },
 ]
 
-export default function CinematicHero() {
+export default function CinematicHero({ stats }: { stats?: Array<{ title: string; subtitle: string | null }> }) {
+  const cards = stats?.map(({ title, subtitle }) => ({ value: title, label: subtitle, prefix: '', suffix: '' })) ?? HERO_STATS
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
@@ -99,29 +100,29 @@ export default function CinematicHero() {
             </div>
 
             {/* 5. Statistics cards (responsive 2-column grid on mobile, 4-column on desktop) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 md:gap-5 mt-10 sm:mt-12 lg:mt-16 w-full max-w-xl lg:max-w-none anim-fade delay-500">
-              {HERO_STATS.map((stat) => (
+            {cards.length > 0 && (<div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 md:gap-5 mt-10 sm:mt-12 lg:mt-16 w-full max-w-xl lg:max-w-none anim-fade delay-500">
+              {cards.map((stat, index) => (
                 <div
-                  key={stat.label}
+                  key={index}
                   className="rounded-xl border border-border bg-card/75 px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/5 text-center lg:text-left flex flex-col justify-center min-w-0"
                   data-cursor="card"
                 >
                   <p className="hero-stat-value text-2xl sm:text-3xl font-bold mb-1 truncate">
-                    <AnimatedCounter
+                    {typeof stat.value === 'string' ? stat.value : <AnimatedCounter
                       value={stat.value}
                       prefix={stat.prefix ?? ''}
                       suffix={stat.suffix ?? ''}
                       duration={2500}
-                    />
+                    />}
                   </p>
                   <p className="text-[11px] sm:text-xs text-slate-500 dark:text-gray-400 uppercase tracking-wider truncate">{stat.label}</p>
                 </div>
               ))}
-              <div className="glass-cinema rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 text-center lg:text-left flex flex-col justify-center min-w-0" data-cursor="card">
+              {!stats && <div className="glass-cinema rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 text-center lg:text-left flex flex-col justify-center min-w-0" data-cursor="card">
                 <p className="text-2xl sm:text-3xl font-bold cinema-text-gradient mb-1">Free</p>
                 <p className="text-[11px] sm:text-xs text-slate-500 dark:text-gray-400 uppercase tracking-wider">Always</p>
-              </div>
-            </div>
+              </div>}
+            </div>)}
           </div>
 
           {/* Right Column on Desktop / 6. Visual on Mobile */}

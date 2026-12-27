@@ -10,6 +10,7 @@ import PromotionSlot from '@/components/promotions/PromotionSlot';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/radar' },
   title: 'Contrarian Signal Radar',
   description: 'Quarter-keyed sector indicators from stored tracker data with supplementary keyword-based content signals. Not live market consensus or investment advice.',
 };

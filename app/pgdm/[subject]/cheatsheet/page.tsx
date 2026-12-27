@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const subject = getSubject(slug);
   if (!subject) return {};
   return {
+    alternates: { canonical: `/pgdm/${subject.slug}/cheatsheet` },
     title: { absolute: titleCap(`${subject.code} Cheat Sheet — Formulas & Revision`) },
     description: `Every formula and exam revision note from ${subject.code} ${subject.name} on one page — print or save as PDF for revision.`.slice(0, 158),
   };

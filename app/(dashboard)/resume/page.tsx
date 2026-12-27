@@ -1,10 +1,10 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
-import HeroBackground from '@/components/ui/HeroBackground';
 import ResumeActions from './ResumeActions';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/resume' },
   title: 'Resume | Sumit Singh - Kunwar Analytics',
   description: 'Professional resume of Sumit Singh, Finance & Business Analytics professional and founder of Kunwar Analytics.',
 };

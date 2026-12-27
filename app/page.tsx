@@ -1,3 +1,4 @@
+import { homeDisplay, trackerSlug } from '@/lib/homepage-display';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -45,17 +46,20 @@ async function getHomePagePosts() {
   try {
     // Import only inside the guarded path so static content remains renderable without a database client.
     const { prisma } = await import('@/lib/prisma');
-    // Preserve the configured order while sharing two connections across four home sections.
-    const [featured, items] = await Promise.all([
+    // Read only the fields used to render public cards.
+    const [featured, items, hidden] = await Promise.all([
       prisma.featuredContent.findMany({ where: { section: { in: ['RESEARCH', 'INSIGHTS'] } }, orderBy: { order: 'asc' } }),
-      prisma.homePageItem.findMany({ where: { section: { in: ['HERO_STATS', 'TRACKERS'] }, enabled: true }, orderBy: { order: 'asc' } }),
+      prisma.homePageItem.findMany({
+        where: { section: { in: ['HERO_STATS', 'TRACKERS'] } },
+        select: { section: true, title: true, subtitle: true, icon: true, link: true, enabled: true },
+        orderBy: { order: 'asc' },
+      }),
+      prisma.homePageConfig.findMany({ where: { enabled: false }, select: { section: true } }),
     ]);
     const dbResearch = featured.filter(row => row.section === 'RESEARCH');
     const dbInsights = featured.filter(row => row.section === 'INSIGHTS');
-    const dbHeroStats = items.filter(row => row.section === 'HERO_STATS');
-    const dbTrackers = items.filter(row => row.section === 'TRACKERS');
     const posts = featured.length ? await prisma.post.findMany({
-      where: { id: { in: featured.map(row => row.contentId) } },
+      where: { id: { in: featured.map(row => row.contentId) }, published: true },
       select: { id: true, title: true, slug: true, excerpt: true, publishedAt: true, tags: true, featuredImage: true },
     }) : [];
     const idToPost = Object.fromEntries(posts.map(post => [post.id, post]));
@@ -91,19 +95,18 @@ async function getHomePagePosts() {
       insights = getFeaturedInsights(3);
     }
 
-    return { research, insights, heroStats: dbHeroStats, trackers: dbTrackers };
+    return { research, insights, ...homeDisplay(items, hidden) };
   } catch {
     return {
       research: getFeaturedResearch(3),
       insights: getFeaturedInsights(3),
-      heroStats: [],
-      trackers: [],
+      ...homeDisplay([], []),
     };
   }
 }
 
 export default async function HomePage() {
-  const [{ research, insights, heroStats, trackers }, featuredTerms] = await Promise.all([
+  const [{ research, insights, heroStats, trackers, disabled }, featuredTerms] = await Promise.all([
     getHomePagePosts(),
     getFeaturedFinanceTerms(24).catch(() => []),
   ]);
@@ -118,7 +121,7 @@ export default async function HomePage() {
     { icon: '🎓', title: 'Study Material', desc: 'Learn finance, business analytics, and research methods — from beginner to advanced.', href: '/study', glow: 'cyan' as const, image: '/images/pillars/study-material-v2.jpg' },
   ]
 
-  const trackersData = [
+  const trackersData = trackers ?? [
     { emoji: '🚀', sector: 'Quick Commerce', metric: 'GMV Growth: 42% YoY', href: '/tracker/quick-commerce', value: 42, suffix: '%', label: 'YoY Growth' },
     { emoji: '💰', sector: 'Fintech', metric: 'Digital Payments: ₹12.4T', href: '/tracker/fintech', value: 12, prefix: '₹', suffix: 'T', label: 'Payment Volume' },
     { emoji: '⚡', sector: 'EV', metric: 'EV Adoption: 8.5%', href: '/tracker/ev', value: 8, suffix: '%', label: 'Adoption Rate' },
@@ -128,7 +131,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ===== CINEMATIC HERO ===== */}
-      <CinematicHero />
+      <CinematicHero stats={heroStats} />
       {/* Promotion slot: HOME_HERO (collapses when nothing is scheduled) */}
       <PromotionSlot slot="HOME_HERO" path="/" />
       <FinanceTermsCarousel terms={featuredTerms} />
@@ -137,7 +140,7 @@ export default async function HomePage() {
       <FlagshipProductsSection />
 
       {/* ===== PLATFORM PILLARS ===== */}
-      <section className="relative py-28 bg-cinema-ink overflow-hidden">
+      {!disabled.has('PILLARS') && (<section className="relative py-28 bg-cinema-ink overflow-hidden">
         <div className="absolute inset-0 cinema-grid opacity-30" />
         <div className="absolute inset-0 cinema-noise" />
         <div className="wrap relative z-10">
@@ -193,7 +196,7 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* Promotion slot: HOME_SECTION */}
       <PromotionSlot slot="HOME_SECTION" path="/" />
@@ -205,7 +208,7 @@ export default async function HomePage() {
       <HomeDataLabSection />
 
       {/* ===== FEATURED RESEARCH ===== */}
-      <section className="relative py-24 bg-cinema-black overflow-hidden">
+      {!disabled.has('RESEARCH') && (<section className="relative py-24 bg-cinema-black overflow-hidden">
         <div className="absolute inset-0 cinema-mesh opacity-20" />
         <div className="wrap relative z-10">
           <ScrollReveal>
@@ -221,10 +224,10 @@ export default async function HomePage() {
             <ResearchGrid posts={research} />
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* ===== SECTOR INTELLIGENCE TRACKERS ===== */}
-      <section className="relative py-24 bg-cinema-ink overflow-hidden">
+      {trackersData.length > 0 && (<section className="relative py-24 bg-cinema-ink overflow-hidden">
         <div className="absolute inset-0 cinema-grid opacity-20" />
         <div className="wrap relative z-10">
           <ScrollReveal>
@@ -237,37 +240,39 @@ export default async function HomePage() {
             />
           </ScrollReveal>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 mt-12">
-            {trackersData.map((tracker, i) => (
-              <ScrollReveal key={tracker.sector} delay={i * 80}>
-                <GlassCard3D glow="cyan" className="h-full overflow-hidden">
-                  <Link href={tracker.href} className="block h-full cursor-pointer">
-                    <div className="relative h-44 w-full overflow-hidden bg-surface">
-                      <SectorVideo slug={(tracker.href.split('/').pop() as string) ?? 'fintech'} priority={i < 2} />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                      <div className="pointer-events-none absolute bottom-3 left-4 flex items-center gap-2">
-                        <span className="text-xl">{tracker.emoji}</span>
-                        <span className="text-lg font-bold text-white drop-shadow">{tracker.sector}</span>
+            {trackersData.map((tracker, i) => {
+              const videoSlug = trackerSlug(tracker.href);
+              return (
+                <ScrollReveal key={`${tracker.sector}-${i}`} delay={i * 80}>
+                  <GlassCard3D glow="cyan" className="h-full overflow-hidden">
+                    <Link href={tracker.href} prefetch={false} className="block h-full cursor-pointer">
+                      <div className="relative h-44 w-full overflow-hidden bg-surface">
+                        {videoSlug && <SectorVideo slug={videoSlug} />}
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                        <div className="pointer-events-none absolute bottom-3 left-4 flex items-center gap-2">
+                          <span className="text-xl">{tracker.emoji}</span>
+                          <span className="text-lg font-bold text-white drop-shadow">{tracker.sector}</span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="p-6">
-                    <p className="text-3xl font-bold cinema-text-gradient mb-2">
-                      <AnimatedCounter
-                        value={tracker.value}
-                        prefix={tracker.prefix ?? ''}
-                        suffix={tracker.suffix ?? ''}
-                        duration={2000}
-                      />
-                    </p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">{tracker.label}</p>
-                    <p className="text-sm text-gray-400 mb-4">{tracker.metric}</p>
-                    <div className="inline-flex items-center gap-1 px-3 py-1 glass-cinema-light text-amber-300 text-xs rounded-full">
-                      🔒 Full tracker sections require Pro access
-                    </div>
-                    </div>
-                  </Link>
-                </GlassCard3D>
-              </ScrollReveal>
-            ))}
+                      <div className="p-6">
+                        {tracker.value !== null && (
+                          <>
+                            <p className="text-3xl font-bold cinema-text-gradient mb-2">
+                              <AnimatedCounter value={tracker.value} prefix={tracker.prefix ?? ''} suffix={tracker.suffix ?? ''} duration={2000} />
+                            </p>
+                            <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">{tracker.label}</p>
+                          </>
+                        )}
+                        <p className="text-sm text-gray-400 mb-4">{tracker.metric}</p>
+                        <div className="inline-flex items-center gap-1 px-3 py-1 glass-cinema-light text-amber-300 text-xs rounded-full">
+                          🔒 Full tracker sections require Pro access
+                        </div>
+                      </div>
+                    </Link>
+                  </GlassCard3D>
+                </ScrollReveal>
+              );
+            })}
           </div>
           <div className="text-center mt-12">
             <MagneticButton3D href="/tracker" variant="outline" className="px-6 py-2.5 text-sm">
@@ -275,10 +280,10 @@ export default async function HomePage() {
             </MagneticButton3D>
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* ===== LATEST INSIGHTS ===== */}
-      <section className="relative py-24 bg-cinema-black overflow-hidden">
+      {!disabled.has('INSIGHTS') && (<section className="relative py-24 bg-cinema-black overflow-hidden">
         <div className="absolute inset-0 cinema-mesh opacity-15" />
         <div className="wrap relative z-10">
           <ScrollReveal>
@@ -294,7 +299,7 @@ export default async function HomePage() {
             <InsightGrid posts={insights} />
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* ===== SERVICES CTA ===== */}
       <section className="relative py-28 overflow-hidden bg-cinema-ink">
@@ -332,7 +337,7 @@ export default async function HomePage() {
       </section>
 
       {/* ===== PODCAST ===== */}
-      <section className="relative py-24 bg-cinema-black overflow-hidden">
+      {!disabled.has('PODCAST') && (<section className="relative py-24 bg-cinema-black overflow-hidden">
         <div className="absolute inset-0 cinema-grid opacity-20" />
         <div className="wrap relative z-10">
           <ScrollReveal>
@@ -374,7 +379,7 @@ export default async function HomePage() {
             </ScrollReveal>
           </div>
         </div>
-      </section>
+      </section>)}
 
       <RelatedContentSection sourceType="PAGE" sourceSlug="home" />
       <ContentFaq relatedType="PAGE" relatedSlug="home" title="Frequently asked questions" />

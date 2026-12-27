@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   return {
+    alternates: { canonical: `/podcast/${episode.slug}` },
     title: `${episode.title} | Kunwar Analytics Podcast`,
     description: episode.description,
   };
@@ -197,15 +198,8 @@ export default async function PodcastEpisodePage({ params }: { params: Promise<{
           <div className="bg-card rounded-2xl border border-border p-8 text-center">
             <div className="text-5xl mb-4">🎙️</div>
             <h3 className="text-xl font-bold text-foreground mb-2">Audio coming soon</h3>
-            <p className="text-muted-foreground mb-6">This episode will be available on podcast platforms shortly.</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a href="https://open.spotify.com/show/example" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold">
-                🎵 Spotify
-              </a>
-              <a href="https://podcasts.apple.com/example" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-secondary border border-border text-foreground font-semibold">
-                🍎 Apple Podcasts
-              </a>
-            </div>
+            <p className="text-muted-foreground mb-6">Read the episode notes below or explore the full series.</p>
+            <Link href="/podcast" className="font-semibold text-primary underline underline-offset-4">Browse podcast episodes</Link>
           </div>
         )}
 
@@ -283,15 +277,9 @@ export default async function PodcastEpisodePage({ params }: { params: Promise<{
           <h2 className="text-2xl md:text-4xl font-extrabold text-foreground mb-3">Never miss an episode</h2>
           <p className="text-muted-foreground mb-8">New episodes every two weeks — market intelligence in 30 minutes.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <a href="https://open.spotify.com/show/example" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold shadow-glow-cyan hover:scale-[1.03] transition-transform">
-              🎵 Spotify
-            </a>
-            <a href="https://podcasts.apple.com/example" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-secondary border border-border text-foreground font-semibold hover:bg-accent transition-colors">
-              🍎 Apple Podcasts
-            </a>
-            <a href="https://podcasts.google.com/example" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-secondary border border-border text-foreground font-semibold hover:bg-accent transition-colors">
-              📻 Google Podcasts
-            </a>
+            <Link href="/podcast" className="inline-flex items-center rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+              All episodes
+            </Link>
             <a href="/podcast/feed.xml" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-secondary border border-border text-foreground font-semibold hover:bg-accent transition-colors">
               <Rss className="w-4 h-4 text-primary" /> RSS
             </a>
