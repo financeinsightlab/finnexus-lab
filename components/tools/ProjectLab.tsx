@@ -91,7 +91,7 @@ export default function ProjectLab() {
             <div className={s.numbers} aria-live="polite" aria-atomic="true">
               <div>NPV (₹ lakh)<strong>{amount(current.model.npv)}</strong></div>
               <div>Annual IRR<strong>{percent(current.model.irr)}</strong></div>
-              <div>Discounted payback<strong>{current.model.payback ? 'Year ' + current.model.payback : '> 5 yrs'}</strong></div>
+              <div>Discounted payback<strong>{current.model.payback ? 'Year ' + current.model.payback : 'Not by Y5'}</strong></div>
             </div>
             <ProjectChart model={current.model} />
             <p>{scenario === 'base' ? 'Base uses the cash flows entered.' : scenario === 'downside' ? 'Downside reduces receipts by 20% and increases costs by 20%.' : 'Upside increases receipts by 20% and reduces costs by 20%.'} The outlay and discount rate stay fixed.</p>

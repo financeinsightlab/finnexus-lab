@@ -117,9 +117,9 @@ export default async function SubjectPage({ params }: PageProps) {
         <div className="content-page relative z-10">
           {/* breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-gray-500 mb-5 font-medium flex-wrap">
-            <Link href="/" className="hover:text-brand-hover transition-colors">Home</Link>
+            <Link prefetch={false} href="/" className="hover:text-brand-hover transition-colors">Home</Link>
             <ChevronRight className="w-3 h-3" aria-hidden="true" />
-            <Link href="/pgdm" className="hover:text-brand-hover transition-colors">PGDM</Link>
+            <Link prefetch={false} href="/pgdm" className="hover:text-brand-hover transition-colors">PGDM</Link>
             <ChevronRight className="w-3 h-3" aria-hidden="true" />
             <span className="text-gray-400">{subject.track === 'CORE' ? 'Semester III Core' : `${meta.label} ${meta.kind.toLowerCase()}`}</span>
             <ChevronRight className="w-3 h-3" aria-hidden="true" />
@@ -150,7 +150,7 @@ export default async function SubjectPage({ params }: PageProps) {
                 <a href="#quiz" className="rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-violet-300 hover:bg-violet-500/20 transition-colors">
                   ✦ MCQ quiz ({QUIZZES[subject.slug]?.length ?? 0} Qs)
                 </a>
-                <Link href={`/pgdm/${subject.slug}/cheatsheet`} className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-teal-300 hover:bg-teal-500/20 transition-colors">
+                <Link prefetch={false} href={`/pgdm/${subject.slug}/cheatsheet`} className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-teal-300 hover:bg-teal-500/20 transition-colors">
                   ⌘ Cheat sheet
                 </Link>
               </div>
@@ -265,7 +265,7 @@ export default async function SubjectPage({ params }: PageProps) {
           ) : (
             <div className="space-y-3">
               {[...liveLectures, ...buildingLectures].map((lec) => (
-                <Link
+                <Link prefetch={false}
                   key={lec.slug}
                   href={`/pgdm/${subject.slug}/${lec.slug}`}
                   className={`group flex items-start gap-4 rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 ${
@@ -338,7 +338,7 @@ export default async function SubjectPage({ params }: PageProps) {
 
         <p className="text-center text-xs text-gray-500 flex items-center justify-center gap-2">
           <FlaskConical className="w-3.5 h-3.5" />
-          Modeling tools for this paper live on the <Link href="/tools" className="text-teal-400 hover:underline">Tools page</Link>
+          Modeling tools for this paper live on the <Link prefetch={false} href="/tools" className="text-teal-400 hover:underline">Tools page</Link>
         </p>
         <CourseLessonsList courseSlug={subject.slug} courseType="PGDM" />
 

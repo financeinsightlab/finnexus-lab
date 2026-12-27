@@ -224,7 +224,7 @@ export default function AskKunwarBubble() {
             const label = match[1];
             const url = safeAskHref(match[2]);
             tokens.push(url ? (
-                <Link
+                <Link prefetch={false}
                     key={tokens.length}
                     href={url}
                     onClick={closeAndRestoreLauncherFocus}
@@ -320,7 +320,7 @@ export default function AskKunwarBubble() {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Link
+                        <Link prefetch={false}
                             href="/ask"
                             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-2 py-1 text-[10px] font-semibold text-teal-400 border border-teal-500/30 hover:bg-teal-500/10 transition-colors"
                             onClick={closeAndRestoreLauncherFocus}
@@ -372,7 +372,7 @@ export default function AskKunwarBubble() {
                                                         </>
                                                     );
                                                     return href ? (
-                                                        <Link
+                                                        <Link prefetch={false}
                                                             key={c.index}
                                                             href={href}
                                                             onClick={closeAndRestoreLauncherFocus}

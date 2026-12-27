@@ -8,9 +8,9 @@ import { TOOLS } from '@/lib/tools-registry';
 import { getCalculatorVisual } from '@/lib/tool-images';
 
 const DIFFICULTY_BADGES = {
-  Beginner: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  Intermediate: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  Advanced: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+  Beginner: 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-800',
+  Intermediate: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950 dark:text-amber-100 dark:border-amber-800',
+  Advanced: 'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-100 dark:border-indigo-800'
 };
 
 export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: ReactNode; bottomSlot?: ReactNode }) {
@@ -200,7 +200,7 @@ export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: Reac
                         {tool.gated ? 'Pro' : tool.slug === 'dcf-valuation-model' ? 'Free core' : 'Free'}
                       </span>
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border shadow-xs backdrop-blur-xs ${difficultyClass} bg-card`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border shadow-xs backdrop-blur-xs ${difficultyClass}`}
                       >
                         {tool.difficulty}
                       </span>

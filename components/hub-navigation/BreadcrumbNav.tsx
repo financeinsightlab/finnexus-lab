@@ -39,7 +39,7 @@ export default function BreadcrumbNav({ items, className = '' }: BreadcrumbNavPr
               <li key={index} className="flex items-center gap-1.5">
                 {index > 0 && <span className="text-content-muted/60 select-none">/</span>}
                 {item.href && !isLast ? (
-                  <Link
+                  <Link prefetch={false}
                     href={item.href}
                     className="hover:text-brand transition-colors text-content-secondary hover:underline underline-offset-2"
                   >
