@@ -115,12 +115,18 @@ export default function AboutPage() {
       <section id="founder" aria-labelledby="founder-name" className={styles.founder}>
         <HeroBackground />
         <div className={styles.inner}>
-          <a className={styles.portrait} href="/images/sumit-singh-original.webp"
-            target="_blank" rel="noopener noreferrer" aria-label="Open the full-resolution portrait of Sumit Singh in a new tab">
-            <Image src="/images/sumit-singh.webp" width={1254} height={1254} unoptimized
-              alt="Sumit Singh, founder of Kunwar Analytics" />
-            <span><Maximize2 size={14} aria-hidden /> Full size</span>
-          </a>
+          <div className={styles.frame}>
+            <a className={styles.portrait} href="/images/sumit-singh-original.webp"
+              target="_blank" rel="noopener noreferrer" aria-label="Open the original portrait of Sumit Singh in a new tab">
+              <Image src="/images/sumit-singh.webp" width={1254} height={1254} unoptimized
+                alt="Sumit Singh, founder of Kunwar Analytics" />
+              <span><Maximize2 size={14} aria-hidden /> Original</span>
+            </a>
+            <a className={styles.ultra} href="/images/sumit-singh-4k.webp" target="_blank" rel="noopener noreferrer"
+              aria-label="Open a 3840 by 3840 pixel upscale of the portrait in a new tab">
+              4K upscale <ArrowUpRight size={14} aria-hidden />
+            </a>
+          </div>
           <div className={styles.bio}>
             <p className={styles.label}>Founder, Kunwar Analytics</p>
             <h2 id="founder-name">Sumit Singh</h2>

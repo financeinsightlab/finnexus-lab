@@ -35,7 +35,7 @@ export async function GET(
   // Serve the main HTML course application if no subpath requested
   if (!pathSegments || pathSegments.length === 0) {
     // Fallback if a local next dev or next build omitted the static export.
-    const htmlContent = renderCourse(COURSES_DIR)
+    const htmlContent = renderCourse()
     if (!htmlContent) return new NextResponse('Course application not found', { status: 404 })
     return new NextResponse(htmlContent, {
       status: 200,

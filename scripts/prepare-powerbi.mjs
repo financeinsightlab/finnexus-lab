@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { renderCourse } from './powerbi-html.mjs'
 
-const course = renderCourse(path.resolve('PowerBI-Zero-to-Expert'))
+const course = renderCourse()
 if (!course) throw new Error('Power BI course export missing')
 const output = path.resolve('public/course-media')
 fs.mkdirSync(output, { recursive: true })

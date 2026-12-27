@@ -2,7 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // Keep the original export intact, including its theme and navigation.
-export function renderCourse(COURSES_DIR) {
+export function renderCourse() {
+  // Keep the filesystem root literal so the route tracer only follows course files.
+  const COURSES_DIR = path.join(process.cwd(), 'PowerBI-Zero-to-Expert')
   let htmlPath = path.join(COURSES_DIR, 'PowerBI_Course_App.html')
 
   // Pick the highest-versioned PowerBI_Course_App_v*.html file.

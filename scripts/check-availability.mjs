@@ -44,13 +44,15 @@ try {
   assert.ok(home.bytes.length < 800_000, 'Homepage HTML exceeds the transfer budget');
   const thumbnail = '/images/sumit-singh-384.webp';
   const portrait = '/images/sumit-singh.webp';
+  const ultra = '/images/sumit-singh-4k.webp';
   const original = '/images/sumit-singh-original.webp';
   assert.ok(home.text.includes('href="/about#founder"') && home.text.includes('src="' + thumbnail + '"'));
-  assert.ok(!home.text.includes(original) && !home.text.includes(portrait), 'Avoid full-size photos on the homepage');
+  assert.ok(!home.text.includes(original) && !home.text.includes(ultra) && !home.text.includes(portrait), 'Avoid full-size photos on the homepage');
   const about = await read('/about');
   assert.ok(about.text.includes('id="founder"') && about.text.includes('src="' + portrait + '"'));
   assert.ok(about.text.includes('href="' + original + '"') && !about.text.includes('src="' + original + '"'));
-  for (const [path, budget] of [[thumbnail, 50_000], [portrait, 320_000], [original, 1_500_000]]) {
+  assert.ok(about.text.includes('href="' + ultra + '"') && !about.text.includes('src="' + ultra + '"'));
+  for (const [path, budget] of [[thumbnail, 50_000], [portrait, 320_000], [original, 1_500_000], [ultra, 1_100_000]]) {
     const asset = await read(path);
     assert.ok(asset.bytes.length <= budget && asset.bytes.equals(readFileSync('public' + path)));
     assert.equal(asset.bytes.toString('ascii', 8, 12), 'WEBP');
@@ -80,6 +82,8 @@ try {
   }
   await read(lesson);
   await read('/api/learning/courses/academy-excel/summary', 401);
+  const resource = await read('/study/courses/DAX_Cheat_Sheet.md');
+  assert.ok(resource.bytes.equals(readFileSync('PowerBI-Zero-to-Expert/DAX_Cheat_Sheet.md')));
   const lab = await read('/study/courses');
   assert.ok(lab.bytes.equals(readFileSync('public/course-media/power-bi.html')), 'Lab must use the static export');
   const tracks = [...lab.text.matchAll(/src="(\/course-media\/[a-f0-9]+\.mp3)"/g)];
