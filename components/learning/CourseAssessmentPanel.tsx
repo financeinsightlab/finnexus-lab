@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 
 interface TestQuestion {
@@ -36,7 +37,14 @@ function optionLabel(option: unknown) {
   return typeof option === 'string' || typeof option === 'number' ? String(option) : '';
 }
 
-export default function CourseAssessmentPanel({ courseSlug, returnTo }: { courseSlug: string; returnTo: string }) {
+type PanelProps = { courseSlug: string; returnTo: string };
+export default function CourseAssessmentPanel(props: PanelProps) {
+  const { data, status } = useSession();
+  return <Assessment key={`${data?.user?.id}/${props.courseSlug}`} {...props} sessionStatus={status} />;
+}
+
+function Assessment({ courseSlug, returnTo, sessionStatus }: PanelProps & { sessionStatus: string }) {
+  const [requested, setRequested] = useState(false);
   const [data, setData] = useState<AssessmentPayload | null>(null);
   const [status, setStatus] = useState<'loading' | 'anonymous' | 'ready' | 'error'>('loading');
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -63,10 +71,11 @@ export default function CourseAssessmentPanel({ courseSlug, returnTo }: { course
   }, [courseSlug]);
 
   useEffect(() => {
+    if (!requested || sessionStatus !== 'authenticated') return;
     const controller = new AbortController();
     void loadAssessment(controller.signal);
     return () => controller.abort();
-  }, [loadAssessment]);
+  }, [loadAssessment, requested, sessionStatus]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -111,8 +120,13 @@ export default function CourseAssessmentPanel({ courseSlug, returnTo }: { course
         <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Passing score required</span>
       </div>
 
-      {status === 'loading' && <p className="mt-6 text-sm text-muted-foreground" role="status">Loading final test…</p>}
-      {status === 'anonymous' && (
+      {sessionStatus === 'authenticated' && !requested && (
+        <button type="button" className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground" onClick={() => setRequested(true)}>
+          Open final test and results
+        </button>
+      )}
+      {requested && status === 'loading' && <p className="mt-6 text-sm text-muted-foreground" role="status">Loading final test…</p>}
+      {(sessionStatus === 'unauthenticated' || status === 'anonymous') && (
         <p className="mt-6 rounded-xl bg-muted p-4 text-sm text-muted-foreground">Sign in to see your progress and take the final test.{' '}
           <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(returnTo)}`} className="font-semibold text-primary underline underline-offset-4">Sign in</Link>
         </p>

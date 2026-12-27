@@ -3,7 +3,9 @@ import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd';
 import StructuredCourseCatalog from '@/components/learning/StructuredCourseCatalog';
 import { getLearningCatalog } from '@/lib/learning-course-catalog';
 
-export const dynamic = 'force-dynamic';
+// Public file-backed catalog only. Account state loads separately after sign-in.
+export const dynamic = 'force-static';
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: 'Skill Academy & Analyst Levels | Kunwar Analytics',

@@ -97,7 +97,7 @@ export default async function CompanyDetailPage({ params }: Props) {
               <span>{isPos1D ? '▲' : '▼'}</span>
               <span>{isPos1D ? '+' : ''}{stock.changePercent.toFixed(2)}% (1D)</span>
             </div>
-            <div className="text-[11px] text-neutral-500 mt-0.5">NSE Real-time Delayed</div>
+            <div className="text-[11px] text-neutral-500 mt-0.5">Illustrative market snapshot</div>
           </div>
         </div>
 

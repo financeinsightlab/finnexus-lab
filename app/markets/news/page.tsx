@@ -25,7 +25,7 @@ export default function NewsPage() {
         </div>
         <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
           <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-800 text-neutral-300 rounded">
-            Live Curated Feed
+            Curated examples
           </span>
           <span className="text-emerald-400 font-semibold">• MULTI-SOURCE</span>
         </div>

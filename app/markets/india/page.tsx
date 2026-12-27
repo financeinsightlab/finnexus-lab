@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import IndiaMarketsClient from './IndiaMarketsClient';
 
 export const metadata: Metadata = {
-  title: 'Indian Equity Markets Terminal — NSE / BSE Live Benchmarks | KunwarAnalytics',
+  title: 'Indian Equity Markets Terminal — NSE / BSE Benchmark Examples | KunwarAnalytics',
   description:
     'Institutional Indian equity intelligence covering NIFTY 50, SENSEX, Bank NIFTY, Nifty IT, sectoral rotation, market breadth, advances/declines, and valuation multiples.',
 };

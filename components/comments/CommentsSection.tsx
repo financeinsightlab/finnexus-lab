@@ -272,7 +272,7 @@ export default function CommentsSection({
                 </div>
             ) : (
                 <p className="mt-3 text-sm text-slate-500">
-                    <a href="/login" className="font-semibold text-teal-700 hover:underline dark:text-teal-300">
+                    <a href="/auth/signin" className="font-semibold text-teal-700 hover:underline dark:text-teal-300">
                         Sign in
                     </a>{' '}
                     to join the discussion.

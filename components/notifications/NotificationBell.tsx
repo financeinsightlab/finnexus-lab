@@ -25,31 +25,39 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const fetchNotifications = useCallback(async () => {
-    if (!session?.user) return;
+  const userId = session?.user?.id;
+  const fetchNotifications = useCallback(async (signal: AbortSignal) => {
+    if (!userId) return;
     try {
       setLoading(true);
-      const res = await fetch('/api/notifications', { cache: 'no-store' });
+      const res = await fetch('/api/notifications', { cache: 'no-store', signal });
       if (res.ok) {
         const data = await res.json();
+        if (signal.aborted) return;
         setNotifications(data.notifications || []);
         setUnread(data.unread || 0);
       }
     } catch {
       // Non-blocking
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  }, [session?.user]);
+  }, [userId]);
 
+  // Load the badge once per account. Only refresh it when the inbox opens.
+  const lastUser = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (session?.user) {
-      fetchNotifications();
-      // Refresh every 60 seconds
-      const timer = setInterval(fetchNotifications, 60000);
-      return () => clearInterval(timer);
+    const changed = lastUser.current !== userId;
+    if (changed) {
+      lastUser.current = userId;
+      setNotifications([]);
+      setUnread(0);
     }
-  }, [session?.user, fetchNotifications]);
+    if (!open && !changed) return;
+    const controller = new AbortController();
+    void fetchNotifications(controller.signal);
+    return () => controller.abort();
+  }, [userId, open, fetchNotifications]);
 
   // Handle outside click & escape
   useEffect(() => {

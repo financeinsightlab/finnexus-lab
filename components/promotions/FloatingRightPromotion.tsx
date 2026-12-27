@@ -44,7 +44,7 @@ export default function FloatingRightPromotion() {
   const impressionRecorded = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || !resolvedTheme) return;
     const context = resolvePageContext(pathname);
     if (PAGE_TYPE_META[context.pageType].blocked) {
       setVisible(false);
@@ -52,10 +52,11 @@ export default function FloatingRightPromotion() {
       return;
     }
 
+    const controller = new AbortController();
     let isMounted = true;
     async function loadPromotion() {
       try {
-        const res = await fetch(`/api/promotions/active?path=${encodeURIComponent(context.pathname)}`);
+        const res = await fetch(`/api/promotions/active?path=${encodeURIComponent(context.pathname)}`, { signal: controller.signal });
         if (!res.ok) return;
         const data = (await res.json()) as { promotions?: PromotionCardData[] };
         if (!isMounted) return;
@@ -87,6 +88,7 @@ export default function FloatingRightPromotion() {
     loadPromotion();
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [pathname, resolvedTheme]);
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import TopMarketTicker from '@/components/markets/TopMarketTicker';
 import MarketNav from '@/components/markets/MarketNav';
@@ -11,57 +12,17 @@ export const metadata: Metadata = {
 
 function MarketStatusClocks() {
   return (
-    <div className="w-full bg-[#080d17] border-b border-neutral-800/80 px-3 py-1.5 text-[11px] font-mono text-neutral-400 select-none">
-      <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 overflow-x-auto scrollbar-none">
-          {/* Mumbai */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span className="text-white font-semibold">MUMBAI (IST):</span>
-            <span>09:15 - 15:30</span>
-            <span className="text-[10px] px-1 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded">
-              OPEN
-            </span>
-          </div>
-
-          {/* New York */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span className="text-white font-semibold">NEW YORK (EDT):</span>
-            <span>09:30 - 16:00</span>
-            <span className="text-[10px] px-1 py-0.2 bg-amber-950 text-amber-400 border border-amber-800 rounded">
-              PRE-MKT
-            </span>
-          </div>
-
-          {/* London */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span className="text-white font-semibold">LONDON (GMT):</span>
-            <span>08:00 - 16:30</span>
-            <span className="text-[10px] px-1 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded">
-              OPEN
-            </span>
-          </div>
-
-          {/* Tokyo */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-neutral-600"></span>
-            <span className="text-white font-semibold">TOKYO (JST):</span>
-            <span>09:00 - 15:30</span>
-            <span className="text-[10px] px-1 py-0.2 bg-neutral-900 text-neutral-400 border border-neutral-700 rounded">
-              CLOSED
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-[10px] text-neutral-500 shrink-0">
-          <span>Feed: Real-time & 15m Delayed</span>
-          <span>•</span>
-          <span className="text-cyan-400">Institutional Gateway Online</span>
-        </div>
+    <aside className="border-b border-neutral-800 bg-[#080d17] px-4 py-3 text-sm text-slate-200">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+        <p>Practice terminal. Quotes, charts and examples are illustrative. Live prices and exchange status are unavailable here.</p>
+        <nav aria-label="Related market resources" className="flex flex-wrap gap-4 text-cyan-300">
+          <Link prefetch={false} href="/financial-intelligence">Dated indicators</Link>
+          <Link prefetch={false} href="/data-freshness">Data sources and dates</Link>
+          <Link prefetch={false} href="/finance-terms">Finance terms</Link>
+          <Link prefetch={false} href="/tools">Calculators</Link>
+        </nav>
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -89,7 +50,7 @@ export default function MarketsLayout({ children }: { children: React.ReactNode 
             KunwarAnalytics Financial Terminal © {new Date().getFullYear()} — Engineered for quantitative research and institutional analysis.
           </div>
           <div className="text-[11px] text-neutral-400">
-            Disclaimer: For analytical and research purposes only. Not financial advice. Exchange data delayed as per exchange regulations.
+            Disclaimer: For analytical and research purposes only. Not financial advice. Verify market figures with the relevant exchange.
           </div>
         </div>
       </footer>

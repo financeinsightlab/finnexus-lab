@@ -134,7 +134,9 @@ export default async function FinancialIntelligenceDashboard() {
                 Financial Intelligence Platform
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-                Verified Indian macro indicators, RBI monetary policy benchmarks, sovereign yields, ECB foreign exchange rates, and sector performance matrix.
+                {metrics.some(m => m.freshness.status === 'stale') || freshness.availability !== 'observed'
+                  ? 'Historical reference values. Check observation dates before using these figures.'
+                  : 'Indian macro indicators, policy rates, sovereign yields and foreign exchange. Check the date of each observation.'}
               </p>
             </div>
 

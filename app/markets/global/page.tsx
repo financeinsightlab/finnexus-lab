@@ -5,7 +5,7 @@ import GlobalMarketsClient from './GlobalMarketsClient';
 export const metadata: Metadata = {
   title: 'Global Indices Terminal — US, Europe & Asia-Pacific | KunwarAnalytics',
   description:
-    'Institutional tracking of world equity benchmarks including S&P 500, NASDAQ, Dow Jones, Russell 2000, FTSE 100, DAX, Nikkei 225, and Hang Seng with real-time indicators.',
+    'Institutional tracking of world equity benchmarks including S&P 500, NASDAQ, Dow Jones, Russell 2000, FTSE 100, DAX, Nikkei 225, and Hang Seng with illustrative indicators.',
 };
 
 export default function GlobalMarketsPage() {

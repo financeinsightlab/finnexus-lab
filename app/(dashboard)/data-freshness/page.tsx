@@ -236,31 +236,38 @@ export default async function DataFreshnessDashboard() {
               📊 Data Freshness &amp; Quality
             </h1>
             <p className="text-slate-400 text-base md:text-lg max-w-3xl mx-auto">
-              Real-time monitoring of financial indicators, research content half-lives, and background ingestion health.
-              Full provenance, verified timestamps, and operational SLAs.
+              Check the dates of financial observations, provider runs and published research.
+              Historical examples are excluded from the fresh count.
             </p>
           </div>
 
+          {financialFreshness.availability !== 'observed' && (
+            <p role="status" className="mb-4 text-center text-amber-300">
+              {financialFreshness.availability === 'unavailable'
+                ? 'Monitoring is unavailable. Provider health and observation counts are unknown.'
+                : 'No recorded observations are available. Reference values are historical.'}
+            </p>
+          )}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Tracked Indicators</p>
-              <p className="text-2xl md:text-3xl font-extrabold text-white mt-1">{financialFreshness.total}</p>
+              <p className="text-2xl md:text-3xl font-extrabold text-white mt-1">{financialFreshness.availability === 'unavailable' ? '—' : financialFreshness.total}</p>
               <p className="text-[11px] text-slate-500 mt-0.5">FX, Macro &amp; Benchmarks</p>
             </div>
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-400">Fresh Metrics</p>
-              <p className="text-2xl md:text-3xl font-extrabold text-emerald-400 mt-1">{financialFreshness.fresh}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Within SLA schedule</p>
+              <p className="text-2xl md:text-3xl font-extrabold text-emerald-400 mt-1">{financialFreshness.availability === 'unavailable' ? '—' : financialFreshness.fresh}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Less than 3 days old</p>
             </div>
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Aging Metrics</p>
-              <p className="text-2xl md:text-3xl font-extrabold text-amber-400 mt-1">{financialFreshness.aging}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Approaching SLA window</p>
+              <p className="text-2xl md:text-3xl font-extrabold text-amber-400 mt-1">{financialFreshness.availability === 'unavailable' ? '—' : financialFreshness.aging}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">3 to 13 days old</p>
             </div>
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-widest text-red-400">Stale / Failed</p>
-              <p className="text-2xl md:text-3xl font-extrabold text-red-400 mt-1">{financialFreshness.stale}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{financialFreshness.failed} failed runs</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-red-400">Older or missing</p>
+              <p className="text-2xl md:text-3xl font-extrabold text-red-400 mt-1">{financialFreshness.availability === 'unavailable' ? '—' : financialFreshness.stale}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{financialFreshness.availability === 'unavailable' ? '—' : financialFreshness.failed} failed runs</p>
             </div>
           </div>
         </div>
@@ -271,7 +278,7 @@ export default async function DataFreshnessDashboard() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-              <span>📡</span> Live Financial Data Feed
+              <span>📡</span> Financial reference data
             </h2>
             <Link href="/financial-intelligence" className="text-xs font-semibold text-teal-400 hover:text-teal-300">
               Open Financial Terminal &rarr;
@@ -292,7 +299,7 @@ export default async function DataFreshnessDashboard() {
               </p>
             </div>
             <div className="text-xs text-slate-400 font-mono">
-              Last Sync: {financialFreshness.lastSuccessfulIngestion ? new Date(financialFreshness.lastSuccessfulIngestion).toLocaleString('en-IN') : 'Recent'}
+              Last Sync: {financialFreshness.lastSuccessfulIngestion ? new Date(financialFreshness.lastSuccessfulIngestion).toLocaleString('en-IN') : 'No verified sync'}
             </div>
           </div>
 
@@ -315,13 +322,13 @@ export default async function DataFreshnessDashboard() {
                     <td className="px-5 py-4">{provider.slug === 'frankfurter' ? 'Foreign Exchange (ECB Reference)' : provider.slug === 'worldbank' ? 'Macroeconomics & GDP' : 'Monetary Policy & Yields'}</td>
                     <td className="px-5 py-4">{provider.slug === 'frankfurter' ? 'Daily' : provider.slug === 'worldbank' ? 'Annual / Periodic' : 'Policy Meetings'}</td>
                     <td className="px-5 py-4">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-bold text-[10px] ${provider.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${provider.status === 'ACTIVE' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-bold text-[10px] ${provider.status === 'DONE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${provider.status === 'DONE' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                         {provider.status}
                       </span>
                     </td>
                     <td className="px-5 py-4 font-mono text-slate-400">
-                      {provider.lastRun ? new Date(provider.lastRun).toLocaleString('en-IN') : 'Active'}
+                      {provider.lastRun ? new Date(provider.lastRun).toLocaleString('en-IN') : 'No recorded run'}
                     </td>
                     <td className="px-5 py-4 text-slate-400 text-[11px]">{provider.slug === 'frankfurter' ? 'ECB Reference Rates' : provider.slug === 'worldbank' ? 'CC BY 4.0' : 'Official Publication'}</td>
                   </tr>

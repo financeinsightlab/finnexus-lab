@@ -5,7 +5,7 @@ import MarketsOverviewClient from './MarketsOverviewClient';
 export const metadata: Metadata = {
   title: 'Global Markets Terminal — Multi-Asset Overview | KunwarAnalytics',
   description:
-    'Institutional financial market overview covering NIFTY 50, SENSEX, S&P 500, NASDAQ, FTSE 100, DAX, Nikkei 225, market breadth, and real-time terminal analytics.',
+    'Institutional financial market overview covering NIFTY 50, SENSEX, S&P 500, NASDAQ, FTSE 100, DAX, Nikkei 225, market breadth, and illustrative terminal analytics.',
 };
 
 export default function MarketsOverviewPage() {

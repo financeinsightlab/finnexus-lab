@@ -3,9 +3,16 @@
 > Institutional-grade financial research, market insights, and a complete PGDM
 > curriculum (Finance major + Business Analytics minor) with 73 full lectures,
 > worked examples, case studies, quizzes, cheat sheets and 16 free interactive
-> calculators. All content is free and public.
+> calculators. The following links are public. Progress, tests and certificates may require sign-in.
 
 ## Core sections
+
+- [Study paths](https://kunwaranalytics.in/study/course) — course outlines and individual lessons
+- [Power BI lab](https://kunwaranalytics.in/study/courses) — guided practice with audio
+- [Market examples](https://kunwaranalytics.in/markets) — illustrative quotes and charts for learning
+- [Dated economic indicators](https://kunwaranalytics.in/financial-intelligence) — check each observation date
+- [Source and update status](https://kunwaranalytics.in/data-freshness) — verify freshness before citing a value
+- [Finance glossary](https://kunwaranalytics.in/finance-terms) — terms and definitions
 
 - [Home](https://kunwaranalytics.in) — platform overview, featured research
 - [PGDM curriculum hub](https://kunwaranalytics.in/pgdm) — 14 subjects: Core (PGDM 301–302), Finance major (F01–F06), Business Analytics minor (BA01–BA06)

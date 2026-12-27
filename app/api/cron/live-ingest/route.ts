@@ -3,24 +3,13 @@ import { requireCron } from '@/lib/auth-guards';
 import {
     ingestFrankfurterFx,
     ingestWorldBankMacro,
-    ingestRbiMonetaryPolicy,
 } from '@/lib/financial-data';
 import { logger } from '@/lib/logger';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/**
- * Live data ingest cron (Pillar C1/C2).
- *
- * Runs daily (via Vercel Cron or GitHub Actions scheduled workflow) and pulls free,
- * key-less public metrics (FX + World Bank + RBI).
- * All observations are persisted to the database with full provenance.
- * No external account needed.
- *
- * vercel.json:
- * { "crons": [{ "path": "/api/cron/live-ingest", "schedule": "0 2 * * *" }] }
- */
+/** Manual provider refresh only. The dated RBI reference table is not a live feed. */
 
 export async function GET(request: Request) {
     const unauthorized = requireCron(request);
@@ -53,16 +42,6 @@ export async function GET(request: Request) {
             inserted: wbResult.inserted,
             updated: wbResult.updated,
             ...(wbResult.error ? { error: wbResult.error } : {}),
-        });
-
-        // Ingest RBI Monetary policy benchmark rates
-        const rbiResult = await ingestRbiMonetaryPolicy();
-        results.push({
-            provider: 'Reserve Bank of India',
-            ok: true,
-            fetched: rbiResult.points.length,
-            inserted: rbiResult.inserted,
-            updated: 0,
         });
 
         const totalFetched = results.reduce((sum, r) => sum + r.fetched, 0);

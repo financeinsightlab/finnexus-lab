@@ -55,3 +55,6 @@ next-env.d.ts
 /public/uploads/*
 !/public/uploads/.gitkeep
 .prisma-stubs/
+
+# Generated from the original Power BI export at build time
+/public/course-media/
