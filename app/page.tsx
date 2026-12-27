@@ -8,7 +8,7 @@ import FinanceTermsCarousel from '@/components/finance-terms/FinanceTermsCarouse
 import { getFeaturedFinanceTerms } from '@/lib/finance-terms';
 
 export const metadata: Metadata = {
-  title: 'Home | Kunwar Analytics',
+  title: { absolute: 'Kunwar Analytics — Finance Research, Tools and Courses' },
   description:
     'Institutional-grade financial research, market insights and a full PGDM Finance & Analytics curriculum — 73 lectures, quizzes, 16 free calculators.',
   alternates: { canonical: '/' },

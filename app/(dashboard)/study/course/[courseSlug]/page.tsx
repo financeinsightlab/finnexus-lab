@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!course) return { title: 'Course not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const presentation = coursePresentation(course);
   return {
-    title: `${course.title} | ${presentation.section} | Kunwar Analytics`,
+    title: `${course.title} | ${presentation.section}`,
     description: course.description,
     alternates: { canonical: `https://kunwaranalytics.in/study/course/${course.slug}` },
     openGraph: { title: course.title, description: course.description, url: `https://kunwaranalytics.in/study/course/${course.slug}`, type: 'article' },
@@ -92,7 +92,7 @@ export default async function StructuredCoursePage({ params }: Props) {
 
       {course.slug === 'academy-power-bi' && (
         <div className="mx-auto mt-6 max-w-5xl px-4 sm:px-6 lg:px-8">
-          <a href="/study/courses" className="font-semibold text-primary underline underline-offset-4">Practice in the interactive Power BI lab with audio lessons</a>
+          <Link href="/study/courses" prefetch={false} target="_blank" rel="noopener" className="font-semibold text-primary underline underline-offset-4">Practice in the interactive Power BI lab with audio lessons (opens in a new tab)</Link>
         </div>
       )}
       <CourseDetails

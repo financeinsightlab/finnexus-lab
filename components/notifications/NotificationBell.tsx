@@ -45,19 +45,20 @@ export default function NotificationBell() {
   }, [userId]);
 
   // Load the badge once per account. Only refresh it when the inbox opens.
-  const lastUser = useRef<string | undefined>(undefined);
   useEffect(() => {
-    const changed = lastUser.current !== userId;
-    if (changed) {
-      lastUser.current = userId;
-      setNotifications([]);
-      setUnread(0);
-    }
-    if (!open && !changed) return;
+    setNotifications([]);
+    setUnread(0);
     const controller = new AbortController();
     void fetchNotifications(controller.signal);
     return () => controller.abort();
-  }, [userId, open, fetchNotifications]);
+  }, [fetchNotifications]);
+
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    void fetchNotifications(controller.signal);
+    return () => controller.abort();
+  }, [open, fetchNotifications]);
 
   // Handle outside click & escape
   useEffect(() => {

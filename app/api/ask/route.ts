@@ -127,7 +127,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Ask Kunwar is temporarily unavailable.' }, { status: 503 });
   }
 
-
   try {
     // 1. Central Grounded Knowledge Retrieval (Site + Page Context + Live Connectors + External Web)
     const retrievalResult = await knowledgeRetrieval.retrieve(question, {
@@ -137,7 +136,8 @@ export async function POST(request: Request) {
     });
 
     const passages = retrievalResult.passages;
-    if (passages.length === 0) return await localResponse(question);
+    if (request.signal.aborted) return new NextResponse(null, { status: 499 });
+    if (passages.length === 0) return localResponse(question);
 
     // Build context prompt
     const passagesText =
@@ -181,7 +181,7 @@ ${question}
 
       // 3. Grounded Citation Validation
       const validated = validateCitations(aiResponse.text, passages);
-      if (!validated.citations.length || !validated.cleanAnswer.trim()) return await localResponse(question);
+      if (!validated.citations.length || !validated.cleanAnswer.trim()) return localResponse(question);
 
       return NextResponse.json(
         {
@@ -202,7 +202,8 @@ ${question}
       });
 
       // 4. Deterministic Local Extractive Fallback
-      return await localResponse(question);
+      if (request.signal.aborted) return new NextResponse(null, { status: 499 });
+      return localResponse(question);
     }
   } catch (error) {
     logger.error('Ask Kunwar retrieval failed', {

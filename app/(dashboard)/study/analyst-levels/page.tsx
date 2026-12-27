@@ -3,10 +3,10 @@ import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd';
 import StructuredCourseCatalog from '@/components/learning/StructuredCourseCatalog';
 import { getAnalystCompleteLearningCatalog } from '@/lib/learning-course-catalog';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: 'Analyst Complete Course — Levels 0–14 | Kunwar Analytics',
+  title: 'Analyst Complete Course — Levels 0–14',
   description: 'Choose from 15 individual Analyst Complete levels. Each level has its own lesson list, progress tracking, final assessment, and certificate.',
   alternates: { canonical: 'https://kunwaranalytics.in/study/analyst-levels' },
 };

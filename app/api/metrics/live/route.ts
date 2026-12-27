@@ -6,22 +6,8 @@ import { logger } from '@/lib/logger';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/**
- * Live financial metrics with full provenance (Pillar C1/C2).
- *
- * Reads persisted observations from the database. Falls back to live provider
- * fetch if the database is empty (cold start).
- *
- * All sources are FREE and key-less:
- *   • Frankfurter — ECB reference FX rates
- *   • World Bank Open Data — macro indicators (CC BY 4.0)
- *
- * Results are cached in-process for 6 hours to stay far inside the providers'
- * courtesy limits. Every metric includes source, source URL, licence and as-of
- * date; when a provider is unreachable it is simply omitted (never a 500).
- */
-
-const CACHE_KEY = 'live:metrics:v1';
+/** Stored observations, or explicitly dated historical examples when storage is unavailable. */
+const CACHE_KEY = 'live:metrics:v2';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 async function loadMetrics() {
@@ -34,7 +20,9 @@ export async function GET() {
 
         return NextResponse.json(
             {
-                updatedAt: new Date().toISOString(),
+                updatedAt: points.reduce<string | null>((latest, point) =>
+                    !latest || point.observedAt > latest ? point.observedAt : latest, null),
+                generatedAt: new Date().toISOString(),
                 count: points.length,
                 metrics: points.map((point) => ({
                     key: point.key,
@@ -42,6 +30,7 @@ export async function GET() {
                     value: point.value,
                     unit: point.unit,
                     asOf: point.observedAt,
+                    isStale: point.freshness.isStale,
                     source: point.source,
                     sourceUrl: point.sourceUrl,
                     license: point.license,

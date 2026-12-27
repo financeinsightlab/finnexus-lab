@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import ForexClient from './ForexClient';
 
 export const metadata: Metadata = {
-  title: 'Forex & Currencies Terminal — Interbank Exchange Rates | KunwarAnalytics',
+  alternates: { canonical: '/markets/forex' },
+  title: 'Forex & Currencies Terminal — Interbank Exchange Rates',
   description:
-    'Institutional foreign exchange intelligence covering USD/INR, EUR/USD, GBP/USD, cross-rates matrix, central bank reference rates, and currency conversion models.',
+    'Educational snapshot. Institutional foreign exchange intelligence covering USD/INR, EUR/USD, GBP/USD, cross-rates matrix, central bank reference rates, and currency conversion models.',
 };
 
 export default function ForexPage() {

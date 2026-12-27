@@ -1,0 +1,73 @@
+// Check a local production build. Never request a production domain or use live credentials.
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const base = 'http://127.0.0.1:3421';
+const offline = 'postgresql://unused:unused@127.0.0.1:1/offline';
+const env = {
+  PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production',
+  NEXT_TELEMETRY_DISABLED: '1', DATABASE_URL: offline, DIRECT_URL: offline,
+  AUTH_URL: base, AUTH_SECRET: 'offline-test-placeholder',
+};
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3421'],
+  { env, stdio: ['ignore', 'ignore', 'inherit'] });
+
+async function read(path, expected = 200) {
+  const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+  assert.equal(res.status, expected, path + ' unexpected HTTP ' + res.status);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  console.log(path, res.status, bytes.length, 'bytes', res.headers.get('x-nextjs-cache') || '');
+  return { res, bytes, text: bytes.toString() };
+}
+
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (server.exitCode !== null) throw new Error('Local server exited');
+    try {
+      const res = await fetch(base + '/robots.txt', { redirect: 'manual', signal: AbortSignal.timeout(2_000) });
+      await res.body?.cancel();
+      if (res.ok) { ready = true; break; }
+    } catch { /* waiting for a listening socket */ }
+    await wait(500);
+  }
+  assert.ok(ready, 'Local server did not start');
+
+  const manifest = JSON.parse(readFileSync('.next/prerender-manifest.json', 'utf8'));
+  const routes = Object.values(manifest.routes);
+  const short = routes.filter(route => route.initialRevalidateSeconds === 120);
+  console.log('Routes on two-minute revalidation:', short.length);
+  assert.ok(short.length < 20, 'Site-wide two-minute page regeneration has returned');
+  const home = await read('/');
+  assert.ok(home.bytes.length < 800_000, 'Homepage HTML exceeds the transfer budget');
+  const login = await read('/login', 308);
+  assert.equal(new URL(login.res.headers.get('location'), base).pathname, '/auth/signin');
+
+  const sitemap = await read('/sitemap.xml');
+  const links = [...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+  const courses = links.filter(path => /^\/study\/course\/[^/]+$/.test(path));
+  const lessons = links.filter(path => /^\/study\/course\/[^/]+\/[^/]+$/.test(path));
+  console.log('Sitemap courses:', courses.length, 'lessons:', lessons.length);
+  assert.ok(courses.length >= 69 && lessons.length >= 383);
+  const excel = '/study/course/academy-excel';
+  const lesson = lessons.find(path => path.startsWith(excel + '/'));
+  assert.ok(lesson, 'Expected public Excel lessons');
+  for (const path of ['/study/course', excel, lesson, '/markets', '/financial-intelligence', '/data-freshness', '/predictions/ledger']) {
+    const page = await read(path);
+    assert.ok(!page.text.includes('id="__next_error__"'), 'Error page at ' + path);
+    if (path === excel) assert.ok(page.text.includes(lesson), 'Missing public lesson link');
+  }
+  await read(lesson);
+  await read('/api/learning/courses/academy-excel/summary', 401);
+  const lab = await read('/study/courses');
+  assert.ok(lab.bytes.equals(readFileSync('public/course-media/power-bi.html')), 'Lab must use the static export');
+  const tracks = [...lab.text.matchAll(/src="(\/course-media\/[a-f0-9]+\.mp3)"/g)];
+  console.log('On-demand recordings:', tracks.length);
+  assert.ok(tracks.length > 0 && !lab.text.includes('data:audio/mpeg;base64,'));
+  const audio = await read(tracks[0][1]);
+  assert.ok(audio.bytes.equals(readFileSync('public' + tracks[0][1])));
+} finally {
+  server.kill();
+}

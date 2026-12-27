@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: 'Course lesson not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const url = `https://kunwaranalytics.in/study/course/${courseSlug}/${lessonSlug}`;
   return {
-    title: `${found.lesson.title} | ${found.course.title} | Kunwar Analytics`,
+    title: `${found.lesson.title} | ${found.course.title}`,
     description: found.lesson.summary.slice(0, 158),
     alternates: { canonical: url },
     openGraph: { title: found.lesson.title, description: found.lesson.summary, url, type: 'article' },

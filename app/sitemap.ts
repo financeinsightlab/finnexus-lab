@@ -206,7 +206,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only public catalog pages belong here. Never include account activity.
   const academy: MetadataRoute.Sitemap = [
     '/study/course', '/study/skill-academy', '/study/analyst-complete', '/study/courses',
-    '/markets', '/markets/india', '/markets/global', '/financial-intelligence',
+    '/study/analyst-levels', '/markets', '/markets/india', '/markets/global', '/financial-intelligence',
+    '/markets/stocks', '/markets/sector-heatmap', '/markets/forex', '/markets/commodities',
+    '/markets/bonds', '/markets/derivatives', '/markets/economy', '/markets/calendar', '/markets/news',
   ].map(path => ({ url: BASE + path }));
   for (const item of getLearningCatalog()) {
     const course = getStructuredLearningCourse(item.slug);

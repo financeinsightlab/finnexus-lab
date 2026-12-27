@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import NewsClient from './NewsClient';
 
 export const metadata: Metadata = {
-  title: 'Financial News Wire — Institutional Market Intelligence | KunwarAnalytics',
+  alternates: { canonical: '/markets/news' },
+  title: 'Financial News Wire — Institutional Market Intelligence',
   description:
-    'Curated financial news wire tracking macro developments, RBI policy, corporate earnings, global equity trends, and commodity movements.',
+    'Educational snapshot. Curated financial news wire tracking macro developments, RBI policy, corporate earnings, global equity trends, and commodity movements.',
 };
 
 export default function NewsPage() {

@@ -23,6 +23,8 @@ export default function LearnSubNav({
   const links = [
     { label: 'Study Material', href: '/study', icon: '📖' },
     { label: 'PGDM Curriculum', href: '/pgdm', icon: '🏛️' },
+    { label: 'All courses', href: '/study/course', icon: '📚' },
+    { label: 'Analyst Complete', href: '/study/analyst-complete', icon: '📊' },
     { label: 'Skill Academy', href: '/study/skill-academy', icon: '⚡' },
     { label: 'Placement War Room 2.0', href: '/placement-day-war-room', icon: '🎯' },
     { label: '60-Day Prep Plan', href: '/study/placement-prep', icon: '🧳' },
@@ -69,6 +71,7 @@ export default function LearnSubNav({
             return (
               <Link
                 key={link.href}
+                prefetch={false}
                 href={link.href}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 ${
                   isActive

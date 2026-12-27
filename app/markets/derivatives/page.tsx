@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import DerivativesClient from './DerivativesClient';
 
 export const metadata: Metadata = {
-  title: 'Derivatives & Options Terminal — NIFTY Options Chain & FII/DII | KunwarAnalytics',
+  alternates: { canonical: '/markets/derivatives' },
+  title: 'Derivatives & Options Terminal — NIFTY Options Chain & FII/DII',
   description:
-    'Institutional derivatives analytics featuring NIFTY 50 options chain ladder, Put-Call Ratio (PCR), Max Pain analysis, Open Interest heat, and FII/DII institutional flows.',
+    'Educational snapshot. Institutional derivatives analytics featuring NIFTY 50 options chain ladder, Put-Call Ratio (PCR), Max Pain analysis, Open Interest heat, and FII/DII institutional flows.',
 };
 
 export default function DerivativesPage() {

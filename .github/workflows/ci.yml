@@ -52,6 +52,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check local public pages and cache budgets
+        run: node scripts/check-availability.mjs
+
   lighthouse:
     name: Lighthouse CI (accessibility & performance budgets)
     runs-on: ubuntu-latest

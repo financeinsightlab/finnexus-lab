@@ -10,7 +10,8 @@ import { captureError } from '@/lib/observability';
 import LiveMacroTicker from '@/components/tracker/LiveMacroTicker';
 
 export const metadata: Metadata = {
-  title: 'Data Freshness & SLA Dashboard | Kunwar Analytics',
+  title: 'Data Freshness and Source Status',
+  alternates: { canonical: '/data-freshness' },
   description:
     'Monitor the freshness of all financial indicators, research content, and background data ingestion runs across Kunwar Analytics.',
 };

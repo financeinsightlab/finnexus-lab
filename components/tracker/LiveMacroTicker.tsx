@@ -15,6 +15,7 @@ interface MetricPoint {
   value: number;
   unit: string;
   asOf: string;
+  isStale?: boolean;
   source: string;
   sourceUrl: string;
   license: string;
@@ -28,7 +29,7 @@ interface MetricPoint {
 }
 
 interface LiveMetricsResponse {
-  updatedAt: string;
+  updatedAt: string | null;
   count: number;
   metrics: MetricPoint[];
 }
@@ -162,7 +163,7 @@ export default function LiveMacroTicker() {
                   {metric.source.replace('Open Data', '').replace('(European Central Bank)', 'ECB').trim()}
                 </span>
                 <time className="font-mono text-muted-foreground" dateTime={metric.asOf}>
-                  {metric.asOf.slice(0, 10)}
+                  {metric.isStale ? 'Stale · ' : ''}{metric.asOf.slice(0, 10)}
                 </time>
               </div>
             </div>

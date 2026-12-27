@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     'Institutional financial market intelligence terminal covering Indian equities, global indices, F&O derivatives, sovereign bonds, forex, commodities, and economic data.',
 };
 
-function MarketStatusClocks() {
+function MarketDataNotice() {
   return (
     <aside className="border-b border-neutral-800 bg-[#080d17] px-4 py-3 text-sm text-slate-200">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
@@ -32,8 +32,8 @@ export default function MarketsLayout({ children }: { children: React.ReactNode 
       {/* 1. Scrolling Market Ticker */}
       <TopMarketTicker />
 
-      {/* 2. Global Exchange Sessions & Clocks */}
-      <MarketStatusClocks />
+      {/* 2. Market data scope and related resources */}
+      <MarketDataNotice />
 
       {/* 3. Persistent Terminal Navigation Bar */}
       <MarketNav />

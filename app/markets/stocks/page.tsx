@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import ScreenerTable from '@/components/markets/ScreenerTable';
 
 export const metadata: Metadata = {
-  title: 'Institutional Equity Screener — Valuation, Ratios & Fundamentals | KunwarAnalytics',
+  alternates: { canonical: '/markets/stocks' },
+  title: 'Institutional Equity Screener — Valuation, Ratios & Fundamentals',
   description:
-    'Institutional stock screener filtering Indian and global equities by Market Cap, P/E, P/B, ROE, ROCE, Debt/Equity, Dividend Yield, and Technical Momentum indicators.',
+    'Educational snapshot. Institutional stock screener filtering Indian and global equities by Market Cap, P/E, P/B, ROE, ROCE, Debt/Equity, Dividend Yield, and Technical Momentum indicators.',
 };
 
 export default function ScreenerPage() {

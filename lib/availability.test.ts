@@ -14,6 +14,8 @@ const db = vi.hoisted(() => ({
   courseCertificate: { findFirst: vi.fn() },
 }));
 const authorize = vi.hoisted(() => vi.fn());
+const search = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/knowledge/external-search', () => ({ externalKnowledgeSearch: { search } }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/prisma', () => ({ prisma: db }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: vi.fn() } }));
@@ -21,6 +23,7 @@ vi.mock('@/lib/auth-guards', () => ({ authorizeApi: authorize }));
 
 beforeEach(() => {
   vi.resetAllMocks();
+  search.mockResolvedValue({ evidencePassages: [] });
   db.ingestionRun.findFirst.mockResolvedValue(null);
   db.dataProvider.findMany.mockResolvedValue([]);
 });
@@ -47,6 +50,23 @@ describe('availability and data integrity', () => {
     expect(await liveDataConnectors.getLatestMarketObservations()).toEqual([]);
     expect((await knowledgeRetrieval.retrieve('current price of NIFTY')).passages).toEqual([]);
     expect(db.knowledgeChunk.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves indexed control-center documents without inventing public URLs', async () => {
+    const doc = { documentId: 'internal', title: 'Notes', content: 'Valuation basics',
+      document: { title: 'Finance handbook', sourceUrl: null, sourceType: 'ADMIN_UPLOAD' } };
+    db.knowledgeChunk.findMany.mockResolvedValue([doc, doc]);
+    const result = await knowledgeRetrieval.retrieve('Valuation');
+    expect(result.passages).toHaveLength(1);
+    expect(result.passages[0]).toMatchObject({ title: 'Finance handbook', url: '', sourceType: 'ADMIN_UPLOAD' });
+  });
+
+  it('can use the configured search fallback without rebuilding an empty index', async () => {
+    db.knowledgeChunk.findMany.mockResolvedValue([]);
+    search.mockResolvedValue({ evidencePassages: [{ title: 'Guide', url: 'https://example.org/guide', snippet: 'Research' }] });
+    const result = await knowledgeRetrieval.retrieve('Research');
+    expect(result.passages[0].url).toBe('https://example.org/guide');
+    expect(result.usedExternalSearch).toBe(true);
   });
 
   it('rejects anonymous progress requests before doing any course reads', async () => {

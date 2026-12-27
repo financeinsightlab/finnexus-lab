@@ -74,7 +74,6 @@ export class KnowledgeRetrievalEngine {
 
     // A chat request must never rebuild or write to the knowledge index.
     // Index refresh is an explicit operation in the AI control center.
-    if (!chunksWithDocs.length) return { passages: [], liveMarketContext, usedExternalSearch: false };
 
     // 3. Score candidates
     const scoredChunks: Array<{
@@ -125,13 +124,16 @@ export class KnowledgeRetrievalEngine {
 
     for (const item of scoredChunks) {
       if (passages.length >= limit) break;
-      const url = item.chunk.document.sourceUrl;
-      if (!url || !/^(?:https?:\/\/|\/(?!\/))/i.test(url)) continue;
-      if (!seenUrls.has(url)) {
-        seenUrls.add(url);
+      // An indexed upload may only have a title. Keep it as a non-clickable
+      // citation and deduplicate its chunks without exposing internal IDs.
+      const source = item.chunk.document.sourceUrl?.trim() ?? '';
+      const url = /^(?:https?:\/\/|\/(?!\/))/i.test(source) ? source : '';
+      const key = url || `document:${item.chunk.documentId}`;
+      if (!seenUrls.has(key)) {
+        seenUrls.add(key);
         passages.push({
           index: idx++,
-          title: item.chunk.title || item.chunk.document.title,
+          title: url ? (item.chunk.title || item.chunk.document.title) : item.chunk.document.title,
           url,
           snippet: item.chunk.content.slice(0, 320),
           sourceType: (item.chunk.document.sourceType as KnowledgeSourceType) || 'WEBSITE',

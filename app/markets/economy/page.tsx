@@ -2,9 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Macroeconomic Intelligence Terminal — India & Global Indicators | KunwarAnalytics',
+  alternates: { canonical: '/markets/economy' },
+  title: 'Macroeconomic Intelligence Terminal — India & Global Indicators',
   description:
-    'Institutional macroeconomic tracking covering GDP growth, CPI inflation, RBI repo rate, CAD, forex reserves, fiscal deficit, and PMI indicators.',
+    'Educational snapshot. Institutional macroeconomic tracking covering GDP growth, CPI inflation, RBI repo rate, CAD, forex reserves, fiscal deficit, and PMI indicators.',
 };
 
 interface MacroIndicator {

@@ -837,7 +837,7 @@ export async function getLatestMetrics({
                 license: def.sourceProvider.license ?? '',
                 frequency: def.frequency,
                 delayMinutes: def.delayMinutes ?? undefined,
-                freshness,
+                freshness: freshness.isStale ? { ...freshness, status: 'stale' } : freshness,
             });
         }
 

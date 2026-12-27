@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import BondsClient from './BondsClient';
 
 export const metadata: Metadata = {
-  title: 'Fixed Income & Bonds Terminal — Sovereign Yield Curves | KunwarAnalytics',
+  alternates: { canonical: '/markets/bonds' },
+  title: 'Fixed Income & Bonds Terminal — Sovereign Yield Curves',
   description:
-    'Institutional bond market intelligence tracking Indian G-Secs, US Treasuries, term-structure yield curves, 10Y spreads, and global central bank benchmark rates.',
+    'Educational snapshot. Institutional bond market intelligence tracking Indian G-Secs, US Treasuries, term-structure yield curves, 10Y spreads, and global central bank benchmark rates.',
 };
 
 export default function BondsPage() {
