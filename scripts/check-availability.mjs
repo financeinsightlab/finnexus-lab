@@ -42,6 +42,19 @@ try {
   assert.ok(short.length < 20, 'Site-wide two-minute page regeneration has returned');
   const home = await read('/');
   assert.ok(home.bytes.length < 800_000, 'Homepage HTML exceeds the transfer budget');
+  const thumbnail = '/images/sumit-singh-384.webp';
+  const portrait = '/images/sumit-singh.webp';
+  const original = '/images/sumit-singh-original.webp';
+  assert.ok(home.text.includes('href="/about#founder"') && home.text.includes('src="' + thumbnail + '"'));
+  assert.ok(!home.text.includes(original) && !home.text.includes(portrait), 'Avoid full-size photos on the homepage');
+  const about = await read('/about');
+  assert.ok(about.text.includes('id="founder"') && about.text.includes('src="' + portrait + '"'));
+  assert.ok(about.text.includes('href="' + original + '"') && !about.text.includes('src="' + original + '"'));
+  for (const [path, budget] of [[thumbnail, 50_000], [portrait, 320_000], [original, 1_500_000]]) {
+    const asset = await read(path);
+    assert.ok(asset.bytes.length <= budget && asset.bytes.equals(readFileSync('public' + path)));
+    assert.equal(asset.bytes.toString('ascii', 8, 12), 'WEBP');
+  }
   const login = await read('/login', 308);
   assert.equal(new URL(login.res.headers.get('location'), base).pathname, '/auth/signin');
 

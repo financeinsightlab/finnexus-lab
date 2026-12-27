@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import HeroFinancialVisual from './HeroFinancialVisual'
@@ -21,6 +22,13 @@ export default function CinematicHero({ stats }: { stats?: Array<{ title: string
             <Link href="/insights" prefetch={false}>Insights</Link>
             <Link href="/study/course" prefetch={false}>Courses</Link>
           </nav>
+          <Link href="/about#founder" prefetch={false} className={s.founder}>
+            <Image src="/images/sumit-singh-384.webp" width={384} height={384} alt="" unoptimized />
+            <span>
+              <strong>Sumit Singh <ArrowUpRight size={16} aria-hidden /></strong>
+              Founder, Kunwar Analytics
+            </span>
+          </Link>
           {!!stats?.length && <dl className={s.stats}>{stats.map((stat, i) => (
             <div key={i}><dt>{stat.subtitle}</dt><dd>{stat.title}</dd></div>
           ))}</dl>}

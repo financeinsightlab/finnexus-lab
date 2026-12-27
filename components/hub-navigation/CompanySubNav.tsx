@@ -66,13 +66,15 @@ export default function CompanySubNav({
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
+                aria-current={isActive ? 'page' : undefined}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 ${
                   isActive
                     ? 'bg-brand text-slate-950 font-bold shadow-sm'
                     : 'bg-surface/60 text-content-secondary hover:text-content-primary hover:bg-surface-raised border border-border-subtle'
                 }`}
               >
-                <span>{link.icon}</span>
+                <span aria-hidden>{link.icon}</span>
                 <span>{link.label}</span>
               </Link>
             );

@@ -1,5 +1,8 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import styles from './Founder.module.css';
 import HeroBackground from '@/components/ui/HeroBackground';
 import PromotionSlot from '@/components/promotions/PromotionSlot';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
@@ -94,7 +97,7 @@ const METHODOLOGY: MethodologyStep[] = [
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   title: 'About',
-  description: 'Learn about Kunwar Analytics\'s mission to provide institutional-quality financial research and analysis free of charge.',
+  description: 'Meet Sumit Singh, founder of Kunwar Analytics, and explore the research process behind our company analysis, financial models and courses.',
 };
 
 export default function AboutPage() {
@@ -106,23 +109,30 @@ export default function AboutPage() {
           { label: 'Company', href: '/about' },
         ]}
         title="About Kunwar Analytics"
-        subtitle="Institutional-grade financial intelligence, valuation research, and quantitative analytics."
-        badge="ABOUT THE PRACTICE"
+        subtitle="Research on Indian companies, practical courses and financial models you can explore."
+        badge="ABOUT US"
       />
-      {/* Header */}
-      <header className="relative overflow-hidden bg-brand-navy py-20">
+      <section id="founder" aria-labelledby="founder-name" className={styles.founder}>
         <HeroBackground />
-        <div className="wrap relative z-10">
-          <p className="section-label text-teal-300 mb-5">About the Platform</p>
-          <h1 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
-            What is Kunwar Analytics?
-          </h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            Institutional-quality financial research and analysis, made freely available to democratize access to professional-grade insights.
-            {/* ⚠ REPLACE: Your personal story and motivation */}
-          </p>
+        <div className={styles.inner}>
+          <a className={styles.portrait} href="/images/sumit-singh-original.webp"
+            target="_blank" rel="noopener noreferrer" aria-label="Open the full-resolution portrait of Sumit Singh in a new tab">
+            <Image src="/images/sumit-singh.webp" width={1254} height={1254} unoptimized
+              alt="Sumit Singh, founder of Kunwar Analytics" />
+            <span><Maximize2 size={14} aria-hidden /> Full size</span>
+          </a>
+          <div className={styles.bio}>
+            <p className={styles.label}>Founder, Kunwar Analytics</p>
+            <h2 id="founder-name">Sumit Singh</h2>
+            <p>Sumit founded Kunwar Analytics to help people learn finance by working through real business questions.</p>
+            <p>How much cash does a business generate? What happens to a project if its costs rise? Start with the research, then try your own assumptions in a financial model.</p>
+            <div className={styles.links}>
+              <Link prefetch={false} href="/research">Read the research <ArrowUpRight size={16} aria-hidden /></Link>
+              <Link prefetch={false} href="/tools/financial-modelling">Build a model <ArrowUpRight size={16} aria-hidden /></Link>
+            </div>
+          </div>
         </div>
-      </header>
+      </section>
 
       {/* Mission Section */}
       <section className="wrap max-w-4xl py-20">
@@ -142,7 +152,7 @@ export default function AboutPage() {
                 We combine institutional-grade methodologies with modern data science to deliver insights that matter
                 to founders, investors, and industry professionals across emerging markets.
               </p>
-              {/* ⚠ REPLACE: Your personal story and motivation */}
+
             </div>
           </div>
 
@@ -264,7 +274,7 @@ export default function AboutPage() {
                     <span className="text-sm">Any organization engagement requires separate written confirmation.</span>
                   </li>
                 </ul>
-                <Link href="/enterprise" className="btn-primary">
+                <Link prefetch={false} href="/enterprise" className="btn-primary">
                   Enquire about availability
                 </Link>
               </div>
@@ -301,7 +311,7 @@ export default function AboutPage() {
           <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
             Have a research question? Use the contact form to enquire about current availability; response timing and any engagement are not guaranteed.
           </p>
-          <Link href="/contact" className="btn btn-primary text-lg px-8 py-3">
+          <Link prefetch={false} href="/contact" className="btn btn-primary text-lg px-8 py-3">
             Get in Touch
           </Link>
         </div>
