@@ -6,3 +6,9 @@ describe('local evidence table queries',()=>{
  it('does not rank unlike currencies',()=>{expect(queryEvidenceTable({...r,details:[{id:'collections',title:'Mixed',columns:['Currency','Open INR'],rows:[['INR',100],['USD',200]]}]},'collections','highest Open INR').supported).toBe(false);});
  it('withholds unsupported forecasts and ambiguous/missing numeric inputs',()=>{expect(queryEvidenceTable(r,'collections','predict next month').supported).toBe(false);expect(queryEvidenceTable({...r,details:[{id:'collections',title:'Collection queue',columns:['Invoice','Open INR'],rows:[['A',50],['B','Missing']]}]},'collections','sum Open INR').supported).toBe(false);});
 });
+
+describe('compatible grouped evidence queries',()=>{
+ const report={id:'cash',title:'Cash',metrics:[],columns:[],rows:[],note:'Synthetic only',details:[{id:'collections',title:'Queue',columns:['Invoice','Customer','Open INR'],rows:[['I1','A',100],['I2','A',200],['I3','B',150]]}]};
+ it('groups only exact authorized amount/category labels, with counts',()=>{const r=queryEvidenceTable(report,'collections','sum Open INR by Customer');expect(r.supported).toBe(true);expect(r.rows).toEqual([['A',300,2],['B',150,1]]);expect(queryEvidenceTable(report,'collections','average Open INR by Customer').rows).toEqual([['A',150,2],['B',150,1]]);});
+ it('does not group incompatible fields or treat missing data as zero',()=>{expect(queryEvidenceTable(report,'collections','sum Open INR by Invoice').supported).toBe(false);expect(queryEvidenceTable({...report,details:[{...report.details[0],rows:[['I1','A','Missing']]}]},'collections','sum Open INR by Customer').supported).toBe(false);});
+});

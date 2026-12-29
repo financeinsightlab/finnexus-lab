@@ -4,6 +4,18 @@ type Answer={text:string;note:string;rows:(string|number)[][];columns:string[];s
 const norm=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ');
 const moneyColumns=new Map<string,readonly string[]>([
  ['cash:collections',['Open INR']],['cash:negative-contribution',['Revenue INR','Direct cost INR','Contribution INR']],['cash:aging',['Open amount INR']],
+ ['orders:order-detail',['Net sales INR','Fees INR','Shipping INR','Ads INR','COGS INR','Contribution INR','Expected INR','Received INR']],
+ ['orders:sku-channel',['Net sales INR','Contribution INR','Refunds INR','Settlement difference INR']],
+ ['budget:budget-drivers',['Budget INR','Actual INR','Favorable variance INR']],
+ ['commerce-line-profit:commerce-line-evidence',['Gross INR','Discount INR','Refund INR','Fees INR','Shipping INR','Ads INR','COGS INR','Contribution INR']],
+]);
+const groupColumns=new Map<string,readonly string[]>([
+ ['cash:collections',['Customer','Project','Age bucket']],
+ ['cash:negative-contribution',['Customer','Project']],
+ ['orders:order-detail',['Channel','SKU']],
+ ['orders:sku-channel',['Channel','SKU']],
+ ['budget:budget-drivers',['Month','Department','Category','Kind']],
+ ['commerce-line-profit:commerce-line-evidence',['Platform','Store','SKU']],
 ]);
 export function evidenceTables(r:WorkbookResult):Table[]{return[{id:'summary',title:r.title,columns:r.columns,rows:r.rows},...(r.details??[])];}
 export function queryEvidenceTable(report:WorkbookResult,tableId:string,question:string):Answer{
@@ -13,6 +25,18 @@ export function queryEvidenceTable(report:WorkbookResult,tableId:string,question
  const original=question.trim().slice(0,200),q=norm(original);
  const evidence=(text:string,rows:(string|number)[][]=[]):Answer=>({text,note,rows,columns:rows.length?table.columns:[],supported:true});
  if(/^(how many rows|count rows|row count)\??$/.test(q))return evidence(table.rows.length+' calculated rows in '+table.title+'.');
+ const grouped=/^(sum|total|average) (.+?) by (.+?)\??$/i.exec(original);
+ if(grouped){
+  const key=report.id+':'+table.id,op=norm(grouped[1]),metric=table.columns.filter(c=>norm(c)===norm(grouped[2])),group=table.columns.filter(c=>norm(c)===norm(grouped[3]));
+  if(metric.length!==1||group.length!==1||!moneyColumns.get(key)?.includes(metric[0])||!groupColumns.get(key)?.includes(group[0]))return unsupported('Grouped calculation is enabled only for specific compatible amount and category columns in calculated evidence. Choose exact displayed labels.');
+  const a=table.columns.indexOf(metric[0]),b=table.columns.indexOf(group[0]),classes=table.columns.map((c,i)=>/^(currency|unit|source currency|reporting currency)$/i.test(c)?i:-1).filter(i=>i>=0);
+  if(classes.some(i=>new Set(table.rows.map(r=>String(r[i]))).size>1))return unsupported('Mixed currencies or units prevent grouped calculation.');
+  if(!table.rows.length)return unsupported('The selected evidence table has no calculated rows.');
+  const buckets=new Map<string,{units:number,count:number}>();
+  for(const row of table.rows){const v=row[a],label=String(row[b]??'').trim();if(typeof v!=='number'||!Number.isFinite(v)||!label||/^(not supplied|n\/a|missing)$/i.test(label))return unsupported('Grouped calculation withheld because an amount or group is missing.');const scaled=Math.round(v*100),old=buckets.get(label)??{units:0,count:0};if(!Number.isSafeInteger(scaled)||!Number.isSafeInteger(old.units+scaled))return unsupported('Grouped total exceeds safe numeric limits.');buckets.set(label,{units:old.units+scaled,count:old.count+1});}
+  const values=[...buckets.entries()].map(([label,g])=>[label,Math.round(op==='average'?g.units/g.count:g.units)/100,g.count] as [string,number,number]).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0]));
+  return{text:(op==='average'?'Average':'Sum')+' of '+metric[0]+' by '+group[0]+': '+values.length+' group(s), '+table.rows.length+' calculated source rows.'+(values.length>10?' First 10 shown.':''),note,columns:[group[0],(op==='average'?'Average ':'Sum ')+metric[0],'Source rows'],rows:values.slice(0,10),supported:true};
+ }
  const match=/^(highest|lowest|top [1-5] by|sum|average) (.+?)\??$/i.exec(original);
  if(match){
   const op=norm(match[1]),label=norm(match[2]),indices=table.columns.map((c,i)=>norm(c)===label?i:-1).filter(i=>i>=0);if(indices.length!==1)return unsupported('Use one exact displayed column label.');
@@ -35,5 +59,5 @@ export function queryEvidenceTable(report:WorkbookResult,tableId:string,question
  if(filter){const index=table.columns.findIndex(c=>norm(c)===norm(filter[1]));if(index<0)return unsupported('Use an exact displayed column label.');const v=filter[2].trim(),matches=table.rows.filter(r=>String(r[index])===v);
   return evidence(matches.length+' exact matching row(s) for '+table.columns[index]+'.'+(matches.length>5?' First 5 shown.':''),matches.slice(0,5));
  }
- return unsupported('Try: highest <column>, lowest <column>, top 3 by <column>, how many rows, or show rows where <column> is <exact value>. Unsupported questions never invent an answer.');
+ return unsupported('Try: highest <column>, lowest <column>, top 3 by <column>, sum <amount column> by <category column>, how many rows, or show rows where <column> is <exact value>. Unsupported questions never invent an answer.');
 }
