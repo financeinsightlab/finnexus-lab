@@ -338,12 +338,13 @@ try {
   await freshPage.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});
   const vaultPanel=freshPage.getByRole('region',{name:'Private dataset workspace'});
   await vaultPanel.getByRole('button',{name:'Open private dataset library'}).click();
-  await vaultPanel.getByLabel('Company workspace',{exact:true}).selectOption(org.id);
+  const companySelect=vaultPanel.getByRole('combobox',{name:'Company workspace',exact:true});
+  try{await companySelect.waitFor({state:'visible'});await companySelect.selectOption(org.id);}catch(error){console.log('PRIVATE_DATASET_FIXTURE_UI '+(await vaultPanel.innerText()).slice(0,1500));throw error;}
   await vaultPanel.getByText('Fixture November orders · v1',{exact:true}).waitFor();
   // Original file saved from the actual UI as a separate immutable version.
   await vaultPanel.getByLabel('Original file (.csv or .xlsx)',{exact:true}).setInputFiles({name:'december.csv',mimeType:'text/csv',buffer:sourceB});
   await vaultPanel.getByLabel('Dataset label',{exact:true}).fill('Fixture December orders');
-  await vaultPanel.getByLabel('Version of an existing dataset (optional)',{exact:true}).selectOption(entryA.id);
+  await vaultPanel.getByRole('combobox',{name:'Version of an existing dataset (optional)',exact:true}).selectOption(entryA.id);
   await vaultPanel.getByLabel('Coverage starts (optional)',{exact:true}).fill('2026-12-01');
   await vaultPanel.getByLabel('Coverage ends (optional)',{exact:true}).fill('2026-12-31');
   await vaultPanel.getByRole('checkbox',{name:/I authorize storing this file/}).check();
