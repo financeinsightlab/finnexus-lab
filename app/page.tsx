@@ -136,6 +136,27 @@ export default async function HomePage() {
       {/* Promotion slot: HOME_HERO (collapses when nothing is scheduled) */}
       <PromotionSlot slot="HOME_HERO" path="/" />
       <PlatformJourneys />
+      <section className="border-b border-border-subtle bg-background py-10 sm:py-12" aria-labelledby="google-data-title">
+        <div className="wrap">
+          <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand">Connected business data</p>
+            <h2 id="google-data-title" className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">How Kunwar Analytics uses Google data</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-content-secondary">
+              Kunwar Analytics helps businesses analyse revenue, expenses, cash flow, profitability and receivables. Google Sign-In is optional and uses your basic Google account identity to let you securely access your workspace.
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-content-secondary">
+              The optional Google Sheets connector is currently limited to invited, verified pilot accounts. With your permission, it reads values from the spreadsheet and worksheet you choose to build your requested reports and comparisons. It cannot edit your sheets or continuously sync them. Imported data is not permanently stored unless you explicitly choose to save an authorised private dataset; you can disconnect the connector or delete saved versions.
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-content-secondary">
+              Google Sheets data is used only for these requested features, not sold, used for advertising, or used to train AI models. Excel and CSV import remain available without connecting Google Sheets.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+              <Link href="/business-solutions/data-workbench" prefetch={false} className="font-semibold text-brand hover:underline">Explore the Data Workbench</Link>
+              <Link href="/privacy" prefetch={false} className="font-semibold text-brand hover:underline">Privacy Policy and Google data controls</Link>
+            </div>
+          </div>
+        </div>
+      </section>
       <FinanceTermsCarousel terms={featuredTerms} />
 
       {/* ===== FLAGSHIP PRO & INSTITUTIONAL PRODUCTS ===== */}
