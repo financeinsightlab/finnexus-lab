@@ -205,11 +205,12 @@ export const NAV_CLUSTERS: NavCluster[] = [
         label: 'Business',
         icon: '💼',
         href: '/business-solutions',
-        description: 'Business-focused cash, margin and commercial intelligence.',
+        description: 'Business reporting, planning, margin and commercial intelligence.',
         items: [
             { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Explore business reporting products' },
             { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
             { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
+            { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables, inventory, customer economics and pricing' },
         ],
     },
     {

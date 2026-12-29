@@ -31,6 +31,7 @@ import MagneticButton3D from '@/components/ui/MagneticButton3D';
 import AnimatedCounter from '@/components/ui/AnimatedCounter';
 import RevealText from '@/components/ui/RevealText';
 import CinematicHero from '@/components/home/CinematicHero';
+import PlatformJourneys from '@/components/home/PlatformJourneys';
 import { getFeaturedResearch, getFeaturedInsights } from '@/lib/content';
 import type { ResearchPost, InsightPost } from '@/types';
 import { GlobalForecastingTicker } from '@/components/ui/GlobalForecastingTicker';
@@ -134,6 +135,7 @@ export default async function HomePage() {
       <CinematicHero stats={heroStats} />
       {/* Promotion slot: HOME_HERO (collapses when nothing is scheduled) */}
       <PromotionSlot slot="HOME_HERO" path="/" />
+      <PlatformJourneys />
       <FinanceTermsCarousel terms={featuredTerms} />
 
       {/* ===== FLAGSHIP PRO & INSTITUTIONAL PRODUCTS ===== */}
