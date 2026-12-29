@@ -1,0 +1,9 @@
+import {describe,it,expect,vi} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const source=readFileSync('public/sw.js','utf8'),base='https://kunwaranalytics.in';
+function fixture(){const listener:Record<string,(e:unknown)=>void>={},fetcher=vi.fn().mockResolvedValue('network'),match=vi.fn().mockResolvedValue('cached');runInNewContext(source,{URL,self:{location:{origin:base},addEventListener:(name:string,fn:(e:unknown)=>void)=>listener[name]=fn},fetch:fetcher,caches:{match}});return{fetcher,match,request:(path:string,method='GET',mode='cors')=>{const respondWith=vi.fn();listener.fetch({request:{url:new URL(path,base).href,method,mode},respondWith});return respondWith;}};}
+describe('public-only service worker offline boundary',()=>{
+ it('bypasses API, mutations, cross-origin traffic and private navigation',()=>{const f=fixture();for(const [path,method,mode] of [['/api/business-solutions/google-sheets','GET','cors'],['/api/contact','POST','cors'],['/auth/signin','GET','navigate'],['/admin','GET','navigate'],['/business-solutions/data-workbench','GET','navigate'],['https://example.invalid/resource','GET','cors'],['/manifest.json','POST','cors']])expect(f.request(path,method,mode)).not.toHaveBeenCalled();expect(f.match).not.toHaveBeenCalled();});
+ it('only handles exact precached public static resources and root navigation',async()=>{const f=fixture();expect(f.request('/manifest.json')).toHaveBeenCalledOnce();expect(f.request('/icons/icon-192.png')).toHaveBeenCalledOnce();expect(f.request('/_next/static/chunk.js')).not.toHaveBeenCalled();expect(f.request('/pricing','GET','navigate')).not.toHaveBeenCalled();expect(f.request('/?private=1','GET','navigate')).not.toHaveBeenCalled();expect(f.request('/','GET','navigate')).toHaveBeenCalledOnce();await Promise.resolve();expect(f.match).toHaveBeenCalled();});
+});

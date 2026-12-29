@@ -15,10 +15,10 @@ const context=await browser.newContext({viewport:{width:1280,height:820}});
 await context.route('**/*',r=>{const u=r.request().url();return u.startsWith(origin+'/')||u.startsWith('data:')||u.startsWith('blob:')?r.continue():r.abort()});
 const page=await context.newPage();page.setDefaultTimeout(60000);
   // Browser-only connector stubs. Never call a provider or change production auth.
-  let googleImports=0,zohoImports=0;
+  let googleImports=0,zohoImports=0,googleStatusChecks=0,zohoStatusChecks=0;
   await page.route('**/api/business-solutions/google-sheets',async route=>{
     const request=route.request();
-    if(request.method()==='GET')return route.fulfill({json:{configured:true,signedIn:true,connected:true,pilotOnly:true,eligible:true}});
+    if(request.method()==='GET'){googleStatusChecks++;return route.fulfill({json:{configured:true,signedIn:true,connected:true,pilotOnly:true,eligible:true}});}
     const body=request.postDataJSON();
     assert.equal(body.action,'import');
     googleImports++;
@@ -28,13 +28,14 @@ const page=await context.newPage();page.setDefaultTimeout(60000);
   });
   await page.route('**/api/business-solutions/zoho-books',async route=>{
     const request=route.request();
-    if(request.method()==='GET')return route.fulfill({json:{configured:true,signedIn:true,connected:true,region:'IN'}});
+    if(request.method()==='GET'){zohoStatusChecks++;return route.fulfill({json:{configured:true,signedIn:true,connected:true,region:'IN'}});}
     const body=request.postDataJSON();
     if(body.action==='organizations')return route.fulfill({json:{organizations:[{id:'fixture-org',name:'Fictional organization'}]}});
     assert.equal(body.action,'import');zohoImports++;
     return route.fulfill({json:{name:'Fictional Zoho open bills',asOf:'2026-12-29',count:zohoImports,csv:'bill_id,vendor,due_date,amount,paid_to_date\nZ1,Vendor,2026-12-29,100,0'+(zohoImports>1?'\nZ2,Vendor,2026-12-29,200,0':'')}});
   });
   await page.goto(origin+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.locator('[data-workbench-ready="true"]').waitFor();
   await page.getByRole('button',{name:'Open data connectors'}).click();
   await page.getByLabel('Spreadsheet URL or ID').fill('synthetic-sheet-id');
   await page.getByLabel('Worksheet tab name').fill('Fixture');
@@ -63,7 +64,7 @@ const page=await context.newPage();page.setDefaultTimeout(60000);
   const history=page.locator('details').filter({hasText:'Session connection and refresh history'}).first();
   await history.locator('summary').click();
   await history.getByText('Error',{exact:true}).waitFor();
-  assert.equal(googleImports,3);
+  assert.equal(googleImports,3);assert.ok(googleStatusChecks>=2&&zohoStatusChecks>=2, "Mock status responses must actually have been used");
   console.log('LOCAL_SOURCE_REFRESH_OK explicit Google and Zoho refresh, connection health, accurate provenance, only matching temporary snapshots replaced');
 
 await context.close();
