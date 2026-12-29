@@ -170,7 +170,7 @@ export default function Navbar() {
   useEffect(() => { setMobileOpen(false); setOpenCluster(null); }, [pathname]);
 
   const clusterButtonClass = (cluster: NavCluster) =>
-    `relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap group ${clusterActive(cluster)
+    `relative flex items-center gap-1 px-2 2xl:px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap group ${clusterActive(cluster)
       ? 'text-brand bg-brand-muted'
       : 'text-content-secondary hover:text-content-primary hover:bg-accent'
     }`;
@@ -186,13 +186,13 @@ export default function Navbar() {
       </a>
 
       <header className="fixed top-0 inset-x-0 z-50 h-16 glass-cinema border-b border-border-subtle shadow-depth-1">
-        <nav className="h-full max-w-[1400px] mx-auto px-2 sm:px-6 lg:px-8 flex items-center justify-between gap-1 sm:gap-4">
+        <nav className="h-full max-w-[1600px] mx-auto px-2 sm:px-6 lg:px-8 flex items-center justify-between gap-1 sm:gap-4">
 
           {/* ── LOGO ── */}
           <Logo />
 
           {/* ── DESKTOP NAV — clustered hover dropdowns ── */}
-          <div className="hidden lg:flex items-center gap-1 flex-1 justify-center">
+          <div className="hidden xl:flex items-center gap-1 flex-1 justify-center">
             {NAV_CLUSTERS.map((cluster) => (
               <div
                 key={cluster.id}
@@ -343,8 +343,8 @@ export default function Navbar() {
               aria-label="Search (Ctrl+K)"
             >
               <SearchIcon />
-              <span className="hidden xl:inline">Search</span>
-              <kbd className="hidden xl:inline rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-content-muted">Ctrl K</kbd>
+              <span className="hidden 2xl:inline">Search</span>
+              <kbd className="hidden 2xl:inline rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-content-muted">Ctrl K</kbd>
             </button>
 
             {/* Language (Pillar F2) */}
@@ -356,14 +356,14 @@ export default function Navbar() {
             {/* Pro Plans */}
             <Link prefetch={false}
               href="/pricing"
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-400 hover:border-amber-400 hover:bg-amber-500/25 transition-all text-xs font-bold shadow-sm"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-400 hover:border-amber-400 hover:bg-amber-500/25 transition-all text-xs font-bold shadow-sm"
             >
 
               <span>Pro Plans</span>
             </Link>
 
             {/* User dropdown — desktop */}
-            <div className="hidden lg:flex items-center ml-1" data-user-dropdown>
+            <div className="hidden xl:flex items-center ml-1" data-user-dropdown>
               {!session ? (
                 <Link prefetch={false}
                   href="/auth/signin"
@@ -442,7 +442,7 @@ export default function Navbar() {
             {/* CTA — desktop only */}
             <Link prefetch={false}
               href={NAV_CTA.href}
-              className="hidden xl:flex items-center gap-2 ml-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-teal-500/20 hover:bg-primary-hover hover:scale-[1.02] transition-all duration-200 whitespace-nowrap"
+              className="hidden 2xl:flex items-center gap-2 ml-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-teal-500/20 hover:bg-primary-hover hover:scale-[1.02] transition-all duration-200 whitespace-nowrap"
             >
               {NAV_CTA.label}
             </Link>
@@ -452,7 +452,7 @@ export default function Navbar() {
               ref={mobileMenuButtonRef}
               type="button"
               onClick={() => setMobileOpen(v => !v)}
-              className="lg:hidden relative ml-1 w-9 h-9 sm:w-10 sm:h-10 flex flex-col items-center justify-center gap-1.5 rounded-xl hover:bg-accent text-content-primary transition-all duration-200 active:scale-95"
+              className="xl:hidden relative ml-1 w-9 h-9 sm:w-10 sm:h-10 flex flex-col items-center justify-center gap-1.5 rounded-xl hover:bg-accent text-content-primary transition-all duration-200 active:scale-95"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               aria-controls="public-mobile-navigation"
@@ -470,7 +470,7 @@ export default function Navbar() {
           MOBILE DRAWER  (slides in from right, below lg)
       ──────────────────────────────────────────────────────────── */}
       <div
-        className={`lg:hidden fixed inset-0 z-[60] transition-all duration-300 ${mobileOpen ? 'visible' : 'invisible'}`}
+        className={`xl:hidden fixed inset-0 z-[60] transition-all duration-300 ${mobileOpen ? 'visible' : 'invisible'}`}
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
         role="presentation"

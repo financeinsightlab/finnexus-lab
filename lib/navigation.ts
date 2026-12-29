@@ -1,7 +1,7 @@
 // lib/navigation.ts — single source of truth for site navigation.
 //
-// Architecture: 5 top-level hubs:
-//   Research | Tools | Markets | Learn | Company
+// Architecture: 6 top-level hubs:
+//   Research | Tools | Markets | Learn | Business | Company
 
 export interface NavItem {
     /** Display label. */
@@ -201,6 +201,18 @@ export const NAV_CLUSTERS: NavCluster[] = [
         ],
     },
     {
+        id: 'business',
+        label: 'Business',
+        icon: '💼',
+        href: '/business-solutions',
+        description: 'Business-focused cash, margin and commercial intelligence.',
+        items: [
+            { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Explore business reporting products' },
+            { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
+            { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
+        ],
+    },
+    {
         id: 'company',
         label: 'Company',
         icon: '🏢',
@@ -247,6 +259,7 @@ export const NAV_CTA: NavItem = { label: 'Work With Me', href: '/contact', icon:
  * "Jump to" destinations shown in global search before the user types.
  */
 export const QUICK_ACTIONS: NavItem[] = [
+    { label: 'Business Solutions', href: '/business-solutions', icon: '💼', description: 'Cash, contribution, receivables and order profitability' },
     { label: 'Dashboard', href: '/dashboard', icon: '🏠', description: 'Saved articles, progress and your plan' },
     { label: 'Market Terminal', href: '/markets', icon: '🖥️', description: 'Institutional global multi-asset terminal' },
     { label: 'Placement Day War Room', href: '/placement-day-war-room', icon: '🎯', description: 'AI interview simulator & technical lab' },

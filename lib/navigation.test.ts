@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { NAV_CLUSTERS, NAV_LINKS, QUICK_ACTIONS, isNavActive } from '@/lib/navigation';
 
 describe('navigation model', () => {
-    it('has five hubs with unique ids and landing hrefs', () => {
-        expect(NAV_CLUSTERS).toHaveLength(5);
-        expect(new Set(NAV_CLUSTERS.map((c) => c.id)).size).toBe(5);
+    it('retains five existing hubs and adds business hub with unique ids and landing hrefs', () => {
+        expect(NAV_CLUSTERS).toHaveLength(6);
+        expect(new Set(NAV_CLUSTERS.map((c) => c.id)).size).toBe(6);
+        expect(NAV_CLUSTERS.map(c => c.id)).toEqual(['research','tools','markets','learn','business','company']);
+        expect(NAV_CLUSTERS.find(c => c.id === 'business')?.items.map(i => i.href)).toEqual(['/business-solutions','/business-solutions/cash-profit','/business-solutions/ecommerce-profit']);
         for (const cluster of NAV_CLUSTERS) {
             expect(cluster.href.startsWith('/')).toBe(true);
             expect(cluster.items.length).toBeGreaterThan(0);
