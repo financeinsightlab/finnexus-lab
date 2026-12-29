@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { authorizeApi } from '@/lib/auth-guards';
+import {isTrustedBrowserOrigin} from '@/lib/business-request-origin';
 import { logger } from '@/lib/logger';
 import { parseJsonBody } from '@/lib/validation';
 import { consumeRateLimit } from '@/lib/rate-limit';
@@ -51,6 +52,7 @@ export async function GET() {
 export async function POST(request: Request) {
     const auth = await authorizeApi();
     if (!auth.ok) return auth.response;
+    if (!isTrustedBrowserOrigin(request)) return NextResponse.json({error:'Same-site request required.'},{status:403,headers:{'Cache-Control':'private, no-store'}});
 
     try {
         const rateLimit = await consumeRateLimit('manual-upi-submit', auth.user.id, {
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
             amountMinor: instructions.amountMinor,
             transactionReference,
         });
-        return NextResponse.json({ payment }, { status: 201 });
+        return NextResponse.json({ payment }, { status: 201, headers: { 'Cache-Control': 'private, no-store, max-age=0' } });
     } catch (error) {
         if (error instanceof PaymentStoreError) {
             if (error.code === 'PENDING_PAYMENT_EXISTS') {

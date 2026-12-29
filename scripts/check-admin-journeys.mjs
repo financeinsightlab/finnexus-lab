@@ -298,6 +298,26 @@ try {
   await page.getByRole('region',{name:'Recent sign-ins'}).getByText(memberEmail,{exact:true}).first().waitFor({state:'visible'});
   result.checks.push('Returning member visible in overview, directory and analytics; old/anonymous history preserved; restricted API; no credential serialization');
   console.log('ADMIN_FIXTURE_STEP sign-in visibility and attribution verified');
+  // Synthetic manual checkout: no transfer, UPI app, real payment or activation.
+  const checkoutEndpoint=base+'/api/payments/manual-upi/submissions',fixtureReference='FIXTURE-NO-TRANSFER-'+randomBytes(6).toString('hex').toUpperCase();
+  const crossOrigin=await memberContext.request.post(checkoutEndpoint,{headers:{Origin:'https://example.invalid','Sec-Fetch-Site':'cross-site'},data:{plan:'PRO',transactionReference:fixtureReference}});assert.equal(crossOrigin.status(),403);
+  assert.equal(await prisma.paymentSubmission.count({where:{userId:member.id}}),0,'Cross-origin attempt must create nothing');
+  await memberPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded'});
+  await memberPage.getByLabel('UPI transaction reference',{exact:true}).fill(fixtureReference);
+  await memberPage.getByRole('button',{name:'Submit payment reference'}).click();
+  await memberPage.getByText('Reference submitted. Premium access remains inactive until an administrator approves it.',{exact:true}).waitFor();
+  const pendingPayment=await prisma.paymentSubmission.findUnique({where:{transactionReference:fixtureReference}});
+  assert.ok(pendingPayment);assert.equal(pendingPayment.status,'PENDING');assert.equal(pendingPayment.amountMinor,99900);assert.equal(pendingPayment.userId,member.id);
+  const memberPlanAfter=await prisma.user.findUnique({where:{id:member.id},select:{subscriptionPlan:true,subscriptionStatus:true}});
+  assert.notEqual(memberPlanAfter?.subscriptionPlan,'PRO','Pending self-reported reference must not activate Pro');
+  const ownPayment=await memberContext.request.get(checkoutEndpoint);assert.equal(ownPayment.status(),200);assert.match(ownPayment.headers()['cache-control'],/no-store/);assert.equal((await ownPayment.json()).payments[0].transactionReference,fixtureReference);
+  const otherPayment=await context.request.get(checkoutEndpoint);assert.equal(otherPayment.status(),200);assert.ok(!(await otherPayment.json()).payments.some(x=>x.transactionReference===fixtureReference),'Other account cannot read private reference from personal endpoint');
+  const duplicate=await memberContext.request.post(checkoutEndpoint,{headers:{Origin:base,'Sec-Fetch-Site':'same-origin'},data:{plan:'PRO',transactionReference:fixtureReference}});assert.equal(duplicate.status(),409);assert.equal(await prisma.paymentSubmission.count({where:{userId:member.id}}),1);
+  await page.goto(base+'/admin/payments',{waitUntil:'domcontentloaded'});await page.getByText(fixtureReference,{exact:true}).waitFor();assert.equal(await prisma.paymentAuditEvent.count({where:{paymentId:pendingPayment.id,action:'SUBMITTED'}}),1);
+  const paymentCard=page.getByRole('article').filter({hasText:fixtureReference});await paymentCard.getByRole('textbox').fill('Synthetic fixture: no transfer occurred');await paymentCard.getByRole('button',{name:'Reject',exact:true}).click();await page.getByText('Payment rejected; no premium access was granted.',{exact:true}).waitFor();assert.equal((await prisma.paymentSubmission.findUnique({where:{id:pendingPayment.id}})).status,'REJECTED');assert.equal(await prisma.paymentAuditEvent.count({where:{paymentId:pendingPayment.id}}),2);assert.notEqual((await prisma.user.findUnique({where:{id:member.id},select:{subscriptionPlan:true}})).subscriptionPlan,'PRO');
+  console.log('MANUAL_CHECKOUT_LOCAL_FIXTURE_OK cross-origin denied, actual synthetic pending reference UI, price fixed, private history, duplicate denied, no premium activation or payment');
+  result.checks.push('Synthetic manual checkout cross-origin deny, pending-only reference, private history, duplicate protection and admin visibility; no transfer');
+
   // Preserve owner context for the separate tenant tests.
   await memberPage.goto(base+'/admin',{waitUntil:'domcontentloaded'});
   assert.ok(!new URL(memberPage.url()).pathname.startsWith('/admin'),'Member must not enter admin');
