@@ -1,0 +1,19 @@
+# Private company dataset library — deployment and privacy contract
+
+Manual workbench imports and aggregate report history remain unchanged by default.
+Private source persistence is a distinct, explicit opt-in operation.
+
+- Signed-in users create/select a private company using existing Organization/Membership.
+  OWNER/ADMIN (company membership role, not global staff) may update company profile, upload versions, archive/restore or delete. MEMBER may open files. There is no staff bypass.
+- Files are original UTF-8 CSV or XLSX bytes, at most 2,000,000 bytes (2 MB) per file. A current prepared CSV source can also be saved, clearly labeled as the prepared representation. Browser parsing still uses existing bounded, non-executing XLSX parser; server validates encoding, CSV bounds and ZIP central directory, but does not unpack or execute workbooks.
+- File ciphertext uses AES-256-GCM with random nonce and immutable tenant/version metadata as associated data. No public blob or shareable download URLs; server requires current membership, returns private no-store attachment bytes only, never ciphertext/secret in listing.
+- Set **BUSINESS_DATASET_ENCRYPTION_KEY** to a separately generated canonical base64 32-byte secret, server-side only, in each authorized environment. Missing/invalid configuration disables new file uploads and raw retrieval without breaking local workbench. Do not repurpose or expose login/NextAuth credentials. Securely back up the key separately; losing or replacing it makes old files unrecoverable. Rotation requires planned re-encryption, not replacing the variable blindly.
+- Storage quotas include archived files: 8 MB/24 versions per company, 32 MB/500 files service-wide. Serializable database transactions enforce both caps. Limits are deliberately small for a free-tier pilot, not an entitlement to provider space; verify actual current DB capacity before activation and do not upgrade automatically. No background jobs or third-party storage provisioned.
+- The database migration adds three tables, indexes and foreign keys; no old records or tables modified, dropped or recreated. Apply only the specific additive migration after verifying database identity and existing counts. Preview requires isolated DB for writes. Do not use generic schema push or historical migration replay against production.
+- New versions are explicit, immutable, retain the original, and receive monotonic version numbers within their series. Archive blocks retrieval but preserves ciphertext; restore re-enables it. Confirmed deletion removes that version's ciphertext and metadata in the active DB, not merely a UI flag. Other versions and independently saved aggregate summaries are unaffected. Infrastructure backups may retain encrypted historical pages until their ordinary retention expiry; do not claim immediate physical erasure from all backups.
+- Comparison is local on the browser; only authorized active saved source files are retrieved. Select distinct role-compatible files per period. Cash/order reports use supplied dates; other modules may interpret full supplied snapshots/coverage (displayed in UI). No invented historical balance, no cross-company comparison, no AI training or external transfer, no automatic refresh. Report summaries stay separately saved; re-open and map data manually where automation is ambiguous.
+- Future AI features should separately obtain customer permission and use scoped retrieval for that company's data. No secret or customer material is sent to an AI provider by this release.
+
+## Test
+
+Run npm typecheck, lint, test, build and CI synthetic browser fixture. The fixture uses only disposable loopback PostgreSQL and generated data/key; never production. Verify owner and team member reads, nonmember denial including platform admins, version sequence, exact file bytes, archive restore, actual delete, quotas, and comparison.

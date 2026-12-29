@@ -19,7 +19,7 @@ await mkdir(output,{recursive:true});
 const env = {
   PATH:process.env.PATH, HOME:process.env.HOME, NODE_ENV:'development', NEXT_TELEMETRY_DISABLED:'1',
   DATABASE_URL:db,DIRECT_URL:db,AUTH_URL:base,AUTH_TRUST_HOST:'true',
-  AUTH_SECRET:randomBytes(32).toString('hex'), AI_ENCRYPTION_MASTER_KEY:randomBytes(32).toString('hex'),
+  AUTH_SECRET:randomBytes(32).toString('hex'), AI_ENCRYPTION_MASTER_KEY:randomBytes(32).toString('hex'), BUSINESS_DATASET_ENCRYPTION_KEY:randomBytes(32).toString('base64'),
   GOOGLE_CLIENT_ID:'ci-only-unused', GOOGLE_CLIENT_SECRET:'ci-only-unused',
 };
 const root=process.env.AUDIT_PLAYWRIGHT_DIR;
@@ -305,6 +305,74 @@ try {
   await inviteeContext.close();
   result.checks.push('Recipient-bound one-time workspace invitation verified');console.log('WORKSPACE_INVITATION_FIXTURE_OK');
   result.checks.push('Private summaries and cross-tenant membership authorization verified'); console.log('BUSINESS_HISTORY_FIXTURE_OK tenant and personal report isolation');
+
+
+  // Cross-device original source retention and strict tenant isolation. Synthetic data only.
+  const vault=base+'/api/business-solutions/datasets';
+  const orderHeader='order_id,channel,sku,order_date,gross_sales,discounts,refunds,marketplace_fees,shipping_cost,ad_cost,net_cogs,expected_settlement,received_settlement';
+  const sourceA=Buffer.from(orderHeader+'\nORD-A,Fixture channel,SKU-A,2026-11-02,1000,0,0,0,0,0,400,1000,1000');
+  const sourceB=Buffer.from(orderHeader+'\nORD-B,Fixture channel,SKU-A,2026-12-02,1600,0,0,0,0,0,500,1600,1600');
+  const inputA={orgId:org.id,label:'Fixture November orders',fileName:'november.csv',versionOf:null,periodStart:'2026-11-01',periodEnd:'2026-11-30',consent:'private-source-v1',content:sourceA.toString('base64')};
+  const anonVault=await (await browser.newContext()).request.get(vault);assert.equal(anonVault.status(),401,'Anonymous source listing must fail');
+  const profileSave=await context.request.patch(vault,{headers:originHeaders,data:{action:'profile',orgId:org.id,industry:'Fixture retail',natureOfWork:'Synthetic test only',currency:'INR'}});
+  assert.equal(profileSave.status(),200);
+  const rejectedConsent=await context.request.post(vault,{headers:originHeaders,data:{...inputA,consent:false}});assert.equal(rejectedConsent.status(),400);
+  const rejectedOrigin=await context.request.post(vault,{headers:{Origin:'https://foreign.invalid'},data:inputA});assert.equal(rejectedOrigin.status(),403);
+  const deniedMemberUpload=await memberContext.request.post(vault,{headers:originHeaders,data:inputA});assert.equal(deniedMemberUpload.status(),403);
+  const createdA=await context.request.post(vault,{headers:originHeaders,data:inputA});assert.equal(createdA.status(),201,'Owner saves original CSV.');
+  const entryA=(await createdA.json()).entry;
+  const firstRow=await prisma.businessDataset.findUnique({where:{id:entryA.id}});
+  assert.equal(firstRow.byteCount,sourceA.length);assert.notDeepEqual(Buffer.from(firstRow.ciphertext),sourceA,'Original is encrypted at rest.');
+  const list=await context.request.get(vault+'?org='+org.id);assert.equal(list.status(),200);assert.ok(list.headers()['cache-control'].includes('no-store'));
+  const listed=await list.json();assert.equal(listed.profile.industry,'Fixture retail');assert.equal(listed.entries.length,1);
+  assert.ok(!('ciphertext'in listed.entries[0])&&!('nonce'in listed.entries[0])&&!('tag'in listed.entries[0]),'Listing cannot contain encrypted file material or key.');
+  const memberRead=await memberContext.request.get(vault+'?org='+org.id+'&id='+entryA.id);
+  assert.equal(memberRead.status(),200);assert.deepEqual(await memberRead.body(),sourceA,'Authorized member round-trips exact original bytes.');
+  const foreignMember=await memberContext.request.get(vault+'?org='+memberOrgId+'&id='+entryA.id);assert.equal(foreignMember.status(),404,'Known source ID inaccessible from another tenant.');
+  const foreignPlatformAdmin=await context.request.get(vault+'?org='+memberOrgId);assert.equal(foreignPlatformAdmin.status(),403,'Platform admin has no cross-tenant data privilege.');
+  const deniedMemberMutation=await memberContext.request.patch(vault,{headers:originHeaders,data:{action:'archive',orgId:org.id,id:entryA.id}});assert.equal(deniedMemberMutation.status(),403);
+  const fresh=await browser.newContext({viewport:{width:1280,height:760}});
+  await fresh.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  const freshPage=await fresh.newPage();await login(freshPage,adminEmail);
+  await freshPage.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});
+  const vaultPanel=freshPage.getByRole('region',{name:'Private dataset workspace'});
+  await vaultPanel.getByRole('button',{name:'Open private dataset library'}).click();
+  await vaultPanel.getByLabel('Company workspace',{exact:true}).selectOption(org.id);
+  await vaultPanel.getByText('Fixture November orders · v1',{exact:true}).waitFor();
+  // Original file saved from the actual UI as a separate immutable version.
+  await vaultPanel.getByLabel('Original file (.csv or .xlsx)',{exact:true}).setInputFiles({name:'december.csv',mimeType:'text/csv',buffer:sourceB});
+  await vaultPanel.getByLabel('Dataset label',{exact:true}).fill('Fixture December orders');
+  await vaultPanel.getByLabel('Version of an existing dataset (optional)',{exact:true}).selectOption(entryA.id);
+  await vaultPanel.getByLabel('Coverage starts (optional)',{exact:true}).fill('2026-12-01');
+  await vaultPanel.getByLabel('Coverage ends (optional)',{exact:true}).fill('2026-12-31');
+  await vaultPanel.getByRole('checkbox',{name:/I authorize storing this file/}).check();
+  await vaultPanel.getByRole('button',{name:'Save private dataset'}).click();
+  const cardA=vaultPanel.getByRole('article').filter({hasText:'Fixture November orders · v1'});
+  const cardB=vaultPanel.getByRole('article').filter({hasText:'Fixture December orders · v2'});
+  await cardB.waitFor({state:'visible'});
+  const listB=await fresh.request.get(vault+'?org='+org.id);const savedB=(await listB.json()).entries.find(x=>x.version===2);
+  assert.ok(savedB&&savedB.seriesId===entryA.seriesId);assert.equal(savedB.periodStart,'2026-12-01');
+  await cardA.getByRole('checkbox',{name:'Period A',exact:true}).check();
+  await cardB.getByRole('checkbox',{name:'Period B',exact:true}).check();
+  await vaultPanel.getByRole('button',{name:'Calculate period comparison'}).click();
+  const comparisonTable=vaultPanel.getByRole('table');await comparisonTable.waitFor({state:'visible'});
+  assert.match(await comparisonTable.innerText(),/Net sales/);assert.match(await comparisonTable.innerText(),/600 INR/);
+  // Opening from a fresh browser restores data into the actual workbench.
+  await cardA.getByRole('button',{name:'Open',exact:true}).click();
+  await freshPage.getByRole('heading',{name:'02 · Check and map data'}).waitFor();
+  assert.equal(await freshPage.getByLabel('Transaction period start').inputValue(),'2026-11-01');
+  assert.equal(await freshPage.getByLabel('Snapshot as of').inputValue(),'2026-11-30');
+  const archivedA=await fresh.request.patch(vault,{headers:originHeaders,data:{action:'archive',orgId:org.id,id:entryA.id}});assert.equal(archivedA.status(),200);
+  assert.equal((await fresh.request.get(vault+'?org='+org.id+'&id='+entryA.id)).status(),404,'Archived data must not be opened until restored.');
+  assert.ok(await prisma.businessDataset.findUnique({where:{id:entryA.id}}),'Archive keeps original.');
+  const restoredA=await fresh.request.patch(vault,{headers:originHeaders,data:{action:'restore',orgId:org.id,id:entryA.id}});assert.equal(restoredA.status(),200);
+  assert.deepEqual(await (await fresh.request.get(vault+'?org='+org.id+'&id='+entryA.id)).body(),sourceA);
+  const deletedA=await fresh.request.patch(vault,{headers:originHeaders,data:{action:'delete',orgId:org.id,id:entryA.id,confirmation:'DELETE'}});assert.equal(deletedA.status(),200);
+  assert.equal(await prisma.businessDataset.findUnique({where:{id:entryA.id}}),null,'Delete removes ciphertext and metadata, not only frontend visibility.');
+  assert.ok(await prisma.businessDataset.findUnique({where:{id:savedB.id}}),'Deleting version 1 leaves version 2.');
+  assert.ok(await prisma.businessReportSnapshot.findUnique({where:{id:teamSummary}}),'Existing management summary unchanged.');
+  await fresh.close();
+  result.checks.push('Private dataset actual UI save/version, fresh-device restore, period comparison, role/tenant isolation, encrypted bytes, archive/restore and true deletion');console.log('PRIVATE_DATASET_WORKSPACE_FIXTURE_OK');
 
   await memberContext.close();
   // Verify real gated official workbook/PDF downloads using only the synthetic admin's entitled account and fictional workbook.
