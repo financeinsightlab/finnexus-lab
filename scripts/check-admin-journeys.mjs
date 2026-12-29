@@ -340,7 +340,8 @@ try {
   await vaultPanel.getByRole('button',{name:'Open private dataset library'}).click();
   const companySelect=vaultPanel.getByRole('combobox',{name:'Company workspace',exact:true});
   try{await companySelect.waitFor({state:'visible'});await companySelect.selectOption(org.id);}catch(error){console.log('PRIVATE_DATASET_FIXTURE_UI '+(await vaultPanel.innerText()).slice(0,1500));throw error;}
-  await vaultPanel.getByText('Fixture November orders · v1',{exact:true}).waitFor();
+  await vaultPanel.getByRole('article').getByText('Fixture November orders · v1',{exact:true}).waitFor();
+  console.log('PRIVATE_DATASET_FIXTURE_STEP saved v1 visible in fresh browser');
   // Original file saved from the actual UI as a separate immutable version.
   await vaultPanel.getByLabel('Original file (.csv or .xlsx)',{exact:true}).setInputFiles({name:'december.csv',mimeType:'text/csv',buffer:sourceB});
   await vaultPanel.getByLabel('Dataset label',{exact:true}).fill('Fixture December orders');
@@ -352,20 +353,24 @@ try {
   const cardA=vaultPanel.getByRole('article').filter({hasText:'Fixture November orders · v1'});
   const cardB=vaultPanel.getByRole('article').filter({hasText:'Fixture December orders · v2'});
   await cardB.waitFor({state:'visible'});
+  console.log('PRIVATE_DATASET_FIXTURE_STEP v2 saved through actual file upload UI');
   const listB=await fresh.request.get(vault+'?org='+org.id);const savedB=(await listB.json()).entries.find(x=>x.version===2);
   assert.ok(savedB&&savedB.seriesId===entryA.seriesId);assert.equal(savedB.periodStart,'2026-12-01');
   const [sourceDownload]=await Promise.all([freshPage.waitForEvent('download'),cardB.getByRole('button',{name:'Download source file',exact:true}).click()]);
   assert.deepEqual(await readFile(await sourceDownload.path()),sourceB,'The authenticated saved-source download preserves exact original bytes.');
+  console.log('PRIVATE_DATASET_FIXTURE_STEP exact-byte source download verified');
   await cardA.getByRole('checkbox',{name:'Period A',exact:true}).check();
   await cardB.getByRole('checkbox',{name:'Period B',exact:true}).check();
   await vaultPanel.getByRole('button',{name:'Calculate period comparison'}).click();
   const comparisonTable=vaultPanel.getByRole('table');await comparisonTable.waitFor({state:'visible'});
   assert.match(await comparisonTable.innerText(),/Net sales/);assert.match(await comparisonTable.innerText(),/600 INR/);
+  console.log('PRIVATE_DATASET_FIXTURE_STEP period comparison rendered expected delta');
   // Opening from a fresh browser restores data into the actual workbench.
   await cardA.getByRole('button',{name:'Open',exact:true}).click();
   await freshPage.getByRole('heading',{name:'02 · Check and map data'}).waitFor();
   assert.equal(await freshPage.getByLabel('Transaction period start').inputValue(),'2026-11-01');
   assert.equal(await freshPage.getByLabel('Snapshot as of').inputValue(),'2026-11-30');
+  console.log('PRIVATE_DATASET_FIXTURE_STEP restored original source and coverage into Workbench');
   const archivedA=await fresh.request.patch(vault,{headers:originHeaders,data:{action:'archive',orgId:org.id,id:entryA.id}});assert.equal(archivedA.status(),200);
   assert.equal((await fresh.request.get(vault+'?org='+org.id+'&id='+entryA.id)).status(),404,'Archived data must not be opened until restored.');
   assert.ok(await prisma.businessDataset.findUnique({where:{id:entryA.id}}),'Archive keeps original.');
