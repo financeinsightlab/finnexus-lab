@@ -18,7 +18,7 @@ export default function OptionsChainView() {
   return (
     <div className="space-y-4 font-sans text-neutral-200">
       {/* Options Chain Summary Card */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3 mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -30,7 +30,7 @@ export default function OptionsChainView() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
             <div>
               Spot Price: <span className="font-bold text-white">₹{spotPrice.toLocaleString()}</span>
             </div>
@@ -68,11 +68,11 @@ export default function OptionsChainView() {
       </div>
 
       {/* Options Ladder Table */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-center text-xs border-collapse">
             <thead>
-              <tr className="bg-[#070b14] border-b border-neutral-800 text-[11px] font-mono uppercase tracking-wider">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-[11px] font-mono uppercase tracking-wider">
                 <th colSpan={4} className="py-2 px-3 text-rose-400 bg-rose-950/20 border-r border-neutral-800">
                   CALL OPTIONS (CE)
                 </th>
@@ -81,7 +81,7 @@ export default function OptionsChainView() {
                   PUT OPTIONS (PE)
                 </th>
               </tr>
-              <tr className="bg-[#0a0f1d] border-b border-neutral-800 text-[10px] text-neutral-400 font-mono">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-[10px] text-neutral-400 font-mono">
                 {/* Calls */}
                 <th className="py-2 px-3 text-right">OI (Contracts)</th>
                 <th className="py-2 px-3 text-right">Chg in OI</th>
@@ -142,16 +142,16 @@ export default function OptionsChainView() {
                     <td
                       className={`py-2 px-4 text-center font-bold font-mono ${
                         isATM
-                          ? 'bg-cyan-500 text-black shadow'
+                          ? 'bg-primary text-primary-foreground shadow'
                           : isMaxPain
-                          ? 'bg-amber-900/60 text-amber-200 border-x border-amber-600'
-                          : 'bg-neutral-900/90 text-white'
+                          ? 'bg-warning-muted text-warning border-x border-warning/40'
+                          : 'bg-surface-muted text-content-primary'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">
                         <span>{s.strikePrice}</span>
-                        {isMaxPain && <span className="text-[9px] bg-amber-400 text-black px-1 rounded">PAIN</span>}
-                        {isATM && <span className="text-[9px] bg-black text-cyan-300 px-1 rounded">ATM</span>}
+                        {isMaxPain && <span className="text-[9px] bg-warning-muted text-warning border border-warning/40 px-1 rounded">PAIN</span>}
+                        {isATM && <span className="text-[9px] bg-brand-muted text-brand border border-brand/30 px-1 rounded">ATM</span>}
                       </div>
                     </td>
 
@@ -185,7 +185,7 @@ export default function OptionsChainView() {
             </tbody>
           </table>
         </div>
-        <div className="bg-[#0a0f1a] border-t border-neutral-800 px-4 py-2 flex items-center justify-between text-[11px] font-mono text-neutral-400">
+        <div className="bg-surface-muted border-t border-neutral-800 px-4 py-2 flex items-center justify-between text-[11px] font-mono text-neutral-400">
           <div>Source: NSE India Delayed Options Matrix (15-min Delay)</div>
           <div>Yellow shaded cells indicate In-The-Money (ITM) options</div>
         </div>

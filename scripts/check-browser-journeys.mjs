@@ -87,7 +87,9 @@ try {
           }
           const width=document.documentElement.clientWidth;
           const scrollWidth=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
-          return { h1:document.querySelector('h1')?.textContent?.trim(),title:document.title,width,scrollWidth,overflow:Math.max(0,scrollWidth-width),theme:document.documentElement.className,checked,lowContrast:issue.length,contrastExamples:issue.slice(0,10) };
+          const overflowElements=[];
+          if(scrollWidth>width+2){for(const el of document.querySelectorAll('body *')){const b=el.getBoundingClientRect();if(b.width<2||b.height<2||b.right<=width+2)continue;let clipped=false;for(let parent=el.parentElement;parent&&parent!==document.body;parent=parent.parentElement){const p=getComputedStyle(parent);if(/auto|scroll|hidden|clip/.test(p.overflowX)&&parent.getBoundingClientRect().right<=width+2){clipped=true;break;}}if(!clipped)overflowElements.push({tag:el.tagName,className:String(el.className).slice(0,180),right:Math.round(b.right),width:Math.round(b.width),text:el.textContent.trim().slice(0,64)});if(overflowElements.length>=12)break;}}
+          return { h1:document.querySelector('h1')?.textContent?.trim(),title:document.title,width,scrollWidth,overflow:Math.max(0,scrollWidth-width),overflowElements,theme:document.documentElement.className,checked,lowContrast:issue.length,contrastExamples:issue.slice(0,10) };
         });
         if (screenshots.has(path)) await page.screenshot({path:join(output,name+'-'+(path==='/'?'home':path.replace(/^\//,'').replaceAll('/','-'))+'.png'),animations:'disabled'});
         const row={case:name,path,status:res?.status(),...measured};
@@ -111,6 +113,7 @@ try {
   const broken=results.filter(r=>r.error||r.status!==200||!r.h1);
   console.log('BROWSER_AUDIT_SUMMARY '+JSON.stringify({checks:results.length,broken:broken.length,overflow:results.filter(r=>r.overflow>2).map(({case:c,path,overflow})=>({case:c,path,overflow})),contrast:results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast})=>({case:c,path,lowContrast}))}));
   assert.deepEqual(broken,[],'Public browser journeys must render successfully');
+  assert.deepEqual(results.filter(r=>r.overflow>2).map(({case:c,path,overflow,overflowElements})=>({case:c,path,overflow,overflowElements})),[],'No page-level horizontal overflow; wide tables and charts must use local scrolling');
 }finally{
   await browser?.close();
   server.kill();

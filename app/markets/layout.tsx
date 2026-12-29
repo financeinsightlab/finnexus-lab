@@ -29,7 +29,7 @@ function MarketDataNotice() {
 
 export default function MarketsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen pt-16 bg-surface-muted text-neutral-100 flex flex-col font-sans">
+    <div className="market-terminal min-h-screen pt-16 bg-surface-muted text-neutral-100 flex flex-col font-sans">
       {/* 1. Scrolling Market Ticker */}
       <TopMarketTicker />
 

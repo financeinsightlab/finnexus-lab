@@ -84,7 +84,7 @@ function ModeTabs<T extends string>({ value, onChange, options, label }: {
             <div className="inline-flex flex-wrap rounded-xl border border-border bg-surface p-0.5" role="group" aria-label={label}>
                 {options.map((o) => (
                     <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 ${value === o.id ? 'bg-brand text-white' : 'text-content-muted hover:bg-accent hover:text-content-primary'}`}>
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 ${value === o.id ? 'bg-primary text-primary-foreground' : 'text-content-muted hover:bg-accent hover:text-content-primary'}`}>
                         {o.label}
                     </button>
                 ))}

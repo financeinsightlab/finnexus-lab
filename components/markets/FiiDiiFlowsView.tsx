@@ -30,7 +30,7 @@ export default function FiiDiiFlowsView() {
     <div className="space-y-4 font-sans text-neutral-200">
       {/* Top Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-md">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-md">
           <div className="text-xs text-neutral-400 font-mono">FII Cumulative Net (Past 5 Sessions)</div>
           <div className={`text-xl font-bold font-mono mt-1 ${totalFii >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
             {totalFii >= 0 ? '+' : ''}₹{totalFii.toLocaleString()} Cr
@@ -38,7 +38,7 @@ export default function FiiDiiFlowsView() {
           <div className="text-[11px] text-neutral-500 mt-1">Foreign Institutional Investors</div>
         </div>
 
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-md">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-md">
           <div className="text-xs text-neutral-400 font-mono">DII Cumulative Net (Past 5 Sessions)</div>
           <div className={`text-xl font-bold font-mono mt-1 ${totalDii >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
             {totalDii >= 0 ? '+' : ''}₹{totalDii.toLocaleString()} Cr
@@ -46,7 +46,7 @@ export default function FiiDiiFlowsView() {
           <div className="text-[11px] text-neutral-500 mt-1">Domestic Mutual Funds & Insurers</div>
         </div>
 
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-md">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-md">
           <div className="text-xs text-neutral-400 font-mono">Combined Net Absorption</div>
           <div className={`text-xl font-bold font-mono mt-1 ${netInstitutional >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
             {netInstitutional >= 0 ? '+' : ''}₹{netInstitutional.toLocaleString()} Cr
@@ -56,7 +56,7 @@ export default function FiiDiiFlowsView() {
       </div>
 
       {/* Bar Chart */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -83,7 +83,7 @@ export default function FiiDiiFlowsView() {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-[#0a0f1d] border border-neutral-700 p-2.5 rounded shadow-xl text-xs font-mono space-y-1">
+                      <div className="bg-surface-muted border border-neutral-700 p-2.5 rounded shadow-xl text-xs font-mono space-y-1">
                         <div className="text-neutral-400 font-semibold">{data.date}</div>
                         <div className="text-rose-400">FII Net: ₹{data.fiiNet.toLocaleString()} Cr</div>
                         <div className="text-emerald-400">DII Net: ₹{data.diiNet.toLocaleString()} Cr</div>
@@ -106,14 +106,14 @@ export default function FiiDiiFlowsView() {
       </div>
 
       {/* Historical Flow Table */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-lg">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-lg">
         <div className="p-3 border-b border-neutral-800 text-xs font-mono font-bold uppercase tracking-wider text-neutral-300">
           Historical Daily Breakdown (NSE & BSE Consolidated)
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#070b14] border-b border-neutral-800 text-[11px] font-mono text-neutral-400 uppercase">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-[11px] font-mono text-neutral-400 uppercase">
                 <th className="py-2.5 px-3">Date</th>
                 <th className="py-2.5 px-3 text-right">FII Net (₹ Cr)</th>
                 <th className="py-2.5 px-3 text-right">DII Net (₹ Cr)</th>

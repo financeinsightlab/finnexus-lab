@@ -12,9 +12,9 @@ export default function QuarterSelector({ base, activeKey }: Props) {
   const pillActive = 'border-primary bg-primary text-primary-foreground shadow-lg shadow-brand/20';
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       {years.map((year) => (
-        <div key={year} className="flex flex-wrap items-center gap-1.5">
+        <div key={year} className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
           {QUARTERS.filter((q) => q.year === year).map((q: QuarterRef) => {
             const active = q.key === activeKey;
             return (
