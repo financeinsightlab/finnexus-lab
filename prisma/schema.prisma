@@ -67,6 +67,7 @@ model User {
   learningSignals        LearningSignal[]
   warRoomPass            WarRoomPass?
   businessReportSnapshots BusinessReportSnapshot[]
+  businessReportNotes BusinessReportNote[]
 }
 
 model Account {
@@ -1619,6 +1620,7 @@ model BusinessReportSnapshot {
   periodStart String
   snapshotDate String
   reports Json
+  notes BusinessReportNote[]
   createdAt DateTime @default(now())
   @@index([ownerId, orgId, createdAt])
   @@index([orgId, createdAt])
@@ -1635,4 +1637,16 @@ model BusinessWorkspaceInvitation {
   redeemedAt DateTime?
   revokedAt DateTime?
   @@index([orgId, expiresAt])
+}
+
+model BusinessReportNote {
+  id String @id @default(cuid())
+  snapshotId String
+  snapshot BusinessReportSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  authorId String?
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind String
+  body String
+  createdAt DateTime @default(now())
+  @@index([snapshotId, createdAt])
 }

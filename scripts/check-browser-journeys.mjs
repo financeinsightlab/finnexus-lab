@@ -123,6 +123,26 @@ try {
           await page.getByLabel('Target (INR)',{exact:true}).fill('100000');
           await page.getByText('Target met',{exact:true}).waitFor();
           console.log('BUSINESS_FORECAST_AND_TARGET_OK 13 weeks and real metric target');
+          // Use actual local source files rather than changing the example or importing live provider data.
+          await page.getByRole('button',{name:'Clear local workspace'}).click();
+          await page.getByLabel('Import CSV or Excel (.xlsx)',{exact:true}).setInputFiles([
+           {name:'expected.csv',mimeType:'text/csv',buffer:Buffer.from('channel,order_id,order_date,due_date,currency,expected_amount\nStore,A,2026-12-01,2026-12-05,INR,100')},
+           {name:'settled.csv',mimeType:'text/csv',buffer:Buffer.from('channel,settlement_line_id,order_id,payout_id,settlement_date,currency,settlement_amount\nStore,L1,A,P1,2026-12-03,INR,40\nStore,L2,A,P1,2026-12-04,INR,20')},
+           {name:'bank.csv',mimeType:'text/csv',buffer:Buffer.from('channel,bank_transaction_id,payout_id,bank_date,currency,bank_amount\nStore,B1,P1,2026-12-05,INR,55')}
+          ]);
+          await page.getByText(/3 dataset\(s\) loaded/).waitFor();
+          await page.getByLabel('Snapshot as of',{exact:true}).fill('2026-12-29');
+          await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+          await page.getByRole('heading',{name:'Order, marketplace and bank reconciliation'}).waitFor();
+          await page.getByText(/Order-level reconciliation queue ·/).click();
+          const reconciliation=page.getByRole('region',{name:'Order-level reconciliation queue table'});
+          await reconciliation.getByText('Overdue, partial settlement',{exact:true}).waitFor();
+          await page.getByText(/Bank payout reconciliation queue ·/).click();
+          await page.getByRole('region',{name:'Bank payout reconciliation queue table'}).getByText('Amount difference',{exact:true}).waitFor();
+          await page.getByRole('button',{name:'Open data connectors'}).click();
+          await page.getByRole('heading',{name:'Zoho Books · read-only open balances'}).waitFor();
+          await page.getByText('Site setup required. Use an exported open-items ledger meanwhile.',{exact:true}).waitFor();
+          console.log('SETTLEMENT_WORKBENCH_FIXTURE_OK multi-file upload, partial settlement, bank difference and honest provider setup');
 
         }
       }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }

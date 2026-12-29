@@ -265,6 +265,13 @@ try {
   assert.equal(invalid.status(),400,'Raw row payload must be rejected.');
   const personal=await context.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,label:'Private owner summary'}});
   assert.equal(personal.status(),201);
+  const teamSummary=(await save.json()).snapshot.id,personalSummary=(await personal.json()).snapshot.id;
+  const note=await memberContext.request.post(base+'/api/business-solutions/report-notes',{headers:originHeaders,data:{snapshotId:teamSummary,kind:'ACTION',body:'Fixture review action'}});
+  assert.equal(note.status(),201,'Authorized member contributes note without modifying report');
+  const teamNotes=await context.request.get(base+'/api/business-solutions/report-notes?snapshot='+teamSummary);assert.equal(teamNotes.status(),200);assert.equal((await teamNotes.json()).notes[0].body,'Fixture review action');
+  const deniedNote=await memberContext.request.get(base+'/api/business-solutions/report-notes?snapshot='+personalSummary);assert.equal(deniedNote.status(),404,'No access to personal report notes');
+  const deniedWrite=await memberContext.request.post(base+'/api/business-solutions/report-notes',{headers:originHeaders,data:{snapshotId:personalSummary,kind:'COMMENT',body:'Unauthorized'}});assert.equal(deniedWrite.status(),404);
+  result.checks.push('Shared review notes preserve report and personal tenant boundaries');
   const scoped=await memberContext.request.get(base+'/api/business-solutions/report-history?org='+org.id);
   assert.equal(scoped.status(),200);
   assert.equal((await scoped.json()).snapshots.length,1,'Workspace member sees organization aggregate only.');
