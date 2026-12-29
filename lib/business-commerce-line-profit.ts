@@ -1,0 +1,18 @@
+import {InputError,parseCSV,parseMoney} from './business-intelligence';
+export const COMMERCE_LINE_COLUMNS=['source_platform','store_channel','order_id','line_id','sku','order_date','currency','quantity','line_gross','line_discount','line_refund','allocated_fee','allocated_shipping','allocated_ad','allocated_cogs'] as const;
+const key=(...x:string[])=>JSON.stringify(x);
+const date=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+type Row={platform:string;channel:string;order:string;line:string;sku:string;date:string;quantity:number;gross:number;discount:number;refund:number;net:number;fees:number;shipping:number;ads:number;cogs:number;profit:number};
+export function commerceLineProfit(csv:string,start:string,asOf:string){
+ if(!date(start)||!date(asOf)||start>asOf)throw new InputError('Select valid reporting dates.');const [h,...raw]=parseCSV(csv);if(new Set(h).size!==h.length||COMMERCE_LINE_COLUMNS.some(k=>!h.includes(k))||!raw.length)throw new InputError('Supply a prepared line-level commerce export using the template.');
+ const seen=new Set<string>(),orderDates=new Map<string,string>();const rows:Row[]=[];
+ for(const vals of raw){if(vals.length!==h.length)throw new InputError('Commerce source row column mismatch.');const r=Object.fromEntries(COMMERCE_LINE_COLUMNS.map(c=>[c,vals[h.indexOf(c)]]));if(!r.source_platform||!r.store_channel||!r.order_id||!r.line_id||!r.sku||!date(r.order_date)||r.order_date>asOf||r.currency!=='INR'||!/^\d{1,8}$/.test(r.quantity)||Number(r.quantity)<1)throw new InputError('Line needs platform, store, order/line ID, SKU, positive quantity, INR and valid order date.');
+ const ok=key(r.source_platform,r.store_channel,r.order_id),lk=key(ok,r.line_id);if(seen.has(lk))throw new InputError('Duplicate platform/store/order/line ID.');seen.add(lk);if(orderDates.has(ok)&&orderDates.get(ok)!==r.order_date)throw new InputError('Conflicting order date across source lines.');orderDates.set(ok,r.order_date);
+ const gross=parseMoney(r.line_gross),discount=parseMoney(r.line_discount),refund=parseMoney(r.line_refund),fees=parseMoney(r.allocated_fee),shipping=parseMoney(r.allocated_shipping),ads=parseMoney(r.allocated_ad),cogs=parseMoney(r.allocated_cogs);if(discount+refund>gross)throw new InputError('Line discounts and refunds cannot exceed gross sales.');const net=gross-discount-refund;
+ if(r.order_date>=start)rows.push({platform:r.source_platform,channel:r.store_channel,order:r.order_id,line:r.line_id,sku:r.sku,date:r.order_date,quantity:Number(r.quantity),gross,discount,refund,net,fees,shipping,ads,cogs,profit:net-fees-shipping-ads-cogs});
+ }
+ if(!rows.length)throw new InputError('No prepared commerce lines in selected period.');
+ type Group={platform:string;channel:string;sku:string;lines:number;units:number;net:number;profit:number;orders:Set<string>};
+ const groups=new Map<string,Group>(),orders=new Set<string>();let net=0,profit=0,units=0;for(const x of rows){const k=key(x.platform,x.channel,x.sku),g=groups.get(k)??{platform:x.platform,channel:x.channel,sku:x.sku,lines:0,units:0,net:0,profit:0,orders:new Set<string>()};g.lines++;g.units+=x.quantity;g.net+=x.net;g.profit+=x.profit;g.orders.add(x.order);groups.set(k,g);orders.add(key(x.platform,x.channel,x.order));net+=x.net;profit+=x.profit;units+=x.quantity;if(![g.net,g.profit,net,profit,units].every(Number.isSafeInteger))throw new InputError('Commerce amounts exceed safe calculation limits.');}
+ return {rows,groups:[...groups.values()].map(g=>({...g,orders:g.orders.size,margin:g.net>0?Number((g.profit/g.net*100).toFixed(2)):null})),orderCount:orders.size,units,net,profit,lines:rows.length};
+}
