@@ -94,15 +94,64 @@ try {
   await mobileNav.waitFor({state:'visible'});
   const mobileInfo=await mobileNav.evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,marker:e.hasAttribute('data-lenis-prevent')}));
   assert.ok(mobileInfo.marker&&mobileInfo.content>mobileInfo.height,'Mobile admin navigation must fit a short viewport');
+  // Wait for the drawer's opening animation AND pointer hit target; merely
+  // visible bounding boxes may still be moving in from offscreen.
+  await page.waitForFunction(()=>{
+    const nav=document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]');
+    if(!nav)return false;
+    const b=nav.getBoundingClientRect();
+    const target=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+    return b.x>=0&&b.width>0&&b.height>0&&target&&nav.contains(target);
+  });
+  await wait(350);
   const mobileBox=await mobileNav.boundingBox();
   await page.mouse.move(mobileBox.x+mobileBox.width/2,mobileBox.y+mobileBox.height/2); await page.mouse.wheel(0,500);
   await page.waitForFunction(()=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop>0);
   const mobileDown=await mobileNav.evaluate(e=>e.scrollTop);
   await page.mouse.wheel(0,-700);
   await page.waitForFunction(previous=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop<previous,mobileDown);
-  result.checks.push('Authenticated mobile menu scrolls both directions'); console.log('ADMIN_FIXTURE_STEP mobile nav scroll passed');
+  await wait(300);
+  const touch=await context.newCDPSession(page);
+  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const mx=Math.round(mobileBox.x+mobileBox.width/2),my=Math.round(mobileBox.y+mobileBox.height/2);
+  const swipe=async(direction)=>{
+    const distance=Math.min(Math.floor(mobileBox.height*.35),100);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mx,y:my+direction*distance}]});
+    for(let i=1;i<=8;i++){
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:mx,y:Math.round(my+direction*distance-2*direction*distance*i/8)}]});
+      await wait(40);
+    }
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await wait(400);
+  };
+  const top=await mobileNav.evaluate(e=>e.scrollTop);
+  await swipe(1);
+  const touchDown=await mobileNav.evaluate(e=>e.scrollTop);
+  assert.ok(touchDown>top,'Admin mobile touch must scroll down');
+  await swipe(-1);
+  assert.ok(await mobileNav.evaluate(e=>e.scrollTop)<touchDown,'Admin mobile touch must scroll up');
+  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false});await touch.detach();
+  result.checks.push('Authenticated mobile menu scrolls with wheel and touch in both directions'); console.log('ADMIN_FIXTURE_STEP mobile nav scroll passed');
   await page.screenshot({path:join(output,'admin-mobile-sidebar-dark.png'),animations:'disabled'});
-  await page.getByRole('button',{name:'Close sidebar'}).click();
+  await page.locator('#admin-mobile-sidebar').getByRole('button',{name:'Close admin navigation'}).click();
+  await page.waitForFunction(()=>!document.body.hasAttribute('data-scroll-locked'));
+  // Existing CMS panel: read-only UI navigation on the synthetic account;
+  // no draft save or publish occurs.
+  await page.setViewportSize({width:1280,height:510});
+  await page.goto(base+'/admin/cms/new',{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open content settings'}).click();
+  const settings=page.locator('#cms-settings-panel');
+  await settings.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{const e=document.querySelector('#cms-settings-panel');if(!e)return false;const b=e.getBoundingClientRect();return e.scrollHeight>e.clientHeight&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));});
+  const settingsBox=await settings.boundingBox();
+  await page.mouse.move(settingsBox.x+settingsBox.width/2,settingsBox.y+settingsBox.height/2);
+  await page.mouse.wheel(0,450);
+  await page.waitForFunction(()=>document.querySelector('#cms-settings-panel')?.scrollTop>0);
+  const settingsDown=await settings.evaluate(e=>e.scrollTop);
+  await page.mouse.wheel(0,-500);
+  await page.waitForFunction(previous=>document.querySelector('#cms-settings-panel')?.scrollTop<previous,settingsDown);
+  result.checks.push('CMS content settings panel scrolls both directions without saving');
+  console.log('ADMIN_FIXTURE_STEP CMS settings scroll passed');
   await page.setViewportSize({width:1280,height:760});
   // Verify admin UI controls and storage without a network provider call.
   await page.goto(base+'/admin/ai',{waitUntil:'domcontentloaded'});
@@ -136,7 +185,7 @@ try {
   assert.ok(business.effectiveTargets.some(t=>t.targetValue==='/business-solutions/dashboard')&&business.effectivePlacements.some(p=>p.slot==='CONTENT_BOTTOM'),'Business targeting and placement must round-trip');
   result.checks.push('Both inactive campaigns retained; route and placement round-trip'); console.log('ADMIN_FIXTURE_STEP additive promotion round-trip passed');
   await page.goto(base+'/admin/product-content',{waitUntil:'domcontentloaded'});
-  await page.getByText('Promotions',{exact:true}).first().click();
+  await page.getByRole('tab',{name:/Promotions/}).click();
   await page.getByText('Affiliate and sponsored partner promotions',{exact:true}).waitFor({state:'visible'});
   await page.screenshot({path:join(output,'admin-promotion-controls-dark.png'),animations:'disabled'});
   const saved=await prisma.post.findUnique({where:{id:draft.id}});

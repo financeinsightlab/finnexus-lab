@@ -104,6 +104,15 @@ try {
           await page.getByRole('button',{name:/Export CSV/}).first().click();
           await page.getByText('Free viewing remains available.',{exact:false}).waitFor();
           console.log('BROWSER_WORKBENCH_OK reports='+count+' guest export locked');
+          // Real operational drilldown, not merely demo metric cards.
+          await page.getByText(/Invoice-level collection queue ·/).click();
+          await page.getByLabel('Filter Invoice-level collection queue',{exact:true}).fill('KA-001');
+          const queue=page.getByRole('region',{name:'Invoice-level collection queue table'});
+          await queue.getByText('KA-001',{exact:true}).waitFor();
+          assert.equal(await queue.locator('tbody tr').count(),1,'Filtering must find the actual invoice');
+          await page.getByText(/SKU and channel profitability ·/).click();
+          await page.getByRole('region',{name:'SKU and channel profitability table'}).getByText('SKU-101',{exact:true}).first().waitFor();
+          console.log('BUSINESS_DRILLDOWN_OK invoice filter and SKU metrics');
         }
       }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }
     }
