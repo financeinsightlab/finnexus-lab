@@ -1,10 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import HeroFinancialVisual from './HeroFinancialVisual'
 import s from './CinematicHero.module.css'
 
-export default function CinematicHero({ stats }: { stats?: Array<{ title: string; subtitle: string | null }> }) {
+type HeroStats = Array<{ title: string; subtitle: string | null }>
+export function CinematicHeroStats({ stats }: { stats?: HeroStats }) {
+  if (!stats?.length) return null
+  return <dl className={s.stats}>{stats.map((stat, i) => (
+    <div key={i}><dt>{stat.subtitle}</dt><dd>{stat.title}</dd></div>
+  ))}</dl>
+}
+
+export default function CinematicHero({ stats, statsContent }: { stats?: HeroStats; statsContent?: ReactNode }) {
   return (
     <section className={s.hero} aria-labelledby="home-title">
       <div className={s.inner}>
@@ -31,9 +40,7 @@ export default function CinematicHero({ stats }: { stats?: Array<{ title: string
               Founder, Kunwar Analytics
             </span>
           </Link>
-          {!!stats?.length && <dl className={s.stats}>{stats.map((stat, i) => (
-            <div key={i}><dt>{stat.subtitle}</dt><dd>{stat.title}</dd></div>
-          ))}</dl>}
+          {statsContent ?? <CinematicHeroStats stats={stats} />}
         </div>
         <HeroFinancialVisual />
       </div>
