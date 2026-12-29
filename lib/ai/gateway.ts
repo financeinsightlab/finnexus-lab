@@ -44,6 +44,7 @@ function isEligibleForFallback(error: unknown): boolean {
   const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
   // Rate limit, timeout, 5xx, network drops, empty candidate
   return (
+    msg.includes('no operational credentials') || msg.includes('401') || msg.includes('403') || msg.includes('404') || msg.includes('402') || msg.includes('400') || msg.includes('422') ||
     msg.includes('429') ||
     msg.includes('rate limit') ||
     msg.includes('timeout') ||
@@ -112,8 +113,8 @@ class CentralAIGateway {
 
           return result;
         } catch (err) {
-          primaryError = err;
-          const errMsg = err instanceof Error ? err.message : String(err);
+          const errMsg = (err instanceof Error ? err.message : String(err)).replaceAll(cred.apiKey, '[redacted]');
+          primaryError = new Error(errMsg);
           await aiCredentialManager.recordUsage(cred.id, false, errMsg);
           console.warn(`[AI Gateway] Primary provider (${route.primaryProvider}) failed for task "${task}":`, errMsg);
         }
@@ -167,7 +168,7 @@ class CentralAIGateway {
 
             return fallbackResult;
           } catch (fallbackErr) {
-            const errMsg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
+            const errMsg = (fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr)).replaceAll(fallbackCred.apiKey, '[redacted]');
             await aiCredentialManager.recordUsage(fallbackCred.id, false, errMsg);
             console.warn(`[AI Gateway] Fallback provider (${route.fallbackProvider}) also failed for task "${task}":`, errMsg);
           }

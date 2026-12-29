@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, isStaff } from '@/lib/auth-guards';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
 import { prisma } from '@/lib/prisma';
+import { aiRouter } from '@/lib/ai/router';
+import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +24,29 @@ export async function POST(
   }
 
   try {
-    const result = await aiCredentialManager.testCredential(id);
+    const payload = await req.json().catch(() => ({}));
+    const model = payload.model;
+    const activateForAsk = payload.activateForAsk === true;
+    if ((model !== undefined && !isSafeModelName(model)) || (activateForAsk && !isSafeModelName(model))) {
+      return NextResponse.json({success:false,error:'Enter a valid provider model identifier.',latencyMs:0},{status:400});
+    }
+    const record = await prisma.aIProviderCredential.findUnique({where:{id},select:{provider:{select:{provider:true,enabled:true}}}});
+    if (!record || !isAIProviderId(record.provider.provider)) return NextResponse.json({success:false,error:'Unsupported credential provider.',latencyMs:0},{status:404});
+    const result = await aiCredentialManager.testCredential(id, model);
+    let activated = false;
+    if (result.success && activateForAsk && record.provider.enabled) {
+      // This explicit admin action must not delete or replace any other credential.
+      // The selected credential is tested first, then enabled for its selected model.
+      const current = await aiRouter.getRoute('ask-kunwar');
+      const provider = record.provider.provider;
+      const nextFallback = current.primaryProvider !== provider ? current.primaryProvider : current.fallbackProvider;
+      const nextFallbackModel = current.primaryProvider !== provider ? current.primaryModel : current.fallbackModel;
+      await prisma.$transaction(async (tx) => {
+        await tx.aIProviderCredential.update({where:{id},data:{enabled:true,status:'ACTIVE',cooldownUntil:null}});
+        await tx.aITaskRoute.upsert({where:{taskKey:'ask-kunwar'},create:{taskKey:'ask-kunwar',name:current.name,description:current.description,primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true,temperature:current.temperature,maxTokens:current.maxTokens},update:{primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true}});
+      });
+      activated = true;
+    }
 
     await prisma.aIAdminAuditLog.create({
       data: {
@@ -34,11 +58,13 @@ export async function POST(
           success: result.success,
           latencyMs: result.latencyMs,
           error: result.error,
+          model: typeof model==='string'?model:undefined,
+          activated,
         },
       },
     });
 
-    return NextResponse.json(result, {
+    return NextResponse.json({...result,activated}, {
       headers: { 'Cache-Control': 'no-store, max-age=0' },
     });
   } catch (error) {
@@ -46,7 +72,7 @@ export async function POST(
     return NextResponse.json({
       success: false,
       latencyMs: 0,
-      error: error instanceof Error ? error.message : 'Test failed',
+      error: 'Test or activation failed; check server encryption configuration, provider access and route settings.',
     }, { status: 500 });
   }
 }

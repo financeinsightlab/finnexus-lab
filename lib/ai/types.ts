@@ -1,6 +1,7 @@
 // lib/ai/types.ts — Central AI Gateway Types and Contracts
 
-export type AIProviderId = 'gemini' | 'groq';
+import type { AIProviderId } from './provider-catalog';
+export type { AIProviderId } from './provider-catalog';
 
 export type AITaskId =
   | 'ask-kunwar'

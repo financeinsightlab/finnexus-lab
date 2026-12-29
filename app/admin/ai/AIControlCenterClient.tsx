@@ -3,6 +3,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { AI_PROVIDER_IDS, AI_PROVIDER_CATALOG, type AIProviderId } from '@/lib/ai/provider-catalog';
 import {
   Cpu,
   ShieldCheck,
@@ -61,7 +62,7 @@ interface OverviewData {
 
 interface CredentialItem {
   id: string;
-  providerId: 'gemini' | 'groq';
+  providerId: AIProviderId;
   providerLabel: string;
   label: string;
   maskedKey: string;
@@ -81,9 +82,9 @@ interface RouteItem {
   taskKey: string;
   name: string;
   description?: string;
-  primaryProvider: 'gemini' | 'groq';
+  primaryProvider: AIProviderId;
   primaryModel: string;
-  fallbackProvider?: 'gemini' | 'groq' | null;
+  fallbackProvider?: AIProviderId | null;
   fallbackModel?: string | null;
   enabled: boolean;
   temperature: number;
@@ -115,11 +116,12 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
 
   // Testing states
   const [testingCredId, setTestingCredId] = useState<string | null>(null);
+  const [testModels, setTestModels] = useState<Record<string,string>>({});
   const [testResult, setTestResult] = useState<Record<string, { success: boolean; latencyMs: number; error?: string }>>({});
 
   // Add Credential Modal
   const [showAddCredModal, setShowAddCredModal] = useState(false);
-  const [newCredProvider, setNewCredProvider] = useState<'gemini' | 'groq'>('gemini');
+  const [newCredProvider, setNewCredProvider] = useState<AIProviderId>('gemini');
   const [newCredLabel, setNewCredLabel] = useState('');
   const [newCredApiKey, setNewCredApiKey] = useState('');
   const [newCredPriority, setNewCredPriority] = useState(1);
@@ -233,7 +235,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
       });
 
       if (res.ok) {
-        setMessage({ text: 'Credential encrypted and saved securely.', type: 'success' });
+        setMessage({ text: 'Credential saved encrypted and disabled. Test the correct model, then activate it for Ask Kunwar.', type: 'success' });
         setShowAddCredModal(false);
         setNewCredLabel('');
         setNewCredApiKey('');
@@ -251,10 +253,13 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
   };
 
   // Test Credential
-  const handleTestCredential = async (id: string) => {
+  const handleTestCredential = async (id: string, activateForAsk = false) => {
+    const credential = credentials.find(c=>c.id===id);
+    if(!credential)return;
+    const model = testModels[id] || AI_PROVIDER_CATALOG[credential.providerId]?.defaultModel || '';
     setTestingCredId(id);
     try {
-      const res = await fetch(`/api/admin/ai/credentials/${id}/test`, { method: 'POST' });
+      const res = await fetch(`/api/admin/ai/credentials/${id}/test`, { method: 'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({model,activateForAsk}) });
       const json = await res.json();
       setTestResult((prev) => ({
         ...prev,
@@ -265,6 +270,8 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
         },
       }));
       fetchCredentials();
+      if(json.activated){setMessage({text:'Verified model activated as Ask Kunwar primary provider.',type:'success'});fetchRoutes();fetchOverview();}
+      else if(activateForAsk&&json.success){setMessage({text:'Model responded, but provider is disabled or activation did not complete.',type:'error'});}
     } catch {
       setTestResult((prev) => ({
         ...prev,
@@ -301,10 +308,8 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
       if (res.ok) {
         fetchCredentials();
         fetchOverview();
-      }
-    } catch {
-      // ignore
-    }
+      } else {const error=await res.json();setMessage({text:error.error||'Could not change credential status.',type:'error'});}
+    } catch {setMessage({text:'Could not change credential status.',type:'error'});}
   };
 
   // Save Route
@@ -318,7 +323,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
       if (res.ok) {
         setMessage({ text: `Routing updated for "${route.name}".`, type: 'success' });
         fetchRoutes();
-      }
+      } else {const error=await res.json();setMessage({text:error.error||'Failed to update route.',type:'error'});}
     } catch {
       setMessage({ text: 'Failed to update route.', type: 'error' });
     }
@@ -392,18 +397,18 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400">
+            <div className="h-10 w-10 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-brand">
               <Cpu className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
                 AI Control Center
-                <span className="text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-mono">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-brand border border-teal-500/30 font-mono">
                   v2.0 Architecture
                 </span>
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Centralized Multi-Provider Gateway • AES-256-GCM Credential Security • Grounded RAG Knowledge
+                Encrypted provider credentials · Test a model · Configure Ask Kunwar and other routes
               </p>
             </div>
           </div>
@@ -415,7 +420,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
             disabled={refreshing}
             className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-secondary/80 hover:bg-secondary text-foreground border border-border/60 transition"
           >
-            <RotateCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-teal-400' : ''}`} />
+            <RotateCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-brand' : ''}`} />
             Refresh Telemetry
           </button>
 
@@ -443,7 +448,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
       {overview?.killSwitchActive && (
         <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 p-4 text-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0" />
+            <AlertTriangle className="h-5 w-5 text-error shrink-0" />
             <div>
               <p className="text-sm font-semibold">EMERGENCY KILL-SWITCH IS CURRENTLY ACTIVE</p>
               <p className="text-xs text-rose-300/80">
@@ -465,12 +470,12 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
         <div
           className={`p-3 rounded-lg border text-xs flex items-center justify-between ${
             message.type === 'success'
-              ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+              ? 'bg-emerald-950/40 border-emerald-500/30 text-success'
               : 'bg-rose-950/40 border-rose-500/30 text-rose-300'
           }`}
         >
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-muted-foreground hover:text-white ml-4">
+          <button onClick={() => setMessage(null)} className="text-muted-foreground hover:text-content-primary ml-4">
             ×
           </button>
         </div>
@@ -492,7 +497,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
               onClick={() => setActiveTab(tab.key as TabKey)}
               className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium border-b-2 transition -mb-px ${
                 isActive
-                  ? 'border-teal-400 text-teal-300 bg-teal-500/5'
+                  ? 'border-teal-400 text-brand bg-teal-500/5'
                   : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
@@ -513,7 +518,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
               <div className="text-2xl font-bold font-mono text-white mt-1">
                 {overview?.totalRequests.toLocaleString() ?? '—'}
               </div>
-              <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1 font-mono">
+              <div className="text-[11px] text-success mt-1 flex items-center gap-1 font-mono">
                 <CheckCircle2 className="h-3 w-3" />
                 {overview ? Math.round((overview.successRequests / Math.max(1, overview.totalRequests)) * 100) : 0}% success rate
               </div>
@@ -521,7 +526,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
 
             <div className="p-4 rounded-xl border border-border/60 bg-card/60 backdrop-blur-sm">
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">Average Latency</span>
-              <div className="text-2xl font-bold font-mono text-teal-400 mt-1">
+              <div className="text-2xl font-bold font-mono text-brand mt-1">
                 {overview?.avgLatencyMs ? `${overview.avgLatencyMs}ms` : '—'}
               </div>
               <div className="text-[11px] text-muted-foreground mt-1 font-mono">
@@ -535,7 +540,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 {overview?.activeCredentialsCount ?? 0}
                 <span className="text-xs text-muted-foreground font-normal"> / {overview?.totalCredentialsCount ?? 0}</span>
               </div>
-              <div className="text-[11px] text-teal-400 mt-1 font-mono">
+              <div className="text-[11px] text-brand mt-1 font-mono">
                 AES-256-GCM Encrypted
               </div>
             </div>
@@ -555,7 +560,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
           <div className="rounded-xl border border-border/60 bg-card/60 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-border/40 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-teal-400" />
+                <Server className="h-4 w-4 text-brand" />
                 <h3 className="text-xs font-semibold text-white uppercase tracking-wider font-mono">
                   Live AI Usage Logs (Telemetry)
                 </h3>
@@ -583,16 +588,16 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                     overview.recentLogs.map((log) => (
                       <tr key={log.id} className="hover:bg-secondary/20 transition">
                         <td className="py-2.5 px-4 font-semibold text-foreground">{log.task}</td>
-                        <td className="py-2.5 px-4 uppercase text-teal-400">{log.provider}</td>
+                        <td className="py-2.5 px-4 uppercase text-brand">{log.provider}</td>
                         <td className="py-2.5 px-4 text-muted-foreground">{log.model}</td>
                         <td className="py-2.5 px-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               log.status === 'SUCCESS'
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                ? 'bg-emerald-500/20 text-success border border-emerald-500/30'
                                 : log.status === 'FALLBACK_TRIGGERED'
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                ? 'bg-amber-500/20 text-warning border border-amber-500/30'
+                                : 'bg-rose-500/20 text-error border border-rose-500/30'
                             }`}
                           >
                             {log.status}
@@ -601,7 +606,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                         <td className="py-2.5 px-4 text-foreground">{log.latencyMs}ms</td>
                         <td className="py-2.5 px-4">
                           {log.fallbackUsed ? (
-                            <span className="text-amber-400 font-bold">YES</span>
+                            <span className="text-warning font-bold">YES</span>
                           ) : (
                             <span className="text-muted-foreground">NO</span>
                           )}
@@ -631,7 +636,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Key className="h-4 w-4 text-teal-400" />
+                <Key className="h-4 w-4 text-brand" />
                 Multi-Credential Provider Management
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -669,10 +674,10 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${
                             cred.enabled && cred.status === 'ACTIVE'
-                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              ? 'bg-emerald-500/20 text-success border border-emerald-500/30'
                               : cred.status === 'RATE_LIMITED'
-                              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                              : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                              ? 'bg-amber-500/20 text-warning border border-amber-500/30'
+                              : 'bg-rose-500/20 text-error border border-rose-500/30'
                           }`}
                         >
                           {cred.status}
@@ -680,7 +685,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                       </div>
 
                       <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-muted-foreground">
-                        <span className="flex items-center gap-1 text-teal-300 bg-teal-950/40 px-2 py-0.5 rounded border border-teal-800/40">
+                        <span className="flex items-center gap-1 text-brand bg-teal-950/40 px-2 py-0.5 rounded border border-teal-800/40">
                           <Lock className="h-3 w-3" />
                           {cred.maskedKey}
                         </span>
@@ -693,7 +698,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                       {testState && (
                         <div
                           className={`text-xs mt-2 flex items-center gap-1.5 font-mono ${
-                            testState.success ? 'text-emerald-400' : 'text-rose-400'
+                            testState.success ? 'text-success' : 'text-error'
                           }`}
                         >
                           {testState.success ? (
@@ -711,22 +716,27 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex min-w-0 flex-col gap-2 sm:items-end">
+                      <label className="w-full max-w-xs text-xs text-content-secondary">Model to test
+                        <input className="mt-1 w-full rounded border border-border bg-surface px-2 py-1.5 text-content-primary" value={testModels[cred.id] ?? AI_PROVIDER_CATALOG[cred.providerId]?.defaultModel ?? ''} onChange={e=>setTestModels(old=>({...old,[cred.id]:e.target.value}))} />
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => handleTestCredential(cred.id)}
                         disabled={isTesting}
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-secondary hover:bg-secondary/80 text-foreground border border-border transition"
                       >
-                        <Play className={`h-3 w-3 ${isTesting ? 'animate-spin text-teal-400' : ''}`} />
+                        <Play className={`h-3 w-3 ${isTesting ? 'animate-spin text-brand' : ''}`} />
                         {isTesting ? 'Testing...' : 'Test Connection'}
                       </button>
+                      <button type="button" disabled={isTesting} onClick={()=>handleTestCredential(cred.id,true)} className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50">Test &amp; activate for Ask Kunwar</button>
 
                       <button
                         onClick={() => handleToggleCredential(cred.id, cred.enabled)}
                         className={`px-3 py-1.5 text-xs font-medium rounded border transition ${
                           cred.enabled
-                            ? 'bg-amber-950/20 text-amber-300 border-amber-800/40 hover:bg-amber-950/40'
-                            : 'bg-emerald-950/20 text-emerald-300 border-emerald-800/40 hover:bg-emerald-950/40'
+                            ? 'bg-warning-muted text-warning border-amber-800/40 hover:bg-amber-950/40'
+                            : 'bg-success-muted text-success border-emerald-800/40 hover:bg-emerald-950/40'
                         }`}
                       >
                         {cred.enabled ? 'Disable' : 'Enable'}
@@ -734,11 +744,13 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
 
                       <button
                         onClick={() => handleDeleteCredential(cred.id)}
-                        className="p-1.5 text-xs font-medium rounded bg-rose-950/20 text-rose-400 border border-rose-800/40 hover:bg-rose-950/50 transition"
+                        className="p-1.5 text-xs font-medium rounded bg-error-muted text-error border border-rose-800/40 hover:bg-rose-950/50 transition"
                         title="Delete credential"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
+                      </div>
+                      <p className="max-w-xs text-xs text-content-muted">Tests send a small request to the chosen provider. Provider access, quotas and billing still apply.</p>
                     </div>
                   </div>
                 );
@@ -767,7 +779,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
         <div className="space-y-6">
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Route className="h-4 w-4 text-teal-400" />
+              <Route className="h-4 w-4 text-brand" />
               Task-Specific Model Routing & Failover
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -784,7 +796,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/30 pb-3">
                   <div>
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <span className="font-mono text-teal-400">#{i + 1}</span> {route.name}
+                      <span className="font-mono text-brand">#{i + 1}</span> {route.name}
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-secondary text-muted-foreground">
                         {route.taskKey}
                       </span>
@@ -817,13 +829,13 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                     <select
                       value={route.primaryProvider}
                       onChange={(e) => {
-                        const updated = { ...route, primaryProvider: e.target.value as 'gemini' | 'groq' };
+                        const provider=e.target.value as AIProviderId;
+                        const updated = { ...route, primaryProvider: provider, primaryModel: AI_PROVIDER_CATALOG[provider].defaultModel, ...(route.fallbackProvider===provider?{fallbackProvider:null,fallbackModel:null}:{}) };
                         setRoutes((prev) => prev.map((r) => (r.taskKey === route.taskKey ? updated : r)));
                       }}
                       className="w-full bg-secondary border border-border rounded px-2.5 py-1.5 text-foreground"
                     >
-                      <option value="gemini">Google Gemini</option>
-                      <option value="groq">Groq</option>
+                      {AI_PROVIDER_IDS.map(id=><option key={id} value={id}>{AI_PROVIDER_CATALOG[id].name}</option>)}
                     </select>
                   </div>
 
@@ -849,14 +861,14 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                     <select
                       value={route.fallbackProvider || ''}
                       onChange={(e) => {
-                        const updated = { ...route, fallbackProvider: (e.target.value as 'gemini' | 'groq') || null };
+                        const provider=(e.target.value as AIProviderId)||null;
+                        const updated = { ...route, fallbackProvider: provider, fallbackModel:provider?AI_PROVIDER_CATALOG[provider].defaultModel:null };
                         setRoutes((prev) => prev.map((r) => (r.taskKey === route.taskKey ? updated : r)));
                       }}
                       className="w-full bg-secondary border border-border rounded px-2.5 py-1.5 text-foreground"
                     >
                       <option value="">(None / No Failover)</option>
-                      <option value="groq">Groq</option>
-                      <option value="gemini">Google Gemini</option>
+                      {AI_PROVIDER_IDS.filter(id=>id!==route.primaryProvider).map(id=><option key={id} value={id}>{AI_PROVIDER_CATALOG[id].name}</option>)}
                     </select>
                   </div>
 
@@ -897,7 +909,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-teal-400" />
+                <BookOpen className="h-4 w-4 text-brand" />
                 Knowledge Intelligence Base (RAG)
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -911,7 +923,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 disabled={reindexing}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-secondary hover:bg-secondary/80 text-foreground border border-border transition"
               >
-                <RotateCw className={`h-3.5 w-3.5 ${reindexing ? 'animate-spin text-teal-400' : ''}`} />
+                <RotateCw className={`h-3.5 w-3.5 ${reindexing ? 'animate-spin text-brand' : ''}`} />
                 {reindexing ? 'Re-Indexing...' : 'Re-Index Entire Website'}
               </button>
 
@@ -967,10 +979,10 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                           {doc.sourceType}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 uppercase text-teal-400">{doc.category}</td>
+                      <td className="py-2.5 px-4 uppercase text-brand">{doc.category}</td>
                       <td className="py-2.5 px-4 text-purple-300 font-bold">{doc.chunkCount}</td>
                       <td className="py-2.5 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-success border border-emerald-500/30">
                           {doc.status}
                         </span>
                       </td>
@@ -998,12 +1010,12 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
           <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Key className="h-4 w-4 text-teal-400" />
+                <Key className="h-4 w-4 text-brand" />
                 Add Provider API Credential
               </h3>
               <button
                 onClick={() => setShowAddCredModal(false)}
-                className="text-muted-foreground hover:text-white"
+                className="text-muted-foreground hover:text-content-primary"
               >
                 ×
               </button>
@@ -1016,11 +1028,10 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 </label>
                 <select
                   value={newCredProvider}
-                  onChange={(e) => setNewCredProvider(e.target.value as 'gemini' | 'groq')}
+                  onChange={(e) => setNewCredProvider(e.target.value as AIProviderId)}
                   className="w-full bg-secondary border border-border rounded px-3 py-2 text-foreground"
                 >
-                  <option value="gemini">Google Gemini</option>
-                  <option value="groq">Groq</option>
+                  {AI_PROVIDER_IDS.map(id=><option key={id} value={id}>{AI_PROVIDER_CATALOG[id].name}</option>)}
                 </select>
               </div>
 
@@ -1073,7 +1084,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 <button
                   type="button"
                   onClick={() => setShowAddCredModal(false)}
-                  className="px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-white"
+                  className="px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-content-primary"
                 >
                   Cancel
                 </button>
@@ -1096,12 +1107,12 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
           <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-teal-400" />
+                <BookOpen className="h-4 w-4 text-brand" />
                 Add Knowledge Document (RAG)
               </h3>
               <button
                 onClick={() => setShowAddDocModal(false)}
-                className="text-muted-foreground hover:text-white"
+                className="text-muted-foreground hover:text-content-primary"
               >
                 ×
               </button>
@@ -1158,7 +1169,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 <button
                   type="button"
                   onClick={() => setShowAddDocModal(false)}
-                  className="px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-white"
+                  className="px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-content-primary"
                 >
                   Cancel
                 </button>

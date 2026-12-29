@@ -27,6 +27,10 @@ export async function POST(
     }
 
     if (typeof enabled === 'boolean') {
+      if (enabled) {
+        const record = await prisma.aIProviderCredential.findUnique({where:{id},select:{lastTestedAt:true,lastErrorCode:true,status:true}});
+        if (!record?.lastTestedAt || record.lastErrorCode || record.status==='FAILED') return NextResponse.json({error:'Test this credential successfully before enabling it.'},{status:400});
+      }
       const updated = await prisma.aIProviderCredential.update({
         where: { id },
         data: {

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, isStaff } from '@/lib/auth-guards';
 import { aiRouter } from '@/lib/ai/router';
 import { prisma } from '@/lib/prisma';
+import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
 import type { AITaskId } from '@/lib/ai/types';
 
 export const dynamic = 'force-dynamic';
@@ -33,8 +34,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { taskKey, primaryProvider, primaryModel, fallbackProvider, fallbackModel, temperature, maxTokens, enabled } = body;
 
-    if (!taskKey) {
-      return NextResponse.json({ error: 'Missing taskKey' }, { status: 400 });
+    if (!['ask-kunwar','company-intelligence','placement','research','learning'].includes(taskKey) || !isAIProviderId(primaryProvider) || !isSafeModelName(primaryModel) || (fallbackProvider && (!isAIProviderId(fallbackProvider) || fallbackProvider === primaryProvider || !isSafeModelName(fallbackModel))) || (typeof temperature !== 'number' || temperature < 0 || temperature > 2) || !Number.isInteger(maxTokens) || maxTokens < 32 || maxTokens > 8192 || typeof enabled !== 'boolean') {
+      return NextResponse.json({ error: 'Select valid provider/model pairs, a different fallback provider, and valid request limits.' }, { status: 400 });
     }
 
     const updated = await aiRouter.updateRoute(taskKey as AITaskId, {

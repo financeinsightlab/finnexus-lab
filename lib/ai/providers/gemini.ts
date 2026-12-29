@@ -3,6 +3,7 @@
 // Official API endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
 
 import 'server-only';
+import { isSafeModelName, providerStatusMessage } from '../provider-catalog';
 import type {
   AIProviderAdapter,
   AIChatMessage,
@@ -49,8 +50,10 @@ export class GeminiProviderAdapter implements AIProviderAdapter {
     credential: AICredentialDecrypted
   ): Promise<AICompletionResponse> {
     const startTime = Date.now();
+    if (credential.providerId !== this.id) throw new Error('Credential provider mismatch');
     const model = options.model || this.defaultModel;
-    const url = `${BASE_URL}/${model}:generateContent?key=${encodeURIComponent(credential.apiKey)}`;
+    if (!isSafeModelName(model) || !/^gemini-/.test(model)) throw new Error('Invalid Gemini model identifier');
+    const url = `${BASE_URL}/${encodeURIComponent(model)}:generateContent`;
 
     // Separate system message from conversation contents
     const systemMessage = messages.find((m) => m.role === 'system');
@@ -87,25 +90,17 @@ export class GeminiProviderAdapter implements AIProviderAdapter {
     const res = await fetch(url, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json', 'x-goog-api-key': credential.apiKey,
       },
       body: JSON.stringify(requestBody),
+      redirect: 'error',
       signal: options.signal ?? AbortSignal.timeout(25_000),
     });
 
     const latencyMs = Date.now() - startTime;
 
     if (!res.ok) {
-      let errMessage = `HTTP ${res.status}`;
-      try {
-        const errJson = (await res.json()) as GeminiResponse;
-        if (errJson.error?.message) {
-          errMessage = `${errJson.error.status || res.status}: ${errJson.error.message}`;
-        }
-      } catch {
-        // use default HTTP error
-      }
-      throw new Error(`Gemini API error (${errMessage})`);
+      throw new Error(providerStatusMessage(res.status));
     }
 
     const data = (await res.json()) as GeminiResponse;
@@ -132,45 +127,14 @@ export class GeminiProviderAdapter implements AIProviderAdapter {
     };
   }
 
-  async testConnection(
-    credential: AICredentialDecrypted,
-    modelName?: string
-  ): Promise<{ success: boolean; latencyMs: number; error?: string }> {
-    const startTime = Date.now();
+  async testConnection(credential:AICredentialDecrypted,modelName?:string):Promise<{success:boolean;latencyMs:number;error?:string}> {
+    const start=Date.now();
     try {
-      const model = modelName || this.defaultModel;
-      const url = `${BASE_URL}/${model}:generateContent?key=${encodeURIComponent(credential.apiKey)}`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: 'Ping test' }] }],
-          generationConfig: { maxOutputTokens: 5 },
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-
-      const latencyMs = Date.now() - startTime;
-
-      if (!res.ok) {
-        let errMsg = `HTTP ${res.status}`;
-        try {
-          const errData = (await res.json()) as GeminiResponse;
-          if (errData.error?.message) errMsg = errData.error.message;
-        } catch {
-          // ignore
-        }
-        return { success: false, latencyMs, error: errMsg };
-      }
-
-      return { success: true, latencyMs };
-    } catch (err) {
-      return {
-        success: false,
-        latencyMs: Date.now() - startTime,
-        error: err instanceof Error ? err.message : String(err),
-      };
+      await this.chatCompletion([{role:'user',content:'Reply with OK.'}],{model:modelName,maxTokens:96,signal:AbortSignal.timeout(15000)},credential);
+      return {success:true,latencyMs:Date.now()-start};
+    } catch (error) {
+      const message=error instanceof Error?error.message:'';
+      return {success:false,latencyMs:Date.now()-start,error:/^(HTTP \d{3}:|Invalid model|Invalid Gemini model|Gemini returned an empty)/.test(message)?message:'Provider connection failed or timed out; check network and model access'};
     }
   }
 }

@@ -5,13 +5,14 @@ import { z } from 'zod';
 import { getCurrentUser, isStaff } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
+import { AI_PROVIDER_IDS } from '@/lib/ai/provider-catalog';
 
 export const dynamic = 'force-dynamic';
 
 const addCredentialSchema = z.object({
-  providerId: z.enum(['gemini', 'groq']),
+  providerId: z.enum(AI_PROVIDER_IDS),
   label: z.string().min(2).max(100),
-  apiKey: z.string().min(5).max(300),
+  apiKey: z.string().trim().min(5).max(500),
   priority: z.number().int().min(1).max(10).default(1),
   requestLimitPerMinute: z.number().int().min(5).max(1000).default(60),
 });
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
     const parsed = addCredentialSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Validation failed', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: 'Check provider, label, key and request limit.' }, { status: 400 });
     }
 
     const { providerId, label, apiKey, priority, requestLimitPerMinute } = parsed.data;
