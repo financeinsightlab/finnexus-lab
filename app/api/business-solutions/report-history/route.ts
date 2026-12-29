@@ -2,11 +2,11 @@ import {NextResponse} from 'next/server';
 import {Prisma} from '@prisma/client';
 import {authorizeApi} from '@/lib/auth-guards';
 import {prisma} from '@/lib/prisma';
+import {isTrustedBrowserOrigin} from '@/lib/business-request-origin';
 import {snapshotInput,teamAccess} from '@/lib/business-report-history';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store'};
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers});
-const sameOrigin=(req:Request)=>{const origin=req.headers.get('origin');return origin===new URL(req.url).origin;};
 const access=async(userId:string,orgId:string|null,write=false)=>!orgId||teamAccess((await prisma.membership.findUnique({where:{userId_orgId:{userId,orgId}},select:{role:true}}))?.role,write);
 const scope=(userId:string,orgId:string|null)=>orgId?{orgId}:{orgId:null,ownerId:userId};
 const select={id:true,label:true,periodStart:true,snapshotDate:true,reports:true,createdAt:true} as const;
@@ -19,7 +19,7 @@ export async function GET(req:Request){
  }catch{return json({error:'Report history unavailable.'},503);}
 }
 export async function POST(req:Request){
- const auth=await authorizeApi();if(!auth.ok)return auth.response;if(!sameOrigin(req))return json({error:'Same-site request required.'},403);
+ const auth=await authorizeApi();if(!auth.ok)return auth.response;if(!isTrustedBrowserOrigin(req))return json({error:'Same-site request required.'},403);
  const length=Number(req.headers.get('content-length')??0);if(length>25000)return json({error:'Payload too large.'},413);
  try{const text=await req.text();if(text.length>25000)return json({error:'Payload too large.'},413);const parsed=snapshotInput.safeParse(JSON.parse(text));if(!parsed.success)return json({error:'Invalid report summary; raw rows are not accepted.'},400);
  const {orgId:org,label,periodStart,snapshotDate,reports}=parsed.data,orgId=org??null,userId=auth.user.id;

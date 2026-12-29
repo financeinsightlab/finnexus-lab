@@ -4,12 +4,12 @@ import {Prisma} from '@prisma/client';
 import {z} from 'zod';
 import {authorizeApi} from '@/lib/auth-guards';
 import {prisma} from '@/lib/prisma';
+import {isTrustedBrowserOrigin} from '@/lib/business-request-origin';
 import {teamAccess} from '@/lib/business-report-history';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store'};
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers});
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
-const originOK=(req:Request)=>req.headers.get('origin')===new URL(req.url).origin;
 const id=z.string().min(1).max(80);
 const input=z.discriminatedUnion('action',[
  z.object({action:z.literal('create'),orgId:id,email:z.string().trim().email().max(254)}).strict(),
@@ -24,7 +24,7 @@ export async function GET(req:Request){
  catch{return json({error:'Invitation list unavailable.'},503);}
 }
 export async function POST(req:Request){
- const auth=await authorizeApi();if(!auth.ok)return auth.response;if(!originOK(req))return json({error:'Same-site request required.'},403);
+ const auth=await authorizeApi();if(!auth.ok)return auth.response;if(!isTrustedBrowserOrigin(req))return json({error:'Same-site request required.'},403);
  try{
   const text=await req.text();if(text.length>1200)return json({error:'Invalid invitation request.'},413);
   const parsed=input.safeParse(JSON.parse(text));if(!parsed.success)return json({error:'Invalid invitation request.'},400);

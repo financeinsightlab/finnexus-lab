@@ -113,6 +113,17 @@ try {
           await page.getByText(/SKU and channel profitability ·/).click();
           await page.getByRole('region',{name:'SKU and channel profitability table'}).getByText('SKU-101',{exact:true}).first().waitFor();
           console.log('BUSINESS_DRILLDOWN_OK invoice filter and SKU metrics');
+          await page.getByLabel('Opening cash INR (required)',{exact:true}).fill('100000');
+          await page.getByRole('button',{name:'Calculate cash scenarios'}).click();
+          await page.getByRole('heading',{name:'Compare projected cash positions'}).waitFor();
+          const forecast=page.getByRole('region',{name:'Weekly cash forecast comparison'});
+          assert.equal(await forecast.locator('tbody tr').count(),13,'Expected 13 forecast weeks');
+          await page.getByText('Explore charts and KPI targets',{exact:true}).click();
+          await page.getByText('Check a KPI against your own target',{exact:true}).waitFor();
+          await page.getByLabel('Target (INR)',{exact:true}).fill('100000');
+          await page.getByText('Target met',{exact:true}).waitFor();
+          console.log('BUSINESS_FORECAST_AND_TARGET_OK 13 weeks and real metric target');
+
         }
       }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }
     }

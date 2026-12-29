@@ -1,5 +1,6 @@
 import { isPlatformAdminEmail } from "@/lib/admin-constants"
 ﻿import { prisma } from "@/lib/prisma"
+import { countRecentlyActiveUsers, getUserActivity } from "@/lib/admin-login-activity"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import React from "react"
@@ -50,42 +51,47 @@ export default async function AdminUsersPage({
   let totalUsersCount = 0
   let activeUsers = 0
   let proUsers = 0
-  let onlineCount = 0
+  let onlineCount: number | null = null
+  let activityAvailable = true
 
   try {
-    const [usersData, total, activeSubs, proSubs, activeSessions] = await Promise.all([
+    const [usersData, total, activeSubs, proSubs, activeCount] = await Promise.all([
       prisma.user.findMany({
         where,
         orderBy: { createdAt: "desc" },
         skip,
         take: pageSize,
-        include: {
-          _count: { select: { accounts: true, sessions: true, savedArticles: true } },
-          sessions: {
-            where: { expires: { gt: now } },
-            orderBy: { expires: "desc" },
-            take: 1,
-          },
+        select: {
+          id: true, name: true, email: true, role: true,
+          subscriptionPlan: true, subscriptionStatus: true, purchasedServices: true,
         },
       }),
       prisma.user.count({ where }),
       prisma.user.count({ where: { subscriptionStatus: "ACTIVE" } }),
       prisma.user.count({ where: { subscriptionPlan: "PRO" } }),
-      prisma.session.count({ where: { expires: { gt: now } } }),
+      countRecentlyActiveUsers(now).catch(() => null),
     ])
 
-    users = usersData.map((u) => ({
+    // JWT users have no persisted session record. Only the event timestamp
+    // is a genuine last login, while recent authenticated page activity is a
+    // separate, explicitly approximate signal.
+    const activity = await getUserActivity(usersData.map(u => u.id), now).catch(() => {
+      activityAvailable = false
+      return new Map<string, { lastLogin: Date | null; recentlyActive: boolean }>()
+    })
+    users = usersData.map(u => ({
       ...u,
-      isOnline: u.sessions.length > 0,
-      lastLogin: u.sessions[0]?.expires ?? null,
-      sessions: undefined, // don't send all sessions to client
+      recentlyActive: activity.get(u.id)?.recentlyActive ?? false,
+      lastLogin: activity.get(u.id)?.lastLogin ?? null,
+      activityAvailable,
     }))
     totalUsersCount = total
     activeUsers = activeSubs
     proUsers = proSubs
-    onlineCount = activeSessions
+    onlineCount = activeCount
   } catch (error) {
-    console.error("Database error in AdminUsersPage:", error)
+    activityAvailable = false
+    console.error("Database error in AdminUsersPage:", error instanceof Error ? error.message : "Unknown")
   }
 
   const totalPages = Math.ceil(totalUsersCount / pageSize)
@@ -110,12 +116,12 @@ export default async function AdminUsersPage({
             <span className="section-label text-teal-400">Access Control</span>
             <h1 className="text-3xl font-extrabold text-content-primary mt-2">User Directory</h1>
             <p className="text-content-secondary text-sm mt-2 max-w-md">
-              Live view of all members, their sessions, subscriptions, and activity.
+              All members, recorded sign-ins, recent authenticated activity, and subscriptions.
             </p>
           </div>
           <div className="flex items-center gap-2 px-4 py-2 bg-success-muted border border-success/30 rounded-xl shadow-lg backdrop-blur-sm">
             <div className="w-2 h-2 rounded-full bg-success animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-            <span className="text-xs font-bold text-success">{onlineCount} Online Now</span>
+            <span className="text-xs font-bold text-success">{onlineCount ?? "Unavailable"} Recently Active</span>
           </div>
         </div>
       </div>
@@ -124,7 +130,7 @@ export default async function AdminUsersPage({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Total Members", value: totalUsersCount, icon: UsersIcon, color: "text-blue-400", bg: "bg-blue-500/10" },
-          { label: "Online Now", value: onlineCount, icon: Wifi, color: "text-emerald-400", bg: "bg-emerald-500/10" },
+          { label: "Recently Active (15 min)", value: onlineCount ?? "Unavailable", icon: Wifi, color: "text-emerald-400", bg: "bg-emerald-500/10" },
           { label: "Active Subs", value: activeUsers, icon: ShieldCheck, color: "text-purple-400", bg: "bg-purple-500/10" },
           { label: "Pro Tier", value: proUsers, icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10" },
         ].map((stat, i) => (
@@ -139,6 +145,9 @@ export default async function AdminUsersPage({
           </div>
         ))}
       </div>
+
+      <p className="text-xs text-content-muted">Recently active = a recorded sign-in or authenticated page activity in the last 15 minutes, not a guarantee that the user is currently online.</p>
+      {!activityAvailable && <p role="alert" className="text-sm text-error">Activity records are unavailable. Try refreshing this page.</p>}
 
       {/* Search & Filters */}
       <form method="GET" action="/admin/users" className="bg-surface p-5 rounded-2xl border border-border shadow-xl">
