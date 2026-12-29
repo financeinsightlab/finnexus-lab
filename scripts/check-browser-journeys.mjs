@@ -1,7 +1,7 @@
 // Isolated CI only: never access production, real credentials or customer data.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -113,6 +113,69 @@ try {
           await page.getByText(/SKU and channel profitability ·/).click();
           await page.getByRole('region',{name:'SKU and channel profitability table'}).getByText('SKU-101',{exact:true}).first().waitFor();
           console.log('BUSINESS_DRILLDOWN_OK invoice filter and SKU metrics');
+          await page.getByLabel('Opening cash INR (required)',{exact:true}).fill('100000');
+          await page.getByRole('button',{name:'Calculate cash scenarios'}).click();
+          await page.getByRole('heading',{name:'Compare projected cash positions'}).waitFor();
+          const forecast=page.getByRole('region',{name:'Weekly cash forecast comparison'});
+          assert.equal(await forecast.locator('tbody tr').count(),13,'Expected 13 forecast weeks');
+          await page.getByText('Explore charts and KPI targets',{exact:true}).click();
+          await page.getByText('Check a KPI against your own target',{exact:true}).waitFor();
+          await page.getByLabel('Target (INR)',{exact:true}).fill('100000');
+          await page.getByText('Target met',{exact:true}).waitFor();
+          console.log('BUSINESS_FORECAST_AND_TARGET_OK 13 weeks and real metric target');
+          // Use actual local source files rather than changing the example or importing live provider data.
+          await page.getByRole('button',{name:'Clear local workspace'}).click();
+          await page.getByLabel('Import CSV or Excel (.xlsx)',{exact:true}).setInputFiles([
+           {name:'expected.csv',mimeType:'text/csv',buffer:Buffer.from('channel,order_id,order_date,due_date,currency,expected_amount\nStore,A,2026-12-01,2026-12-05,INR,100')},
+           {name:'settled.csv',mimeType:'text/csv',buffer:Buffer.from('channel,settlement_line_id,order_id,payout_id,settlement_date,currency,settlement_amount\nStore,L1,A,P1,2026-12-03,INR,40\nStore,L2,A,P1,2026-12-04,INR,20')},
+           {name:'bank.csv',mimeType:'text/csv',buffer:Buffer.from('channel,bank_transaction_id,payout_id,bank_date,currency,bank_amount\nStore,B1,P1,2026-12-05,INR,55')}
+          ]);
+          await page.getByText(/3 dataset\(s\) loaded/).waitFor();
+          await page.getByLabel('Snapshot as of',{exact:true}).fill('2026-12-29');
+          await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+          await page.getByRole('heading',{name:'Order, marketplace and bank reconciliation'}).waitFor();
+          await page.getByText(/Order-level reconciliation queue ·/).click();
+          const reconciliation=page.getByRole('region',{name:'Order-level reconciliation queue table'});
+          await reconciliation.getByText('Overdue, partial settlement',{exact:true}).waitFor();
+          await page.getByText(/Bank payout reconciliation queue ·/).click();
+          await page.getByRole('region',{name:'Bank payout reconciliation queue table'}).getByText('Amount difference',{exact:true}).waitFor();
+          await page.getByRole('button',{name:'Open data connectors'}).click();
+          await page.getByRole('heading',{name:'Zoho Books · read-only open balances'}).waitFor();
+          await page.getByText('Site setup required. Use an exported open-items ledger meanwhile.',{exact:true}).waitFor();
+          console.log('SETTLEMENT_WORKBENCH_FIXTURE_OK multi-file upload, partial settlement, bank difference and honest provider setup');
+          await page.getByRole('button',{name:'Clear local workspace'}).click();
+          const guide=page.getByText('Choose a business workflow & get free templates',{exact:true});
+          await guide.click();
+          await page.getByRole('heading',{name:'Driver-based financial scenarios',exact:true}).waitFor();
+          const [template]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:/Required · Opening financial position for driver plan/}).click()]);
+          assert.equal(template.suggestedFilename(),'plan_opening-template.csv');
+          await guide.click();
+          await page.getByLabel('Import CSV or Excel (.xlsx)',{exact:true}).setInputFiles([
+           {name:'orders.csv',mimeType:'text/csv',buffer:Buffer.from('order_id,channel,sku,order_date,gross_sales,discounts,refunds,marketplace_fees,shipping_cost,ad_cost,net_cogs,expected_settlement,received_settlement\nA,Store,SKU,2026-12-01,100.01,0,0,10,5,10,20,60,60\nB,Store,SKU,2026-12-02,50,0,0,2,3,0,15,40,40')},
+           {name:'credits.csv',mimeType:'text/csv',buffer:Buffer.from('sales_channel,order_id,marketing_channel,campaign,weight_bps\nStore,A,Search,Alpha,3333\nStore,A,Social,Beta,6667')},
+           {name:'spend.csv',mimeType:'text/csv',buffer:Buffer.from('spend_id,spend_date,marketing_channel,campaign,spend_inr\nS1,2026-12-01,Search,Alpha,10\nS2,2026-12-02,Social,Beta,20')},
+           {name:'opening.csv',mimeType:'text/csv',buffer:Buffer.from('opening_month,opening_cash_inr,opening_receivables_inr,opening_inventory_inr,opening_payables_inr\n2026-12,1000,100,50,25')},
+           {name:'drivers.csv',mimeType:'text/csv',buffer:Buffer.from('scenario,month,units,unit_price_inr,cogs_bps,payroll_inr,other_opex_inr,depreciation_inr,interest_inr,tax_bps,dso_days,dio_days,dpo_days,capex_inr,net_financing_inr\nbase,2027-01,100,10,4000,100,50,20,10,2500,31,0,0,40,100\nupside,2027-01,120,10,4000,100,50,20,10,2500,31,0,0,40,100')}
+          ]);
+          await page.getByText(/5 dataset\(s\) loaded/).waitFor();
+          await page.getByLabel('Transaction period start',{exact:true}).fill('2026-12-01');
+          await page.getByLabel('Snapshot as of',{exact:true}).fill('2026-12-29');
+          await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+          await page.getByRole('heading',{name:'Campaign attribution and contribution'}).waitFor();
+          await page.getByText(/Orders without supplied attribution ·/).click();
+          await page.getByRole('region',{name:'Orders without supplied attribution table'}).getByText('B',{exact:true}).waitFor();
+          await page.getByRole('heading',{name:'Rolling driver-based financial and cash plan'}).waitFor();
+          await page.getByText(/Monthly working capital and cash bridge ·/).click();
+          const bridge=page.getByRole('region',{name:'Monthly working capital and cash bridge table'});
+          await bridge.getByText('upside',{exact:true}).waitFor();
+          assert.equal(await bridge.locator('tbody tr').count(),2);
+          await page.getByText('Schedule a recurring financial review',{exact:true}).click();
+          await page.getByLabel('First review date',{exact:true}).fill('2027-01-15');
+          const [scheduleFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download review calendar (.ics)'}).click()]);
+          const scheduleText=await readFile(await scheduleFile.path(),'utf8');
+          assert.ok(scheduleText.includes('RRULE:FREQ=MONTHLY')&&scheduleText.includes('DTSTART;VALUE=DATE:20270115'));
+          console.log('WORKFLOW_PLAN_ATTRIBUTION_CALENDAR_OK templates available before data, actual report inputs and review reminder');
+
         }
       }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }
     }

@@ -1,0 +1,23 @@
+'use client';
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+type Status={configured:boolean;signedIn:boolean;connected:boolean;region:'IN'|'US'|null};
+type Org={id:string;name:string};
+const btn='rounded-xl border border-border-subtle px-3 py-2.5 text-sm font-semibold hover:bg-surface disabled:opacity-50';
+export default function ZohoConnectorPanel({onImport}:{onImport:(data:{name:string;csv:string;asOf?:string})=>void}){
+ const [status,setStatus]=useState<Status|null>(null),[orgs,setOrgs]=useState<Org[]>([]),[org,setOrg]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{let live=true;fetch('/api/business-solutions/zoho-books',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Zoho status unavailable.');return r.json()}).then((d:Status)=>{if(live)setStatus(d)}).catch(()=>{if(live)setMessage('Zoho status unavailable. Please use file export.');});return()=>{live=false}},[]);
+ async function perform(action:'connect'|'disconnect'|'organizations'|'import',kind?:'receivable'|'payable'){
+  setBusy(true);setMessage('');
+  try{const r=await fetch('/api/business-solutions/zoho-books',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,org,kind})}),d=await r.json();if(!r.ok)throw Error(d.error??'Zoho request failed.');
+   if(action==='connect'){const url=new URL(d.url);if(url.origin!==(status?.region==='IN'?'https://accounts.zoho.in':'https://accounts.zoho.com'))throw Error('Unexpected authorization destination.');location.assign(url.toString());return;}
+   if(action==='disconnect'){setStatus(s=>s?{...s,connected:false}:s);setOrgs([]);setOrg('');setMessage('Session disconnected. Revoke the grant in Zoho Accounts if desired.');}
+   if(action==='organizations'){if(!Array.isArray(d.organizations)||!d.organizations.every((x:Org)=>typeof x.id==='string'&&typeof x.name==='string'))throw Error('Invalid organization response.');setOrgs(d.organizations);setOrg(d.organizations[0]?.id??'');if(!d.organizations.length)setMessage('No permitted organization found.');}
+   if(action==='import'){if(typeof d.csv!=='string'||typeof d.name!=='string'||typeof d.asOf!=='string'||!Number.isInteger(d.count))throw Error('Invalid snapshot response.');if(d.count===0){setMessage('No open items returned. No empty ledger was created.');return;}onImport({name:d.name,csv:d.csv,asOf:d.asOf});setMessage(d.count+' open documents loaded as of '+d.asOf+'. Review mapping and matching snapshot date.');}
+  }catch(e){setMessage(e instanceof Error?e.message:'Request unsuccessful.');}finally{setBusy(false);}
+ }
+ return <article className="rounded-xl bg-surface-muted p-4"><h4 className="font-semibold">Zoho Books · read-only open balances</h4><p className="mt-1 text-xs text-content-secondary">Import current open invoice or bill balances in their original currency, including due dates. Up to 1,000 source documents; no accounting changes, permanent credential storage, or background sync. This is not a profit or cash ledger.</p>
+ {!status&&!message&&<p className="mt-2 text-xs">Checking availability…</p>}
+ {status&&!status.configured?<p className="mt-2 text-sm text-content-muted">Site setup required. Use an exported open-items ledger meanwhile.</p>:status&&!status.signedIn?<p className="mt-2 text-sm"><Link href="/auth/signin?callbackUrl=%2Fbusiness-solutions%2Fdata-workbench" className="font-bold text-brand">Sign in</Link> to connect.</p>:status?.connected?<div className="mt-3 space-y-3"><div className="flex flex-wrap gap-2"><button className={btn} disabled={busy} onClick={()=>void perform('organizations')}>List permitted organizations</button><button className={btn} disabled={busy} onClick={()=>void perform('disconnect')}>Disconnect Zoho session</button></div>{orgs.length>0&&<><label className="block text-xs font-semibold">Organization<select className="mt-1 w-full rounded-xl border border-border-subtle bg-surface p-2.5 text-sm" value={org} onChange={e=>setOrg(e.target.value)}>{orgs.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><div className="flex flex-wrap gap-2"><button className={btn} disabled={busy||!org} onClick={()=>void perform('import','receivable')}>Import open invoices</button><button className={btn} disabled={busy||!org} onClick={()=>void perform('import','payable')}>Import open bills</button></div></>}</div>:status&&<button className={btn+' mt-3'} disabled={busy} onClick={()=>void perform('connect')}>Authorize Zoho Books</button>}
+ {message&&<p role="status" className="mt-2 text-sm text-content-secondary">{message}</p>}{busy&&<p role="status" className="text-xs">Working…</p>}</article>
+}

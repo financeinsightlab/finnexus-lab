@@ -66,6 +66,8 @@ model User {
   financeLabAttempts     FinanceLabAttempt[]
   learningSignals        LearningSignal[]
   warRoomPass            WarRoomPass?
+  businessReportSnapshots BusinessReportSnapshot[]
+  businessReportNotes BusinessReportNote[]
 }
 
 model Account {
@@ -553,6 +555,8 @@ model Organization {
   updatedAt        DateTime     @updatedAt
   memberships      Membership[]
   apiKeys          ApiKey[]
+  businessReportSnapshots BusinessReportSnapshot[]
+  businessWorkspaceInvitations BusinessWorkspaceInvitation[]
 
   @@index([slug])
 }
@@ -1603,4 +1607,46 @@ model AILeadCapture {
 
   @@index([email])
   @@index([status, createdAt])
+}
+
+// Additive aggregate report history. Raw financial rows are deliberately not stored.
+model BusinessReportSnapshot {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  orgId String?
+  org Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  label String
+  periodStart String
+  snapshotDate String
+  reports Json
+  notes BusinessReportNote[]
+  createdAt DateTime @default(now())
+  @@index([ownerId, orgId, createdAt])
+  @@index([orgId, createdAt])
+}
+
+model BusinessWorkspaceInvitation {
+  id String @id @default(cuid())
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  recipientEmail String
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  redeemedAt DateTime?
+  revokedAt DateTime?
+  @@index([orgId, expiresAt])
+}
+
+model BusinessReportNote {
+  id String @id @default(cuid())
+  snapshotId String
+  snapshot BusinessReportSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  authorId String?
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind String
+  body String
+  createdAt DateTime @default(now())
+  @@index([snapshotId, createdAt])
 }

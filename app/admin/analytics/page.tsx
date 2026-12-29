@@ -2,6 +2,8 @@ import { isPlatformAdminEmail } from "@/lib/admin-constants"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { getLoginActivity } from "@/lib/admin-login-activity"
+import LoginActivity from "@/components/admin/LoginActivity"
 import { Users, Eye, Clock, Activity, BarChart3, LogIn } from "lucide-react"
 import React from "react"
 import LiveAnalyticsClient from "./LiveAnalyticsClient"
@@ -15,11 +17,10 @@ export default async function AdminAnalytics() {
   const now = new Date()
 
   // Core live stats
-  const [totalUsers, activeSessions, totalPageViews, totalLogins] = await Promise.all([
+  const [totalUsers, loginActivity, totalPageViews] = await Promise.all([
     prisma.user.count(),
-    prisma.session.count({ where: { expires: { gt: now } } }),
+    getLoginActivity(now),
     prisma.pageView.count(),
-    prisma.loginEvent.count(),
   ])
 
   // Average duration across all page views
@@ -116,7 +117,7 @@ export default async function AdminAnalytics() {
   const monthlyRanges = Array.from({ length: 6 }, (_, i) => {
     const monthOffset = 5 - i // Start from 5 months ago to current month
     const start = new Date(now.getFullYear(), now.getMonth() - monthOffset, 1)
-    const end = new Date(now.getFullYear(), now.getMonth() - monthOffset + 1, 0)
+    const end = new Date(now.getFullYear(), now.getMonth() - monthOffset + 1, 1)
     return { start, end, monthIndex: start.getMonth() }
   })
 
@@ -127,7 +128,7 @@ export default async function AdminAnalytics() {
       COUNT(*) as count
     FROM "User"
     WHERE "createdAt" >= ${monthlyRanges[0].start}
-      AND "createdAt" <= ${monthlyRanges[5].end}
+      AND "createdAt" < ${monthlyRanges[5].end}
     GROUP BY EXTRACT(MONTH FROM "createdAt")
   `
 
@@ -138,7 +139,7 @@ export default async function AdminAnalytics() {
       COUNT(*) as count
     FROM "LoginEvent"
     WHERE "createdAt" >= ${monthlyRanges[0].start}
-      AND "createdAt" <= ${monthlyRanges[5].end}
+      AND "createdAt" < ${monthlyRanges[5].end}
     GROUP BY EXTRACT(MONTH FROM "createdAt")
   `
 
@@ -162,8 +163,8 @@ export default async function AdminAnalytics() {
 
   const stats = [
     { label: "Total Users", value: totalUsers.toLocaleString(), icon: Users, color: "text-info", bg: "bg-info-muted" },
-    { label: "Active Sessions", value: activeSessions.toLocaleString(), icon: Activity, color: "text-success", bg: "bg-success-muted" },
-    { label: "Total Logins", value: totalLogins.toLocaleString(), icon: LogIn, color: "text-accent-violet", bg: "bg-accent-violet-muted" },
+    { label: "Recently Active Members (15 min)", value: loginActivity.activeUsers?.toLocaleString() ?? "Unavailable", icon: Activity, color: "text-success", bg: "bg-success-muted" },
+    { label: "Total Logins", value: loginActivity.totalLogins?.toLocaleString() ?? "Unavailable", icon: LogIn, color: "text-accent-violet", bg: "bg-accent-violet-muted" },
     { label: "Page Views", value: totalPageViews.toLocaleString(), icon: Eye, color: "text-warning", bg: "bg-warning-muted" },
     { label: "Avg Time on Page", value: formatDuration(avgDurationMs), icon: Clock, color: "text-accent-violet", bg: "bg-accent-violet-muted" },
   ]
@@ -178,7 +179,7 @@ export default async function AdminAnalytics() {
             <span className="section-label text-brand">Analytics Hub</span>
             <h1 className="text-3xl font-bold text-content-primary mt-2 leading-tight">Performance Intelligence</h1>
             <p className="text-content-secondary mt-2 max-w-xl">
-              Real-time: who is on what page, how long, total logins, and user trends.
+              Recorded sign-ins, recent authenticated activity, page views and user trends.
             </p>
           </div>
           <div className="flex items-center gap-2 px-4 py-2 bg-success-muted border border-success/30 rounded-xl shadow-lg backdrop-blur-sm">
@@ -203,6 +204,8 @@ export default async function AdminAnalytics() {
           </div>
         ))}
       </div>
+
+      <LoginActivity initial={loginActivity} />
 
       {/* Login Breakdown + Monthly Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -245,7 +248,7 @@ export default async function AdminAnalytics() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-content-primary">Total All Time</span>
-              <span className="text-xl font-bold text-accent-violet">{totalLogins.toLocaleString()}</span>
+              <span className="text-xl font-bold text-accent-violet">{loginActivity.totalLogins?.toLocaleString() ?? "Unavailable"}</span>
             </div>
             <div className="h-px bg-surface-muted" />
             {loginsByProvider.length > 0 ? loginsByProvider.map((g, i) => (
@@ -268,7 +271,7 @@ export default async function AdminAnalytics() {
         initialLive={liveViews}
         topPages={topPages}
         totalViews={totalPageViews}
-        activeSessionsCount={activeSessions}
+        activeSessionsCount={loginActivity.activeUsers ?? 0}
         avgDurationMs={avgDurationMs}
       />
     </div>

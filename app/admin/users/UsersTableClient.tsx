@@ -13,17 +13,9 @@ type UserData = {
   subscriptionPlan: string | null;
   subscriptionStatus: string;
   purchasedServices: string[];
-  createdAt: Date;
-  updatedAt: Date;
-  emailVerified: Date | null;
-  stripeCustomerId: string | null;
-  isOnline: boolean;
+  recentlyActive: boolean;
   lastLogin: Date | null;
-  _count: {
-    accounts: number;
-    sessions: number;
-    savedArticles: number;
-  };
+  activityAvailable: boolean;
 };
 
 export default function UsersTableClient({ initialUsers }: { initialUsers: UserData[] }) {
@@ -110,7 +102,7 @@ export default function UsersTableClient({ initialUsers }: { initialUsers: UserD
                     <div className="w-10 h-10 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand group-hover:bg-primary group-hover:text-primary-foreground transition-all shadow-inner">
                       <UserIcon className="w-5 h-5" />
                     </div>
-                    {user.isOnline && (
+                    {user.recentlyActive && (
                       <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-surface shadow-[0_0_6px_rgba(16,185,129,0.6)]" />
                     )}
                   </div>
@@ -119,11 +111,8 @@ export default function UsersTableClient({ initialUsers }: { initialUsers: UserD
                     <p className="text-[11px] text-content-muted font-medium mt-0.5">{user.email}</p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <span className="text-[9px] font-bold uppercase tracking-widest text-content-muted bg-surface-muted px-2 py-0.5 rounded-md border border-border-subtle">UID: {user.id.slice(0, 8)}</span>
-                      {user.isOnline ? (
-                        <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">● ONLINE</span>
-                      ) : user.lastLogin ? (
-                        <span className="text-[9px] text-content-muted">Last seen {new Date(user.lastLogin).toLocaleDateString()}</span>
-                      ) : null}
+                      {user.recentlyActive && <span className="text-[9px] font-bold text-success bg-success-muted px-2 py-0.5 rounded-md">RECENT ACTIVITY</span>}
+                      <span className="text-[9px] text-content-muted">{!user.activityAvailable ? "Activity unavailable" : user.lastLogin ? "Last sign-in " + new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(user.lastLogin)) + " IST" : "No recorded sign-in"}</span>
                     </div>
                   </div>
                 </div>

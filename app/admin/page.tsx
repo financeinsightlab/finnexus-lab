@@ -1,6 +1,8 @@
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { getLoginActivity } from "@/lib/admin-login-activity"
+import LoginActivity from "@/components/admin/LoginActivity"
 import {
   FilePlus,
   FileText,
@@ -33,20 +35,19 @@ export default async function AdminDashboard() {
     totalUsers,
     newUsersThisWeek,
     newUsersLastWeek,
-    activeSessions,
+    loginActivity,
     totalPosts,
     publishedPosts,
     recentUsers,
     recentPosts,
     postsByType,
     totalPageViews,
-    totalLogins,
     inquiryData,
   ] = await Promise.all([
     prisma.user.count().catch(() => 0),
     prisma.user.count({ where: { createdAt: { gte: weekAgo } } }).catch(() => 0),
     prisma.user.count({ where: { createdAt: { gte: twoWeeksAgo, lt: weekAgo } } }).catch(() => 0),
-    prisma.session.count({ where: { expires: { gt: now } } }).catch(() => 0),
+    getLoginActivity(now),
     prisma.post.count().catch(() => 0),
     prisma.post.count({ where: { published: true } }).catch(() => 0),
     prisma.user.findMany({
@@ -61,7 +62,6 @@ export default async function AdminDashboard() {
     }),
     prisma.post.groupBy({ by: ["type"], _count: { id: true } }).catch(() => []),
     prisma.pageView.count().catch(() => 0),
-    prisma.loginEvent.count().catch(() => 0),
     getContactInquiries().catch(() => ({ inquiries: [], stats: { total: 0, unread: 0, replied: 0 } })),
   ])
 
@@ -80,21 +80,21 @@ export default async function AdminDashboard() {
       trendUp: true,
     },
     {
-      label: "Active Sessions",
-      value: activeSessions.toLocaleString(),
+      label: "Recently Active Members",
+      value: loginActivity.activeUsers?.toLocaleString() ?? "Unavailable",
       icon: Wifi,
       color: "text-emerald-400",
       bg: "bg-emerald-500/10",
-      trend: "Currently online",
+      trend: "Authenticated activity in last 15 min",
       trendUp: true,
     },
     {
       label: "Total Logins",
-      value: totalLogins.toLocaleString(),
+      value: loginActivity.totalLogins?.toLocaleString() ?? "Unavailable",
       icon: LogIn,
       color: "text-purple-400",
       bg: "bg-purple-500/10",
-      trend: "All time",
+      trend: "Recorded successful sign-ins",
       trendUp: true,
     },
     {
@@ -173,6 +173,8 @@ export default async function AdminDashboard() {
           </div>
         ))}
       </div>
+
+      <LoginActivity initial={loginActivity} />
 
       {/* Content Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
