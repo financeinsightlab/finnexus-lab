@@ -192,7 +192,7 @@ try {
   assert.equal(saved?.content,draft.content);assert.equal(saved?.published,false);
   assert.ok(await prisma.user.findUnique({where:{id:member.id}}),'Existing member fixture must survive');
   result.checks.push('Original CMS and member fixture records unchanged');
-  await context.close();
+  // Keep owner context for cross-tenant checks below.
   // Independent ordinary member session cannot enter admin or access credential data.
   const memberContext=await browser.newContext();
   await memberContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
@@ -202,7 +202,36 @@ try {
   const forbidden=await memberContext.request.get(base+'/api/admin/ai/credentials');
   assert.ok([401,403].includes(forbidden.status()),'Member credentials API must deny');
   result.checks.push('Ordinary member cannot enter admin or read AI credentials');
+  // Real tenant-bound report history, using only disposable fixture records.
+  const originHeaders={Origin:base};
+  const createWorkspace=await context.request.post(base+'/api/business-solutions/workspaces',{headers:originHeaders,data:{name:'Synthetic report organization'}});
+  assert.equal(createWorkspace.status(),201,'Authenticated owner can create a private workspace.');
+  const org=(await createWorkspace.json()).workspace;
+  assert.ok(org.id);
+  await prisma.membership.create({data:{userId:member.id,orgId:org.id,role:'MEMBER'}});
+  const reportSummary={label:'Synthetic report',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:[{id:'cash',title:'Cash',metrics:[['Revenue','₹1,000']]}]};
+  const save=await context.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,orgId:org.id}});
+  assert.equal(save.status(),201,'Authorized workspace owner saves aggregate report.');
+  const invalid=await context.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,reports:[{...reportSummary.reports[0],rows:[['raw record']]}]}});
+  assert.equal(invalid.status(),400,'Raw row payload must be rejected.');
+  const personal=await context.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,label:'Private owner summary'}});
+  assert.equal(personal.status(),201);
+  const scoped=await memberContext.request.get(base+'/api/business-solutions/report-history?org='+org.id);
+  assert.equal(scoped.status(),200);
+  assert.equal((await scoped.json()).snapshots.length,1,'Workspace member sees organization aggregate only.');
+  const memberWrite=await memberContext.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,orgId:org.id}});
+  assert.equal(memberWrite.status(),403,'Read-only member cannot write reports.');
+  const memberPersonal=await memberContext.request.get(base+'/api/business-solutions/report-history');
+  assert.equal((await memberPersonal.json()).snapshots.length,0,'Other user personal history is not exposed.');
+  const memberOrg=await memberContext.request.post(base+'/api/business-solutions/workspaces',{headers:originHeaders,data:{name:'Synthetic second tenant'}});
+  assert.equal(memberOrg.status(),201);
+  const memberOrgId=(await memberOrg.json()).workspace.id;
+  const forbiddenTenant=await context.request.get(base+'/api/business-solutions/report-history?org='+memberOrgId);
+  assert.equal(forbiddenTenant.status(),403,'Platform administrator does not bypass tenant boundary.');
+  result.checks.push('Private summaries and cross-tenant membership authorization verified'); console.log('BUSINESS_HISTORY_FIXTURE_OK tenant and personal report isolation');
+
   await memberContext.close();
+  await context.close();
   console.log('ADMIN_FIXTURE_OK '+JSON.stringify(result));
 } finally {
   await writeFile(join(output,'admin-report.json'),JSON.stringify(result,null,2));
