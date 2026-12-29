@@ -2,6 +2,7 @@
 import {SCHEMAS,type DatasetSchema} from '@/lib/business-data-workbench';
 type Workflow={title:string;purpose:string;roles:DatasetSchema[];optional?:DatasetSchema[]};
 const workflows:Workflow[]=[
+ {title:'Compare operating periods and customers',purpose:'Compare explicit non-overlapping transaction periods from supplied invoice and expense data. Equal-length growth only; no historical cash inferred.',roles:['invoice','expense','cash_compare_periods']},
  {title:'Prepared multi-line store export',purpose:'Analyze normalized store or marketplace order lines with explicit allocated costs; supports multiple unique lines per order, not a live provider connector.',roles:['commerce_lines']},
  {title:'Matched SKU contribution and ending stock',purpose:'Compare exact channel/SKU financial contribution to period-aligned ending stock value; identify negative contribution and missing sources.',roles:['orders','stock_profit']},
  {title:'Weekly cash plan versus observed movements',purpose:'Compare actual ledger to explicit weekly receipts/payment plans only for declared complete weeks; partial/future data remains non-comparable.',roles:['cash_ledger','week_cash_plan']},
