@@ -1,0 +1,112 @@
+// Isolated CI only: never access production, real credentials or customer data.
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const base = 'http://127.0.0.1:3422';
+const db = 'postgresql://unused:unused@127.0.0.1:1/offline';
+const root = process.env.AUDIT_PLAYWRIGHT_DIR;
+const require = createRequire(root ? join(root, 'package.json') : import.meta.url);
+const { chromium } = require('playwright');
+const output = '.browser-audit';
+await mkdir(output, { recursive: true });
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3422'], {
+  env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', DATABASE_URL: db, DIRECT_URL: db, AUTH_URL: base, AUTH_SECRET: 'offline-test-placeholder' },
+  stdio: ['ignore', 'ignore', 'inherit'],
+});
+const paths = [
+  '/', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions',
+  '/business-solutions/data-workbench', '/business-solutions/cash-profit', '/business-solutions/ecommerce-profit',
+  '/business-solutions/planning', '/study', '/study/course', '/study/course/academy-excel', '/study/courses',
+  '/pgdm', '/placement-day-war-room', '/tools', '/tools/financial-modelling', '/tools/dcf-valuation-model',
+  '/research', '/insights', '/markets', '/markets/calendar', '/markets/sector-heatmap',
+  '/company', '/predictions', '/predictions/ledger', '/tracker', '/data-lab', '/pricing', '/about',
+  '/services', '/contact', '/terms', '/ask',
+];
+const screenshots = new Set(['/', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions/data-workbench', '/study', '/tools']);
+const cases = [
+  { name: 'desktop-light', width: 1280, height: 800, theme: 'light' },
+  { name: 'desktop-dark', width: 1280, height: 800, theme: 'dark' },
+  { name: 'mobile-light', width: 390, height: 844, theme: 'light' },
+  { name: 'mobile-dark', width: 390, height: 844, theme: 'dark' },
+];
+const results = [];
+let browser;
+try {
+  let ready = false;
+  for (let i=0; i<60; i++) {
+    try { const response = await fetch(base+'/robots.txt', { signal: AbortSignal.timeout(1000) }); await response.body?.cancel(); if(response.ok){ready=true;break;} } catch { /* starting */ }
+    await wait(500);
+  }
+  assert.ok(ready, 'Isolated app did not start');
+  browser = await chromium.launch({ headless: true });
+  await Promise.all(cases.map(async ({name,width,height,theme}) => {
+    const context = await browser.newContext({ viewport: {width,height}, colorScheme: theme, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+    await context.addInitScript(t => { try { localStorage.setItem('theme', t) } catch { /* anonymous static frame */ } }, theme);
+    await context.route('**/*', r => {
+      const url = r.request().url();
+      return url.startsWith(base + '/') || url.startsWith('data:') || url.startsWith('blob:') ? r.continue() : r.abort();
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7000);
+    for (const path of paths) {
+      try {
+        const res = await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await page.locator('h1').first().waitFor({state:'attached',timeout: 8000});
+        // Wait for theme class and stylesheet, then let color transitions settle.
+        if(path !== '/study/courses') await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme,{timeout:5000});
+        await page.waitForTimeout(450);
+        const measured = await page.evaluate(() => {
+          const rgb = s => { const match=s.match(/^rgba?\(([^)]+)\)$/); return match ? match[1].split(',').map(Number) : null };
+          const luminance = a => a.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,n,i)=>v+n*[.2126,.7152,.0722][i],0);
+          const issue=[]; let checked=0;
+          for (const el of document.querySelectorAll('body *')) {
+            if (!Array.from(el.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()) || el.closest('details:not([open]) :not(summary)')) continue;
+            const box=el.getBoundingClientRect(); if(box.width<2||box.height<2) continue;
+            const style=getComputedStyle(el); const fg=rgb(style.color); let bg=null,skip=false;
+            for(let parent=el;parent;parent=parent.parentElement){
+              const p=getComputedStyle(parent);
+              if(p.visibility==='hidden'||p.display==='none'||Number(p.opacity)<.95||(!bg&&p.backgroundImage!=='none')){skip=true;break;}
+              const b=rgb(p.backgroundColor);
+              if(!bg&&b&&(b.length===3||b[3]===1))bg=b;
+              else if(!bg&&b&&b[3]>0){skip=true;break;}
+            }
+            if(skip||!fg||!bg)continue;
+            checked++;
+            const a=luminance(fg),b=luminance(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            const size=parseFloat(style.fontSize),threshold=size>=24||(size>=18.66&&Number(style.fontWeight)>=700)?3:4.5;
+            if(ratio+0.01<threshold)issue.push({text:el.textContent.trim().slice(0,90),ratio:+ratio.toFixed(2),className: String(el.className).slice(0,150)});
+          }
+          const width=document.documentElement.clientWidth;
+          const scrollWidth=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
+          return { h1:document.querySelector('h1')?.textContent?.trim(),title:document.title,width,scrollWidth,overflow:Math.max(0,scrollWidth-width),theme:document.documentElement.className,checked,lowContrast:issue.length,contrastExamples:issue.slice(0,10) };
+        });
+        if (screenshots.has(path)) await page.screenshot({path:join(output,name+'-'+(path==='/'?'home':path.replace(/^\//,'').replaceAll('/','-'))+'.png'),animations:'disabled'});
+        const row={case:name,path,status:res?.status(),...measured};
+        results.push(row);
+        console.log('BROWSER_AUDIT '+JSON.stringify(row));
+        if(path==='/business-solutions/data-workbench'&&name==='mobile-light'){
+          await page.getByRole('button',{name:'Explore fictional workbook'}).click();
+          await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+          await page.getByRole('heading',{name:/Connected outputs/}).waitFor();
+          const count=await page.getByRole('button',{name:/Export CSV/}).count();
+          assert.ok(count>=7,'Expected seven connected output families');
+          await page.getByRole('button',{name:/Export CSV/}).first().click();
+          await page.getByText('Free viewing remains available.',{exact:false}).waitFor();
+          console.log('BROWSER_WORKBENCH_OK reports='+count+' guest export locked');
+        }
+      }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }
+    }
+    await context.close();
+  }));
+  await writeFile(join(output,'report.json'),JSON.stringify(results,null,2));
+  const broken=results.filter(r=>r.error||r.status!==200||!r.h1);
+  console.log('BROWSER_AUDIT_SUMMARY '+JSON.stringify({checks:results.length,broken:broken.length,overflow:results.filter(r=>r.overflow>2).map(({case:c,path,overflow})=>({case:c,path,overflow})),contrast:results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast})=>({case:c,path,lowContrast}))}));
+  assert.deepEqual(broken,[],'Public browser journeys must render successfully');
+}finally{
+  await browser?.close();
+  server.kill();
+}

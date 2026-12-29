@@ -55,6 +55,24 @@ jobs:
       - name: Check local public pages and cache budgets
         run: node scripts/check-availability.mjs
 
+      - name: Install isolated browser audit tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kunwar-browser-audit" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/kunwar-browser-audit/node_modules/.bin/playwright" install chromium --only-shell
+      - name: Audit desktop and mobile light/dark public journeys
+        env:
+          AUDIT_PLAYWRIGHT_DIR: ${{ runner.temp }}/kunwar-browser-audit
+        run: node scripts/check-browser-journeys.mjs
+      - name: Upload private browser audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-journey-audit
+          path: .browser-audit
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+
   lighthouse:
     name: Lighthouse CI (accessibility & performance budgets)
     runs-on: ubuntu-latest

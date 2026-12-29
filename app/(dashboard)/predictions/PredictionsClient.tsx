@@ -71,7 +71,7 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
               🎯 Predictions Board
             </h1>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-              Every prediction tracked. Every outcome published. Full accountability.
+              Browse published forecasts and their recorded outcomes.
             </p>
           </div>
 
@@ -84,8 +84,8 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
             ].map((s) => (
               <div key={s.label} className="bg-white/5 border border-white/5 p-5 text-center rounded-2xl backdrop-blur-sm">
                 <p className={`text-3xl font-extrabold ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">{s.label}</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">{s.sub}</p>
+                <p className="text-[10px] font-bold text-content-secondary uppercase tracking-widest mt-2">{s.label}</p>
+                <p className="text-[10px] text-slate-300 mt-0.5">{s.sub}</p>
               </div>
             ))}
           </div>
@@ -94,7 +94,7 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
 
       {/* ─── Filters ─── */}
 
-      <section className="border-b border-white/5 bg-[#0f1522] py-6 lg:sticky lg:top-16 lg:z-40">
+      <section className="border-b border-border-subtle bg-surface py-6 lg:sticky lg:top-16 lg:z-40">
 
         <div className="max-w-[1400px] mx-auto px-6 flex flex-wrap gap-4 items-center">
           <div className="flex gap-2 flex-wrap">
@@ -135,12 +135,12 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
           {/* LEFT: OFFICIAL PREDICTIONS */}
           <div className="lg:col-span-3 space-y-8">
             <h2 className="text-xl font-extrabold text-content-primary flex items-center gap-2">
-              🏛️ Official Forecasts <span className="text-sm font-medium text-slate-500 ml-2">({filteredOfficial.length})</span>
+              🏛️ Official Forecasts <span className="text-sm font-medium text-content-muted ml-2">({filteredOfficial.length})</span>
             </h2>
 
             {filteredOfficial.length === 0 ? (
-              <div className="text-center py-24 bg-white/5 rounded-3xl border border-white/5">
-                <p className="text-lg font-medium text-slate-400">No official predictions match your filters.</p>
+              <div className="text-center py-16 bg-surface rounded-3xl border border-border-subtle">
+                <p className="text-lg font-medium text-content-secondary">No official predictions match your filters.</p>
               </div>
             ) : (
               <div className="grid gap-5 md:grid-cols-2">
@@ -163,7 +163,7 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
                         </span>
                       </div>
 
-                      <p className="text-slate-200 font-medium leading-relaxed italic flex-1">
+                      <p className="text-content-primary font-medium leading-relaxed italic flex-1">
                         &ldquo;{p.claim}&rdquo;
                       </p>
 
@@ -172,19 +172,19 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
                           {p.author.id === 'private' ? (
                             <span className="font-bold text-slate-400">Private analyst</span>
                           ) : (
-                            <Link href={`/authors/${authorSlug}`} className="font-bold text-teal-400 hover:text-brand-hover">
+                            <Link href={`/authors/${authorSlug}`} className="font-bold text-brand hover:text-brand-hover">
                               {p.author?.name || 'Community Member'}
                             </Link>
                           )}
                         </div>
-                        <span className={isPast ? 'text-red-400 font-mono font-bold' : 'text-slate-400 font-mono'}>
+                        <span className={isPast ? 'text-error font-mono font-bold' : 'text-content-secondary font-mono'}>
                           {daysLeft === null ? 'Date TBD' : isPast ? `Resolved ${Math.abs(daysLeft)}d ago` : `${daysLeft}d left`}
                         </span>
                       </div>
 
                       {p.resolutionNote && (
-                        <div className="mt-2 bg-yellow-500/5 border border-yellow-500/10 p-3 rounded-xl">
-                          <p className="text-xs text-yellow-500/80">📝 {p.resolutionNote}</p>
+                        <div className="mt-2 bg-warning-muted border border-warning/20 p-3 rounded-xl">
+                          <p className="text-xs text-warning">📝 {p.resolutionNote}</p>
                         </div>
                       )}
                     </article>
@@ -205,7 +205,7 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
               <div role="status" aria-label="Checking sign-in status" className="h-24 rounded-2xl bg-surface border border-white/10 animate-pulse" />
             ) : isLoggedIn ? (
               <form action={createCommunityPrediction} className="bg-surface p-4 rounded-2xl border border-brand/30 shadow-[0_0_15px_rgba(13,110,110,0.15)] space-y-3">
-                <p className="text-xs font-bold text-teal-400 uppercase tracking-widest mb-2">Publish a Prediction</p>
+                <p className="text-xs font-bold text-brand uppercase tracking-widest mb-2">Publish a Prediction</p>
                 <textarea
                   name="claim"
                   required
@@ -219,13 +219,13 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
               </form>
             ) : (
               <div className="bg-surface p-4 rounded-2xl border border-border-subtle text-center">
-                <p className="text-xs text-slate-400">Log in to post directly to the live prediction feed.</p>
+                <p className="text-xs text-content-secondary">Log in to post directly to the live prediction feed.</p>
               </div>
             )}
 
             {/* Community Feed Scrolling Container */}
 
-            <div className="relative h-[min(80dvh,50rem)] max-h-[min(80dvh,50rem)] overflow-hidden bg-[#1A1F2E]/50 rounded-2xl border border-white/5 py-4 shrink-0">
+            <div className="relative h-[min(80dvh,50rem)] max-h-[min(80dvh,50rem)] overflow-hidden bg-surface rounded-2xl border border-border-subtle py-4 shrink-0">
 
               {/* Fade out edges */}
               <div className="absolute top-0 w-full h-10 bg-gradient-to-b from-surface-muted to-transparent z-10 pointer-events-none" />
@@ -241,10 +241,10 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
                       <span className="font-bold text-content-primary text-xs">{p.author?.name || 'Community Member'}</span>
                       <VerificationBadge role={p.author?.role || 'MEMBER'} customBadge={p.author.customBadge} />
                     </div>
-                    <p className="text-sm text-slate-300 italic mb-2">"{p.claim}"</p>
-                    <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono">
+                    <p className="text-sm text-content-secondary italic mb-2">"{p.claim}"</p>
+                    <div className="flex justify-between items-center text-[10px] text-content-muted font-mono">
                       <span>{new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span className="text-teal-400">{p.status}</span>
+                      <span className="text-brand">{p.status}</span>
                     </div>
 
                     {/* Admin Delete Action for live feed */}
@@ -276,7 +276,7 @@ export default function PredictionsClient({ predictions, sectors, stats }: Predi
 
                 {communityPredictions.length === 0 && (
                   <div className="text-center py-20">
-                    <p className="text-slate-500 text-sm">No community predictions yet. Be the first!</p>
+                    <p className="text-content-muted text-sm">No community predictions yet. Be the first!</p>
                   </div>
                 )}
               </div>

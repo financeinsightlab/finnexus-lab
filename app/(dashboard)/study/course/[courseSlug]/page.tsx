@@ -27,11 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = getStructuredLearningCourse(courseSlug);
   if (!course) return { title: 'Course not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const presentation = coursePresentation(course);
+  const description = `${course.title}: ${course.lessons.length} lessons in ${presentation.section}. ${course.description}`.slice(0, 158);
   return {
     title: `${course.title} | ${presentation.section}`,
-    description: course.description,
+    description,
     alternates: { canonical: `https://kunwaranalytics.in/study/course/${course.slug}` },
-    openGraph: { title: course.title, description: course.description, url: `https://kunwaranalytics.in/study/course/${course.slug}`, type: 'article' },
+    openGraph: { title: course.title, description, url: `https://kunwaranalytics.in/study/course/${course.slug}`, type: 'article' },
   };
 }
 

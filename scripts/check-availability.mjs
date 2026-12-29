@@ -127,10 +127,9 @@ try {
   console.log('Public sitemap paths checked:', paths.length, 'problems:', problems.length);
   console.log('SEO metadata/H1/indexability issues:',seoProblems.length,JSON.stringify(seoProblems.slice(0,100)));
   console.log('SEO duplicate titles/descriptions:',duplicateMeta.length,JSON.stringify(duplicateMeta.slice(0,100)));
-  // Missing metadata, H1s and duplicate text are tracked as an explicit audit, not silently ignored.
-  // Keep legacy templates visible while the phased repair is underway; the key release routes must pass.
-  const priorityRoutes=new Set(['/','/study/courses','/study/course','/company','/tools','/business-solutions','/business-solutions/dashboard','/business-solutions/data-workbench','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/planning','/learning-dashboard','/markets/calendar','/markets/sector-heatmap','/tools/ratio-analyzer','/tools/cca-valuation','/tools/dcf-valuation-model']);
-  assert.deepEqual(seoProblems.filter(x=>priorityRoutes.has(x.path)),[],'Priority SEO pages must have title, description, H1, indexability and valid structured data');
+  // Every public sitemap page must pass the technical SEO gate.
+  assert.deepEqual(seoProblems, [], 'All sitemap pages must have title, description, H1, indexability and valid structured data');
+  assert.deepEqual(duplicateMeta, [], 'Sitemap page titles and descriptions must be unique');
   assert.deepEqual(problems.slice(0, 10), [], 'Invalid sitemap pages or canonicals ' + JSON.stringify(problems.slice(0, 10)));
 } finally {
   server.kill();

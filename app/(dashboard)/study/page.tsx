@@ -16,7 +16,7 @@ import PromotionSlot from '@/components/promotions/PromotionSlot'
 import LearnSubNav from '@/components/hub-navigation/LearnSubNav'
 
 export const metadata: Metadata = {
-  title: 'Study Material | Kunwar Analytics',
+  title: 'Finance & Business Analytics Study Materials',
   description: 'Structured study material for finance and analytics: concept notes, formula sheets, placement prep and revision courses for PGDM and CFA-style exams.',
   alternates: { canonical: 'https://kunwaranalytics.in/study' },
   openGraph: {
