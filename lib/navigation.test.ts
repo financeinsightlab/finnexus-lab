@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { NAV_CLUSTERS, NAV_LINKS, QUICK_ACTIONS, isNavActive } from '@/lib/navigation';
 
 describe('navigation model', () => {
-    it('retains five existing hubs and adds business hub with unique ids and landing hrefs', () => {
+    it('puts the business hub first and retains all six hubs', () => {
         expect(NAV_CLUSTERS).toHaveLength(6);
         expect(new Set(NAV_CLUSTERS.map((c) => c.id)).size).toBe(6);
-        expect(NAV_CLUSTERS.map(c => c.id)).toEqual(['research','tools','markets','learn','business','company']);
-        expect(NAV_CLUSTERS.find(c => c.id === 'business')?.items.map(i => i.href)).toEqual(['/business-solutions/dashboard','/business-solutions','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/data-workbench','/business-solutions/planning']);
+        expect(NAV_CLUSTERS.map(c => c.id)).toEqual(['business','tools','research','markets','learn','company']);
+        expect(NAV_CLUSTERS.find(c => c.id === 'business')?.items.map(i => i.href)).toEqual(['/business-solutions/dashboard','/business-solutions','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/data-workbench','/business-solutions/planning','/pricing']);
         expect(NAV_CLUSTERS.find(c=>c.id==='learn')?.href).toBe('/learning-dashboard');
+        const learn = NAV_CLUSTERS.find(c => c.id === 'learn')!;
+        expect(learn.items.map(i => i.href)).toContain('/resources');
+        expect(learn.groups?.flatMap(g => g.items.map(i => i.href))).toContain('/resources');
+        expect(QUICK_ACTIONS[0].href).toBe('/business-solutions/dashboard');
         expect(NAV_CLUSTERS.find(c=>c.id==='business')?.href).toBe('/business-solutions/dashboard');
         for (const cluster of NAV_CLUSTERS) {
             expect(cluster.href.startsWith('/')).toBe(true);

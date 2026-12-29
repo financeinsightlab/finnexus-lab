@@ -1,7 +1,7 @@
 // lib/navigation.ts — single source of truth for site navigation.
 //
 // Architecture: 6 top-level hubs:
-//   Research | Tools | Markets | Learn | Business | Company
+//   Business | Tools | Research | Markets | Learn | Company
 
 export interface NavItem {
     /** Display label. */
@@ -42,34 +42,19 @@ export interface NavCluster {
 
 export const NAV_CLUSTERS: NavCluster[] = [
     {
-        id: 'research',
-        label: 'Research',
-        icon: '📊',
-        href: '/research',
-        description: 'Institutional research, sector insights and data-driven projects.',
+        id: 'business',
+        label: 'Business',
+        icon: '💼',
+        href: '/business-solutions/dashboard',
+        description: 'Business reporting, imports, planning, pricing and actionable cash and profit tools.',
         items: [
-            { label: 'Research Reports', href: '/research', icon: '📚', description: 'In-depth sector and company research' },
-            { label: 'Insights', href: '/insights', icon: '💡', description: 'Short, sharp strategy notes' },
-            { label: 'Data Lab', href: '/data-lab', icon: '🔬', description: 'Reproducible analysis projects' },
-            { label: 'Case Studies', href: '/case-studies', icon: '📁', description: 'Client engagements and outcomes' },
-            { label: 'Projects', href: '/projects', icon: '🧪', description: 'Portfolio of analytics & modelling work' },
-        ],
-        groups: [
-            {
-                name: 'Publications',
-                items: [
-                    { label: 'Research Reports', href: '/research', icon: '📚', description: 'In-depth sector and company research' },
-                    { label: 'Insights', href: '/insights', icon: '💡', description: 'Short, sharp strategy notes' },
-                ],
-            },
-            {
-                name: 'Applied Analysis',
-                items: [
-                    { label: 'Data Lab', href: '/data-lab', icon: '🔬', description: 'Reproducible analysis projects' },
-                    { label: 'Case Studies', href: '/case-studies', icon: '📁', description: 'Client engagements and outcomes' },
-                    { label: 'Projects', href: '/projects', icon: '🧪', description: 'Portfolio of analytics & modelling work' },
-                ],
-            },
+            { label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼', description: 'Your business workspace — reports, data and modelling' },
+            { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Product overview, interactive demos and reviewed reports' },
+            { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
+            { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
+            { label: 'Connected Data Workbench', href: '/business-solutions/data-workbench', icon: '🔗', description: 'Import Excel or CSV; explore compatible reports and export options' },
+            { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables, inventory, customer economics and pricing' },
+            { label: 'Pricing & Plans', href: '/pricing', icon: '💳', description: 'Free demos, paid exports and reviewed report prices' },
         ],
     },
     {
@@ -105,6 +90,37 @@ export const NAV_CLUSTERS: NavCluster[] = [
                     { label: 'Startup Financials', href: '/startup-financials', icon: '🚀', description: 'VC 3-statement runway engine' },
                     { label: 'SaaS LTV/CAC Lab', href: '/tools/saas-ltv-cac-model', icon: '💻', description: 'Unit economics & cohorts' },
                     { label: 'All Calculators', href: '/tools', icon: '🧮', description: 'Finance and analytics calculators' },
+                ],
+            },
+        ],
+    },
+    {
+        id: 'research',
+        label: 'Research',
+        icon: '📊',
+        href: '/research',
+        description: 'Institutional research, sector insights and data-driven projects.',
+        items: [
+            { label: 'Research Reports', href: '/research', icon: '📚', description: 'In-depth sector and company research' },
+            { label: 'Insights', href: '/insights', icon: '💡', description: 'Short, sharp strategy notes' },
+            { label: 'Data Lab', href: '/data-lab', icon: '🔬', description: 'Reproducible analysis projects' },
+            { label: 'Case Studies', href: '/case-studies', icon: '📁', description: 'Client engagements and outcomes' },
+            { label: 'Projects', href: '/projects', icon: '🧪', description: 'Portfolio of analytics & modelling work' },
+        ],
+        groups: [
+            {
+                name: 'Publications',
+                items: [
+                    { label: 'Research Reports', href: '/research', icon: '📚', description: 'In-depth sector and company research' },
+                    { label: 'Insights', href: '/insights', icon: '💡', description: 'Short, sharp strategy notes' },
+                ],
+            },
+            {
+                name: 'Applied Analysis',
+                items: [
+                    { label: 'Data Lab', href: '/data-lab', icon: '🔬', description: 'Reproducible analysis projects' },
+                    { label: 'Case Studies', href: '/case-studies', icon: '📁', description: 'Client engagements and outcomes' },
+                    { label: 'Projects', href: '/projects', icon: '🧪', description: 'Portfolio of analytics & modelling work' },
                 ],
             },
         ],
@@ -170,9 +186,10 @@ export const NAV_CLUSTERS: NavCluster[] = [
         label: 'Learn',
         icon: '🎓',
         href: '/learning-dashboard',
-        description: 'Courses, study material and credentials.',
+        description: 'Courses, research resources, study material and credentials.',
         items: [
             { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
+            { label: 'Browse Resources', href: '/resources', icon: '📚', description: 'Curated learning, research and market resources' },
             { label: 'Study Material', href: '/study', icon: '📖', description: 'Notes, formula sheets and revision' },
             { label: 'PGDM Program', href: '/pgdm', icon: '🏛️', description: '14 subjects, 73 lectures and quizzes' },
             { label: 'Finance Terms', href: '/finance-terms', icon: '📚', description: 'Plain-language finance definitions' },
@@ -186,6 +203,7 @@ export const NAV_CLUSTERS: NavCluster[] = [
                 name: 'Curriculum & Programs',
                 items: [
                     { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
+                    { label: 'Browse Resources', href: '/resources', icon: '📚', description: 'Curated learning, research and market resources' },
                     { label: 'Study Material', href: '/study', icon: '📖', description: 'Core finance course modules' },
                     { label: 'PGDM Program', href: '/pgdm', icon: '🏛️', description: '14 subjects, 73 lectures & quizzes' },
                     { label: 'Finance Terms', href: '/finance-terms', icon: '📚', description: 'Glossary of financial definitions' },
@@ -203,21 +221,6 @@ export const NAV_CLUSTERS: NavCluster[] = [
         ],
     },
     {
-        id: 'business',
-        label: 'Business',
-        icon: '💼',
-        href: '/business-solutions/dashboard',
-        description: 'Business reporting, planning, margin and commercial intelligence.',
-        items: [
-            { label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼', description: 'Connected business data, reports and modelling workflow' },
-            { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Explore business reporting products' },
-            { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
-            { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
-            { label: 'Connected Data Workbench', href: '/business-solutions/data-workbench', icon: '🔗', description: 'Import spreadsheet data once and discover compatible reports' },
-            { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables, inventory, customer economics and pricing' },
-        ],
-    },
-    {
         id: 'company',
         label: 'Company',
         icon: '🏢',
@@ -227,7 +230,6 @@ export const NAV_CLUSTERS: NavCluster[] = [
             { label: 'About', href: '/about', icon: 'ℹ️', description: 'Mission and approach' },
             { label: 'Services', href: '/services', icon: '🛠️', description: 'Research, modelling and advisory' },
             { label: 'Enterprise', href: '/enterprise', icon: '🏦', description: 'Custom engagements for teams' },
-            { label: 'Pricing', href: '/pricing', icon: '💳', description: 'Plans for individuals and teams' },
             { label: 'Speaking', href: '/speaking', icon: '🎤', description: 'Talks, workshops and sessions' },
             { label: 'Résumé', href: '/resume', icon: '📄', description: 'Professional experience and skills' },
             { label: 'Contact', href: '/contact', icon: '✉️', description: 'Start a conversation' },
@@ -246,7 +248,6 @@ export const NAV_CLUSTERS: NavCluster[] = [
                 items: [
                     { label: 'Services', href: '/services', icon: '🛠️', description: 'Research, modelling and advisory' },
                     { label: 'Enterprise', href: '/enterprise', icon: '🏦', description: 'Custom institutional solutions' },
-                    { label: 'Pricing', href: '/pricing', icon: '💳', description: 'Subscription tiers & entitlements' },
                     { label: 'Contact', href: '/contact', icon: '✉️', description: 'Direct business enquiries & support' },
                 ],
             },
@@ -258,15 +259,19 @@ export const NAV_CLUSTERS: NavCluster[] = [
 export const NAV_LINKS: NavItem[] = NAV_CLUSTERS.flatMap((cluster) => cluster.items);
 
 /** Primary call-to-action shown in the navbar and mobile drawer. */
-export const NAV_CTA: NavItem = { label: 'Work With Me', href: '/contact', icon: '🚀' };
+export const NAV_CTA: NavItem = { label: 'Request a report', href: '/contact', icon: '🚀' };
 
 /**
  * "Jump to" destinations shown in global search before the user types.
  */
 export const QUICK_ACTIONS: NavItem[] = [
     { label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼', description: 'Connected business data, reports and modelling workflow' },
-    { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
     { label: 'Business Solutions', href: '/business-solutions', icon: '💼', description: 'Cash, contribution, receivables and order profitability' },
+    { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Review cash flow and receivables' },
+    { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'Review SKU margins and settlements' },
+    { label: 'Connected Data Workbench', href: '/business-solutions/data-workbench', icon: '🔗', description: 'Import Excel or CSV and discover reports' },
+    { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables and inventory' },
+    { label: 'Pricing & Plans', href: '/pricing', icon: '💳', description: 'Free demos, paid exports and reviewed report prices' },
     { label: 'Dashboard', href: '/dashboard', icon: '🏠', description: 'Saved articles, progress and your plan' },
     { label: 'Market Terminal', href: '/markets', icon: '🖥️', description: 'Institutional global multi-asset terminal' },
     { label: 'Placement Day War Room', href: '/placement-day-war-room', icon: '🎯', description: 'AI interview simulator & technical lab' },
@@ -278,7 +283,8 @@ export const QUICK_ACTIONS: NavItem[] = [
     { label: 'Ask Kunwar', href: '/ask', icon: '💬', description: 'Grounded Q&A over research and study content' },
     { label: 'Research library', href: '/research', icon: '📊', description: 'All research reports' },
     { label: 'Prediction Ledger', href: '/predictions/ledger', icon: '📒', description: 'Scored public track record' },
-    { label: 'Pricing', href: '/pricing', icon: '💳', description: 'Plans and upgrade' },
+    { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
+    { label: 'Browse Resources', href: '/resources', icon: '📚', description: 'Curated learning, research and market resources' },
 ];
 
 /**

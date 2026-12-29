@@ -1,9 +1,6 @@
-# Kunwar Analytics — Financial Intelligence Platform
+# Kunwar Analytics — Business Finance & Analytics
 
-> Institutional-grade financial research, market insights, and a complete PGDM
-> curriculum (Finance major + Business Analytics minor) with 73 full lectures,
-> worked examples, case studies, quizzes, cheat sheets and interactive
-> calculators. The following links are public. Progress, tests and certificates may require sign-in.
+> Business financial analytics for small businesses and finance teams: local CSV/XLSX analysis of cash, invoices, margins, supplier balances, budget, ecommerce settlements, inventory and planning. Free report viewing and fictional demo; eligible Pro access ₹999/month after manual payment verification for official exports. Optional Google Sheets pilot pending verification; no automatic refresh or public accounting sync. Separately accessible financial research, market tools, and PGDM learning resources.
 
 ## Core sections
 
@@ -20,7 +17,11 @@
 - [Source and update status](https://kunwaranalytics.in/data-freshness) — verify freshness before citing a value
 - [Finance glossary](https://kunwaranalytics.in/finance-terms) — terms and definitions
 
-- [Home](https://kunwaranalytics.in) — platform overview, featured research
+- [Home](https://kunwaranalytics.in/) — business products, calculated demo, pricing, and data use
+- [Run fictional business demo](https://kunwaranalytics.in/business-solutions/data-workbench?demo=1#report-results) — working report calculation, not a real customer case
+- [Cash & collections](https://kunwaranalytics.in/business-solutions/cash-profit) — report overdue receivables and contribution
+- [E-commerce profitability](https://kunwaranalytics.in/business-solutions/ecommerce-profit) — order and SKU margins, settlement exceptions
+- [Resource library](https://kunwaranalytics.in/resources) — previous curated research, learning, finance terms and featured content
 - [PGDM curriculum hub](https://kunwaranalytics.in/pgdm) — 14 subjects: Core (PGDM 301–302), Finance major (F01–F06), Business Analytics minor (BA01–BA06)
 - [Research library](https://kunwaranalytics.in/research) — institutional market reports
 - [Strategic insights](https://kunwaranalytics.in/insights) — market briefs and executive notes

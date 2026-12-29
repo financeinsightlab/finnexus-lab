@@ -36,7 +36,7 @@ export default function DashboardSidebar() {
   // Start with the cluster containing the current route expanded, so users
   // landing deep in a section see their context without hunting.
   const [expanded, setExpanded] = useState<string | null>(
-    () => NAV_CLUSTERS.find((c) => isNavActive(pathname, c.href) || c.items.some((i) => isNavActive(pathname, i.href)))?.id ?? null
+    () => NAV_CLUSTERS.find((c) => isNavActive(pathname, c.href) || c.items.some((i) => isNavActive(pathname, i.href)))?.id ?? 'business'
   );
 
   // Keep session-dependent navigation out of the server-rendered public shell.
@@ -56,33 +56,6 @@ export default function DashboardSidebar() {
 className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 overflow-hidden bg-surface border-r border-border-subtle z-40 transition-all duration-300"
     >
       <nav className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y py-6 px-3 custom-scrollbar" tabIndex={0} data-lenis-prevent aria-label="Dashboard navigation">
-
-        {/* Dashboard (always first) */}
-        <div className="mb-4">
-          <Link
-            href="/dashboard"
-            aria-current={pathname === '/dashboard' ? 'page' : undefined}
-            title={collapsed ? 'Dashboard' : undefined}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${isActive('/dashboard')
-                ? 'bg-brand-muted text-brand'
-                : 'text-content-secondary hover:bg-accent'
-              }`}
-          >
-            <LayoutDashboard size={20} className={`shrink-0 ${isActive('/dashboard') ? 'text-brand' : 'text-content-muted group-hover:text-content-primary transition-colors'}`} />
-            <AnimatePresence mode="wait">
-              {!collapsed && (
-                <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="font-medium text-sm whitespace-nowrap overflow-hidden"
-                >
-                  Dashboard
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </Link>
-        </div>
 
         {/* Toggle Button */}
         <div className={`flex ${collapsed ? 'justify-center' : 'justify-end'} mb-6`}>
@@ -145,7 +118,7 @@ className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 o
                         className="overflow-hidden ml-4 mt-1 pl-3 border-l border-border-subtle space-y-0.5"
                       >
                         {cluster.items.map((item) => {
-                          const itemActive = item.href === cluster.href ? pathname === item.href : isActive(item.href);
+                          const itemActive = item.href === cluster.href || item.href === '/business-solutions' ? pathname === item.href : isActive(item.href);
                           return (
                             <Link
                               key={`${cluster.id}-${item.href}`}
@@ -170,6 +143,34 @@ className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 o
             </div>
           );
         })}
+
+        {/* Personal account dashboard */}
+        <div className="mt-6 border-t border-border-subtle pt-4">
+          <Link
+            href="/dashboard"
+            aria-current={pathname === '/dashboard' ? 'page' : undefined}
+            title={collapsed ? 'My dashboard' : undefined}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${isActive('/dashboard')
+                ? 'bg-brand-muted text-brand'
+                : 'text-content-secondary hover:bg-accent'
+              }`}
+          >
+            <LayoutDashboard size={20} className={`shrink-0 ${isActive('/dashboard') ? 'text-brand' : 'text-content-muted group-hover:text-content-primary transition-colors'}`} />
+            <AnimatePresence mode="wait">
+              {!collapsed && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  className="font-medium text-sm whitespace-nowrap overflow-hidden"
+                >
+                  My dashboard
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </Link>
+        </div>
+
       </nav>
     </motion.aside>
   );

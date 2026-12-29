@@ -18,7 +18,7 @@ const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'star
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 const paths = [
-  '/', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions',
+  '/', '/resources', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions',
   '/business-solutions/data-workbench', '/business-solutions/cash-profit', '/business-solutions/ecommerce-profit',
   '/business-solutions/planning', '/study', '/study/course', '/study/course/academy-excel', '/study/courses',
   '/pgdm', '/placement-day-war-room', '/tools', '/tools/financial-modelling', '/tools/dcf-valuation-model',
@@ -95,6 +95,17 @@ try {
         const row={case:name,path,status:res?.status(),...measured};
         results.push(row);
         console.log('BROWSER_AUDIT '+JSON.stringify(row));
+        if(path==='/'&&name==='desktop-light'){
+          assert.ok(await page.getByRole('heading',{name:/Choose your business problem/}).count(),'Home must lead with working products');
+          assert.ok(await page.getByRole('link',{name:'Try the live demo free'}).isVisible(),'Demo must be obvious');
+          assert.ok(await page.locator('a[href="/privacy"]').count(),'Homepage must link privacy');
+          assert.equal(await page.getByRole('heading',{name:/Everything You Need to Become an Analyst/}).count(),0,'Learning belongs in the resource hub');
+          await page.getByRole('link',{name:'Try the live demo free'}).click();
+          await page.getByRole('heading',{name:/Connected outputs/}).waitFor({timeout:15000});
+          assert.ok(await page.getByRole('button',{name:/Export CSV/}).count()>=7,'One-click demo must calculate real sample reports');
+          assert.ok(await page.getByText('Fictional sample workbook',{exact:false}).count(),'Demo needs a fictional-data label');
+          console.log('BUSINESS_FIRST_JOURNEY_OK visible direct demo and calculated outputs');
+        }
         if(path==='/business-solutions/data-workbench'&&name==='mobile-light'){
           await page.getByRole('button',{name:'Explore fictional workbook'}).click();
           await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
