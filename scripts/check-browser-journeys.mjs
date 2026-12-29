@@ -104,7 +104,15 @@ try {
           await page.getByRole('heading',{name:/Connected outputs/}).waitFor({timeout:15000});
           assert.ok(await page.getByRole('button',{name:/Export CSV/}).count()>=7,'One-click demo must calculate real sample reports');
           assert.ok(await page.getByText('Fictional sample workbook',{exact:false}).count(),'Demo needs a fictional-data label');
-          console.log('BUSINESS_FIRST_JOURNEY_OK visible direct demo and calculated outputs');
+          const pack=page.getByRole('region',{name:'Build your custom report pack'});
+          await pack.getByRole('button',{name:'Clear selection'}).click();
+          assert.ok(await pack.getByText(/0 of \d+ reports selected/).count(),'Report selection must clear');
+          assert.equal(await pack.getByRole('button',{name:/Export selected reports XLSX/}).count(),0,'Empty packs cannot export');
+          await pack.getByRole('checkbox').first().check();
+          await pack.getByText(/1 of \d+ reports selected/).waitFor();
+          await pack.getByRole('button',{name:/Export selected reports XLSX/}).click();
+          await pack.getByText('Free viewing remains available.',{exact:false}).waitFor();
+          console.log('BUSINESS_FIRST_JOURNEY_OK visible direct demo, calculated outputs and selected reports export gate');
         }
         if(path==='/business-solutions/data-workbench'&&name==='mobile-light'){
           await page.getByRole('button',{name:'Explore fictional workbook'}).click();
