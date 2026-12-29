@@ -2,6 +2,7 @@
 import {SCHEMAS,type DatasetSchema} from '@/lib/business-data-workbench';
 type Workflow={title:string;purpose:string;roles:DatasetSchema[];optional?:DatasetSchema[]};
 const workflows:Workflow[]=[
+ {title:'Collection promise review',purpose:'Compare supplied invoice payment promises and current open balance as of the same snapshot; identify past-date and missing promises without contacting customers.',roles:['invoice','collection_promises']},
  {title:'Finance & collections',purpose:'Track sales, supplied costs, outstanding invoices and operating contribution.',roles:['invoice','expense']},
  {title:'Supplier obligations',purpose:'Review supplier due dates and outstanding amounts.',roles:['payables']},
  {title:'Native-currency open balances',purpose:'Review outstanding balances and aging without mixing currencies. Each snapshot can run independently.',roles:['open_receivable'],optional:['open_payable']},
