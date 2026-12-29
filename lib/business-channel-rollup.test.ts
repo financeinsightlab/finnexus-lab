@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';import {channelRollup} from './business-channel-rollup';import {marketingAttribution,ATTRIBUTION_COLUMNS,MARKETING_SPEND_COLUMNS} from './business-marketing-attribution';import {ECOM_HEADERS} from './business-intelligence';import {calculateConnected} from './business-data-workbench';
+const a=ECOM_HEADERS.join(',')+'\nA,Store,SKU1,2026-12-01,1000,0,0,100,50,80,300,800,800\nB,Market,SKU2,2026-12-02,500,0,0,50,20,30,200,450,450\nC,Store,SKU3,2026-12-03,200,0,0,20,10,0,100,180,180';
+const credits=ATTRIBUTION_COLUMNS.join(',')+'\nStore,A,Search,Brand,7500\nStore,A,Social,Awareness,2500\nMarket,B,Search,Generic,10000';
+const spend=MARKETING_SPEND_COLUMNS.join(',')+'\nS1,2026-12-01,Search,Brand,100\nS2,2026-12-02,Search,Generic,150\nS3,2026-12-02,Social,Awareness,100';
+const run=(s=spend)=>channelRollup(marketingAttribution(a,credits,s,'2026-12-01','2026-12-29'));
+describe('marketing channel and commerce source rollup',()=>{
+ it('pools ratios using actual summed spend, never average campaign ratios',()=>{const r=run();expect(r.channels.find(x=>x.channel==='Search')).toMatchObject({revenue:125000,suppliedSpend:25000,roas:5,missingSpend:0,afterSpend:39250});expect(r.matrix.reduce((s,x)=>s+x.revenue,0)).toBe(150000);expect(r.sales.find(x=>x.channel==='Store')).toMatchObject({attributed:100000,unattributed:20000,creditedOrders:1,unassignedOrders:1,coverage:83.33});});
+ it('does not infer spend or a complete ROAS when campaign spending is missing',()=>{const r=run(spend.replace('\nS2,2026-12-02,Search,Generic,150',''));expect(r.channels.find(x=>x.channel==='Search')).toMatchObject({missingSpend:1,roas:null,afterSpend:null,suppliedSpend:10000});});
+ it('publishes channel and sales source detail tables in the existing attribution report',()=>{const r=calculateConnected({orders:a,attribution:credits,marketing_spend:spend},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);const report=r.reports.find(x=>x.id==='marketing-attribution');expect(report?.details?.map(x=>x.id)).toContain('marketing-channel-rollup');expect(report?.details?.map(x=>x.id)).toContain('commerce-channel-coverage');});
+});
