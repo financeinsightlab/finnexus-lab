@@ -134,7 +134,7 @@ export default function OptionsChainView() {
                     <td className="py-2 px-2 text-right text-neutral-400">
                       {s.callIV.toFixed(1)}%
                     </td>
-                    <td className="py-2 px-3 text-right font-bold text-white border-r border-neutral-800">
+                    <td className="py-2 px-3 text-right font-bold text-content-primary border-r border-neutral-800">
                       {s.callLtp.toFixed(2)}
                     </td>
 
@@ -156,7 +156,7 @@ export default function OptionsChainView() {
                     </td>
 
                     {/* Put */}
-                    <td className="py-2 px-3 text-left font-bold text-white border-l border-neutral-800">
+                    <td className="py-2 px-3 text-left font-bold text-content-primary border-l border-neutral-800">
                       {s.putLtp.toFixed(2)}
                     </td>
                     <td className="py-2 px-2 text-left text-neutral-400">

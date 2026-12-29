@@ -1,0 +1,142 @@
+// CI-only authenticated admin smoke, using a disposable PostgreSQL service.
+import { spawn, execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { setTimeout as wait } from 'node:timers/promises';
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import pg from 'pg';
+import bcryptjs from 'bcryptjs';
+
+assert.equal(process.env.CI,'true','Admin fixture must run only in CI');
+const db = 'postgresql://kunwar_ci:fixture-only-password@127.0.0.1:5433/kunwar_admin_ci?sslmode=disable';
+const base = 'http://localhost:3423';
+const output = '.browser-audit';
+await mkdir(output,{recursive:true});
+const env = {
+  PATH:process.env.PATH, HOME:process.env.HOME, NODE_ENV:'development', NEXT_TELEMETRY_DISABLED:'1',
+  DATABASE_URL:db,DIRECT_URL:db,AUTH_URL:base,AUTH_TRUST_HOST:'true',
+  AUTH_SECRET:randomBytes(32).toString('hex'), AI_ENCRYPTION_MASTER_KEY:randomBytes(32).toString('hex'),
+  GOOGLE_CLIENT_ID:'ci-only-unused', GOOGLE_CLIENT_SECRET:'ci-only-unused',
+};
+const root=process.env.AUDIT_PLAYWRIGHT_DIR;
+const require=createRequire(root?join(root,'package.json'):import.meta.url);
+const {chromium}=require('playwright');
+// This command receives only the explicit loopback fixture URL, never inherited production env.
+execFileSync(process.execPath,['node_modules/prisma/build/index.js','db','push','--skip-generate'],{env,stdio:'inherit',timeout:120000});
+const pool=new pg.Pool({connectionString:db,max:2});
+const prisma=new PrismaClient({adapter:new PrismaPg(pool)});
+const fakePassword=randomBytes(18).toString('hex');
+const hash=await bcryptjs.hash(fakePassword,10);
+const adminEmail='admin-browser-fixture@example.invalid', memberEmail='member-browser-fixture@example.invalid';
+const admin=await prisma.user.create({data:{email:adminEmail,name:'Fixture Admin',password:hash,role:'ADMIN',purchasedServices:[]}});
+const member=await prisma.user.create({data:{email:memberEmail,name:'Fixture Member',password:hash,role:'MEMBER',purchasedServices:[]}});
+const draft=await prisma.post.create({data:{authorId:admin.id,title:'Existing synthetic CMS draft',slug:'ci-existing-synthetic-draft',content:'Synthetic draft must remain unchanged.',published:false}});
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','-H','127.0.0.1','-p','3423'],{env,stdio:['ignore','ignore','inherit']});
+let browser;
+const result={fixture:'isolated PostgreSQL and actual credentials sign-in',checks:[]};
+try {
+  let ready=false;
+  for(let i=0;i<120;i++){try{const res=await fetch(base+'/auth/signin',{signal:AbortSignal.timeout(10000)});await res.body?.cancel();if(res.ok){ready=true;break}}catch{/* booting */}await wait(500);}
+  assert.ok(ready,'Admin fixture app did not start');
+  browser=await chromium.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:1280,height:510},colorScheme:'light',reducedMotion:'reduce'});
+  await context.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort()});
+  const page=await context.newPage();page.setDefaultTimeout(30000);
+  const anon=await context.request.get(base+'/api/admin/ai/credentials');
+  assert.ok([401,403].includes(anon.status()),'Unauthenticated credentials access must fail');
+  const login=async(p,email)=>{
+    await p.goto(base+'/auth/signin',{waitUntil:'domcontentloaded'});
+    await p.getByLabel('Email',{exact:true}).fill(email);
+    await p.getByLabel('Password',{exact:true}).fill(fakePassword);
+    await p.locator('form').getByRole('button',{name:'Sign In',exact:true}).click();
+    await p.waitForURL('**/dashboard',{timeout:60000});
+  };
+  await login(page,adminEmail);
+  await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
+  const desktopNav=page.locator('nav[aria-label="Admin sections"]:visible').first();
+  await desktopNav.waitFor({state:'visible'});
+  const navInfo=await desktopNav.evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,overflow:getComputedStyle(e).overflowY,marker:e.hasAttribute('data-lenis-prevent')}));
+  assert.ok(navInfo.marker&&navInfo.overflow==='auto'&&navInfo.content>navInfo.height,'Desktop admin menu must be independently scrollable');
+  const box=await desktopNav.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.wheel(0,600);
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('nav[aria-label="Admin sections"]')).some(e=>e.getBoundingClientRect().width>0&&e.scrollTop>0));
+  result.checks.push('Authenticated desktop navigation scrolls');
+  // Test the actual theme toggle rather than spoofing the DOM.
+  const dark=page.getByRole('button',{name:'Switch to dark mode'});
+  if(await dark.count()){await dark.click();await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));}
+  await page.screenshot({path:join(output,'admin-dashboard-dark.png'),animations:'disabled'});
+  await page.setViewportSize({width:390,height:540});
+  await page.getByRole('button',{name:'Open sidebar'}).click();
+  const mobileNav=page.locator('#admin-mobile-sidebar nav[aria-label="Admin sections"]');
+  await mobileNav.waitFor({state:'visible'});
+  const mobileInfo=await mobileNav.evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,marker:e.hasAttribute('data-lenis-prevent')}));
+  assert.ok(mobileInfo.marker&&mobileInfo.content>mobileInfo.height,'Mobile admin navigation must fit a short viewport');
+  const mobileBox=await mobileNav.boundingBox();
+  await page.mouse.move(mobileBox.x+mobileBox.width/2,mobileBox.y+mobileBox.height/2); await page.mouse.wheel(0,500);
+  await page.waitForFunction(()=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop>0);
+  result.checks.push('Authenticated mobile menu scrolls');
+  await page.screenshot({path:join(output,'admin-mobile-sidebar-dark.png'),animations:'disabled'});
+  await page.getByRole('button',{name:'Close sidebar'}).click();
+  await page.setViewportSize({width:1280,height:760});
+  // Verify admin UI controls and storage without a network provider call.
+  await page.goto(base+'/admin/ai',{waitUntil:'domcontentloaded'});
+  await page.getByText('AI Control Center',{exact:true}).last().waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
+  const key='fixture-not-a-real-provider-key-'+randomBytes(10).toString('hex');
+  const added=await context.request.post(base+'/api/admin/ai/credentials',{data:{providerId:'openai',label:'Synthetic browser key',apiKey:key}});
+  assert.equal(added.status(),200,'Synthetic credential should save');
+  const addedJson=await added.json();
+  assert.ok(addedJson.success&&!JSON.stringify(addedJson).includes(key),'Credential response must be masked');
+  const stored=await prisma.aIProviderCredential.findUnique({where:{id:addedJson.credential.id}});
+  assert.ok(stored&&!stored.enabled&&stored.status==='DISABLED'&&stored.encryptedSecret!==key&&stored.nonce&&stored.authTag,'Key encrypted and inactive until tested');
+  const listed=await context.request.get(base+'/api/admin/ai/credentials');
+  const listedJson=await listed.json();
+  assert.equal(listed.status(),200);
+  assert.ok(listedJson.credentials.some(c=>c.id===stored.id)&&!JSON.stringify(listedJson).includes(key)&&!Object.hasOwn(listedJson.credentials[0],'encryptedSecret'),'Admin list must omit secret data');
+  result.checks.push('Synthetic provider credential encrypted, masked and disabled');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
+  await page.getByText('Synthetic browser key',{exact:true}).waitFor({state:'visible'});
+  await page.screenshot({path:join(output,'admin-ai-credentials-dark.png'),animations:'disabled'});
+  // Two inactive fixture campaigns prove additive save and targeting retrieval.
+  for(const [title,route] of [['Fixture existing promotion','/tools'],['Fixture business promotion','/business-solutions/dashboard']]){
+    const res=await context.request.post(base+'/api/admin/content/promotions',{data:{brandName:'CI fixture only',title,shortDescription:'Synthetic inactive test campaign, never published.',ctaText:'Example',destinationUrl:'https://example.invalid/',category:'Test',active:false,targets:[{mode:'INCLUDE',targetType:'PATH',targetValue:route,includeDescendants:false}],placements:[{slot:'CONTENT_TOP',weight:1},{slot:'CONTENT_BOTTOM',weight:2}]}});
+    assert.equal(res.status(),201,'Fixture promotion must save');
+  }
+  const list=await context.request.get(base+'/api/admin/content/promotions');assert.equal(list.status(),200);
+  const campaigns=(await list.json()).promotions;
+  assert.ok(campaigns.some(p=>p.title==='Fixture existing promotion')&&campaigns.some(p=>p.title==='Fixture business promotion'),'Adding a new campaign must keep the first campaign');
+  const business=campaigns.find(p=>p.title==='Fixture business promotion');
+  assert.ok(business.effectiveTargets.some(t=>t.targetValue==='/business-solutions/dashboard')&&business.effectivePlacements.some(p=>p.slot==='CONTENT_BOTTOM'),'Business targeting and placement must round-trip');
+  result.checks.push('Both inactive campaigns retained; route and placement round-trip');
+  await page.goto(base+'/admin/product-content',{waitUntil:'domcontentloaded'});
+  await page.getByText('Promotions',{exact:true}).first().click();
+  await page.getByText('Affiliate and sponsored partner promotions',{exact:true}).waitFor({state:'visible'});
+  await page.screenshot({path:join(output,'admin-promotion-controls-dark.png'),animations:'disabled'});
+  const saved=await prisma.post.findUnique({where:{id:draft.id}});
+  assert.equal(saved?.content,draft.content);assert.equal(saved?.published,false);
+  assert.ok(await prisma.user.findUnique({where:{id:member.id}}),'Existing member fixture must survive');
+  result.checks.push('Original CMS and member fixture records unchanged');
+  await context.close();
+  // Independent ordinary member session cannot enter admin or access credential data.
+  const memberContext=await browser.newContext();
+  await memberContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  const memberPage=await memberContext.newPage();await login(memberPage,memberEmail);
+  await memberPage.goto(base+'/admin',{waitUntil:'domcontentloaded'});
+  assert.ok(!new URL(memberPage.url()).pathname.startsWith('/admin'),'Member must not enter admin');
+  const forbidden=await memberContext.request.get(base+'/api/admin/ai/credentials');
+  assert.ok([401,403].includes(forbidden.status()),'Member credentials API must deny');
+  result.checks.push('Ordinary member cannot enter admin or read AI credentials');
+  await memberContext.close();
+  console.log('ADMIN_FIXTURE_OK '+JSON.stringify(result));
+} finally {
+  await writeFile(join(output,'admin-report.json'),JSON.stringify(result,null,2));
+  await browser?.close();
+  server.kill();
+  await prisma.$disconnect();await pool.end();
+}

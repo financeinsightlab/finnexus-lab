@@ -113,6 +113,7 @@ try {
   const broken=results.filter(r=>r.error||r.status!==200||!r.h1);
   console.log('BROWSER_AUDIT_SUMMARY '+JSON.stringify({checks:results.length,broken:broken.length,overflow:results.filter(r=>r.overflow>2).map(({case:c,path,overflow})=>({case:c,path,overflow})),contrast:results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast})=>({case:c,path,lowContrast}))}));
   assert.deepEqual(broken,[],'Public browser journeys must render successfully');
+  assert.deepEqual(results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast,contrastExamples})=>({case:c,path,lowContrast,contrastExamples})),[],'Measured opaque-background text must meet WCAG contrast thresholds');
   assert.deepEqual(results.filter(r=>r.overflow>2).map(({case:c,path,overflow,overflowElements})=>({case:c,path,overflow,overflowElements})),[],'No page-level horizontal overflow; wide tables and charts must use local scrolling');
 }finally{
   await browser?.close();

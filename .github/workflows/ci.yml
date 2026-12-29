@@ -15,7 +15,21 @@ jobs:
     name: Type-check, lint, test, build
     # Playwright 1.56 supports this runner; ubuntu-latest now resolves to 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      admin-fixture-db:
+        image: postgres:16
+        env:
+          POSTGRES_DB: kunwar_admin_ci
+          POSTGRES_USER: kunwar_ci
+          POSTGRES_PASSWORD: fixture-only-password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U kunwar_ci -d kunwar_admin_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     env:
       # Placeholder values so Prisma/Next can run without real secrets. No test
@@ -64,6 +78,10 @@ jobs:
         env:
           AUDIT_PLAYWRIGHT_DIR: ${{ runner.temp }}/kunwar-browser-audit
         run: node scripts/check-browser-journeys.mjs
+      - name: Verify authenticated admin journeys on disposable fixture DB
+        env:
+          AUDIT_PLAYWRIGHT_DIR: ${{ runner.temp }}/kunwar-browser-audit
+        run: node scripts/check-admin-journeys.mjs
       - name: Upload private browser audit
         if: always()
         uses: actions/upload-artifact@v4
