@@ -12,6 +12,7 @@ const workflows:Workflow[]=[
  {title:'Supplier obligations',purpose:'Review supplier due dates and outstanding amounts.',roles:['payables']},
  {title:'Native-currency open balances',purpose:'Review outstanding balances and aging without mixing currencies. Each snapshot can run independently.',roles:['open_receivable'],optional:['open_payable']},
  {title:'Liquidity and cash history',purpose:'Review classified balance sheets and actual cash transactions. Each ledger can run independently.',roles:['liquidity'],optional:['cash_ledger']},
+ {title:'Compare base and revised budget versions',purpose:'Match explicit monthly department/category plan lines; missing coverage is shown, not treated as zero. Save a report for separate review if authorized.',roles:['budget_revisions']},
  {title:'Budget variance',purpose:'Compare actuals with budget and investigate category variances.',roles:['budget']},
  {title:'Driver-based financial scenarios',purpose:'Project P&L and cash under a shared opening position and explicit assumptions.',roles:['plan_opening','plan_drivers']},
  {title:'Returns, RTO and recovery claims',purpose:'Review dated supplied refund and recovery amounts, overdue cases and return shipping cost. No automated claim filing.',roles:['returns_claims']},
