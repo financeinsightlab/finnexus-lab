@@ -8,7 +8,14 @@ type Entry={offset:number;method:number;compressed:number;size:number};
 function fail(message:string):never {throw new InputError(message);}
 function parseXML(text:string){if(/<!DOCTYPE|<!ENTITY/i.test(text))fail('External XML definitions not supported.');const d=new DOMParser().parseFromString(text,'application/xml');if(d.getElementsByTagName('parsererror').length)fail('Invalid workbook XML.');return d;}
 const elements=(node:Document|Element,name:string)=>Array.from(node.getElementsByTagNameNS('*',name));
-function excelColumn(ref:string){const m=/^([A-Z]+)\d+$/.exec(ref);if(!m)fail('Invalid worksheet cell reference.');let n=0;for(const c of m[1])n=n*26+c.charCodeAt(0)-64;return n-1;}
+export function worksheetCellPosition(ref:string){const m=/^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(ref);if(!m)fail('Invalid worksheet cell reference.');let n=0;for(const c of m[1])n=n*26+c.charCodeAt(0)-64;const row=Number(m[2]);if(row>1048576||n>16384)fail('Worksheet cell reference is outside Excel bounds.');return {col:n-1,row};}
+export function validateWorksheetRow(refs:readonly string[],declared:string|null,previous:number){
+ const positions=refs.map(worksheetCellPosition),inferred=declared===null?(positions[0]?.row??previous+1):Number(declared);
+ if((declared!==null&&!/^[1-9]\d{0,6}$/.test(declared))||!Number.isInteger(inferred)||inferred<=previous||inferred>1048576)fail('Duplicate, invalid or out-of-order worksheet row reference.');
+ if(positions.some(p=>p.row!==inferred))fail('Worksheet cell reference does not match its row.');
+ if(new Set(positions.map(p=>p.col)).size!==positions.length)fail('Duplicate worksheet cell reference. Correct the source workbook before import.');
+ return {row:inferred,columns:positions.map(p=>p.col)};
+}
 function csvCell(v:string){return '"'+v.replace(/"/g,'""')+'"';}
 function serialDate(value:string,date1904:boolean){const n=Number(value);if(!Number.isSafeInteger(n)||n<1||n>109575)fail('Unsupported Excel date serial.');if(!date1904&&n===60)fail('Excel serial 60 is not a real date.');const base=Date.UTC(date1904?1904:1899,date1904?0:11,date1904?1:31);return new Date(base+(n-(!date1904&&n>60?1:0))*86400000).toISOString().slice(0,10);}
 export async function readBusinessXlsx(buffer:ArrayBuffer):Promise<{datasets:LocalDataset[];cachedFormulaCount:number}>{
@@ -25,6 +32,7 @@ export async function readBusinessXlsx(buffer:ArrayBuffer):Promise<{datasets:Loc
     if(at+46+nl+el+cl>u.length||(flags&1))fail('Encrypted or invalid workbook not supported.');
     const name=utf8.decode(u.slice(at+46,at+46+nl));
     if(name.includes('..')||name.startsWith('/')||files.has(name))fail('Invalid workbook file path.');
+    if(/(^|\/)vbaProject\.bin$/i.test(name))fail('Macro-enabled workbooks are not supported. Save as a standard XLSX first.');
     files.set(name,{offset,method,compressed,size:sz});at+=46+nl+el+cl;
   }
   async function read(name:string):Promise<string>{
@@ -55,9 +63,10 @@ export async function readBusinessXlsx(buffer:ArrayBuffer):Promise<{datasets:Loc
     const doc=parseXML(await read(path)),rows=elements(doc,'row');
     if(rows.length>MAX_ROWS+1)fail('Maximum 5,000 worksheet data rows.');
     const data:{col:number;value:string;numeric:boolean}[][]=[];
+    let previousRow=0;
     for(const row of rows){
-      const cells=elements(row,'c');const result:{col:number;value:string;numeric:boolean}[]=[];
-      for(const cell of cells){totalCells++;if(totalCells>MAX_TOTAL_CELLS)fail('Workbook exceeds 100,000 cells.');const col=excelColumn(cell.getAttribute('r')??'');if(col>=MAX_COLS)fail('Maximum 120 columns.');
+      const cells=elements(row,'c'),position=validateWorksheetRow(cells.map(c=>c.getAttribute('r')??''),row.getAttribute('r'),previousRow);previousRow=position.row;const result:{col:number;value:string;numeric:boolean}[]=[];
+      for(const [index,cell] of cells.entries()){totalCells++;if(totalCells>MAX_TOTAL_CELLS)fail('Workbook exceeds 100,000 cells.');const col=position.columns[index];if(col>=MAX_COLS)fail('Maximum 120 columns.');
         const t=cell.getAttribute('t')??'n',raw=elements(cell,'v')[0]?.textContent??'',formula=elements(cell,'f').length>0;
         if(formula){cachedFormulaCount++;if(!raw)fail('Formula without cached values. Recalculate in Excel and save before importing.');}
         if(t==='e')fail('Workbook contains an Excel error cell. Fix formula errors before import.');
