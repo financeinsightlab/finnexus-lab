@@ -554,6 +554,32 @@ try {
   assert.equal((await readFile(await selectedPdf.path())).subarray(0,5).toString(),'%PDF-');
   result.checks.push('Selected report pack workbook contains fewer sheets and selected PDF downloads');console.log('CUSTOM_REPORT_PACK_EXPORT_FIXTURE_OK');
   result.checks.push('Entitled browser downloaded real workbook and management PDF');console.log('BUSINESS_EXPORT_FIXTURE_OK');
+  // Synthetic approval only, on a disposable fixture account: no UPI transfer occurred or is inferred.
+  const approvalContext=await browser.newContext({viewport:{width:1280,height:800}});await approvalContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());const approvalPage=await approvalContext.newPage();await login(approvalPage,memberEmail);
+  const exportAccess=base+'/api/business-solutions/export-access';assert.equal((await (await approvalContext.request.get(exportAccess)).json()).allowed,false,'Free account cannot download official reports before a simulated approval');
+  const approvalRef='FIXTURE-SIMULATED-APPROVAL-'+randomBytes(6).toString('hex').toUpperCase();
+  await approvalPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded'});await approvalPage.getByLabel('UPI transaction reference',{exact:true}).fill(approvalRef);await approvalPage.getByRole('button',{name:'Submit payment reference'}).click();await approvalPage.getByText('Reference submitted. Premium access remains inactive until an administrator approves it.',{exact:true}).waitFor();
+  assert.equal((await (await approvalContext.request.get(exportAccess)).json()).allowed,false,'Pending reference remains unentitled');
+  const simulated=await prisma.paymentSubmission.findUnique({where:{transactionReference:approvalRef}});assert.equal(simulated.status,'PENDING');
+  await page.goto(base+'/admin/payments',{waitUntil:'domcontentloaded'});const approvalCard=page.getByRole('article').filter({hasText:approvalRef});await approvalCard.getByRole('button',{name:'Approve',exact:true}).click();await page.getByText('Payment approved. Paid access now expires one calendar month from approval.',{exact:true}).waitFor();
+  const updated=await prisma.paymentSubmission.findUnique({where:{id:simulated.id}});assert.equal(updated.status,'APPROVED');assert.ok(updated.expiresAt>updated.verifiedAt);assert.equal(await prisma.paymentAuditEvent.count({where:{paymentId:simulated.id}}),2);
+  const plan=await prisma.user.findUnique({where:{id:member.id},select:{subscriptionPlan:true,subscriptionStatus:true,subscriptionExpiresAt:true}});assert.equal(plan.subscriptionPlan,'PRO');assert.equal(plan.subscriptionStatus,'ACTIVE');assert.equal(plan.subscriptionExpiresAt.toISOString(),updated.expiresAt.toISOString());assert.equal((await (await approvalContext.request.get(exportAccess)).json()).allowed,true,'Only local simulated manual approval changes paid entitlement');
+  // Capture a clearly synthetic private inquiry through the actual contact form only.
+  const feedback=await browser.newContext({viewport:{width:1280,height:800}});await feedback.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')?r.continue():r.abort()});const feedbackPage=await feedback.newPage();
+  await feedbackPage.goto(base+'/contact?service=Pilot%20feedback',{waitUntil:'domcontentloaded',timeout:120000});
+  await feedbackPage.getByText(/Your feedback is for private review/).waitFor();
+  await feedbackPage.locator('#name').fill('Synthetic fixture');await feedbackPage.locator('#email').fill('pilot-feedback-fixture@example.invalid');assert.equal(await feedbackPage.locator('#subject').inputValue(),'Pilot feedback');
+  const feedbackText='Synthetic local test only; this is not real customer feedback.';await feedbackPage.locator('#message').fill(feedbackText);
+  await feedbackPage.getByRole('button',{name:/Send Message/i}).click();await feedbackPage.getByRole('heading',{name:'Message sent',exact:true}).waitFor();
+  const submitted=await pool.query('SELECT subject,message,status,ip FROM contact_inquiries WHERE email=$1',['pilot-feedback-fixture@example.invalid']);assert.deepEqual(submitted.rows,[{subject:'Pilot feedback',message:feedbackText,status:'UNREAD',ip:null}]);
+  assert.ok([401,403].includes((await feedback.request.get(base+'/api/admin/inquiries')).status()),'Anonymous cannot see private feedback');
+  assert.ok([401,403].includes((await approvalContext.request.get(base+'/api/admin/inquiries')).status()),'Member cannot see private feedback');await feedback.close();
+  result.checks.push('Synthetic feedback path saves private DB inquiry, anonymous and member cannot read; no real review');
+  console.log('PRIVATE_PILOT_FEEDBACK_FIXTURE_OK explicit private consent, actual durable save, no public testimonial');
+  await approvalPage.goto(base+'/business-solutions/data-workbench?demo=1',{waitUntil:'domcontentloaded'});await approvalPage.locator('[data-workbench-ready="true"]').waitFor();await approvalPage.getByRole('heading',{name:/Connected outputs/}).waitFor();const [memberExport]=await Promise.all([approvalPage.waitForEvent('download'),approvalPage.getByRole('button',{name:/Export all reports XLSX/}).click()]);assert.equal((await readFile(await memberExport.path())).readUInt32LE(0),0x04034b50);await approvalContext.close();
+  result.checks.push('Synthetic member Pro payment reference, approval, expiry and actual paid-gated export; no real transfer');
+  console.log('MANUAL_CHECKOUT_APPROVAL_FIXTURE_OK synthetic pending denial, separate admin approval, expiry and member download; no payment');
+
   await context.close();
   console.log('ADMIN_FIXTURE_OK '+JSON.stringify(result));
 } finally {
