@@ -59,7 +59,7 @@ export function inventoryReport(source:string){
     if(!period)throw new InputError('Period days must be positive.');
     const daily=sold/period,reorder=Math.ceil(daily*lead+safety),daysStock=daily>0?stock/daily:null;
     if(stock*cost>Number.MAX_SAFE_INTEGER/5000)throw new InputError('Inventory value exceeds report precision limit.');
-    return {sku,channel,stock,sold,stockValue:stock*cost,daysStock,reorder,shortfall:Math.max(0,reorder-stock),status:stock===0?'Out of stock':stock<reorder?'Below reorder point':sold===0?'No period sales':'Above reorder point'};
+    return {sku,channel,stock,sold,cost,period,lead,safety,stockValue:stock*cost,daysStock,reorder,shortfall:Math.max(0,reorder-stock),status:stock===0?'Out of stock':stock<reorder?'Below reorder point':sold===0?'No period sales':'Above reorder point'};
   }).sort((a,b)=>b.shortfall-a.shortfall);
   return {rows,totalValue:rows.reduce((s,r)=>s+r.stockValue,0),shortages:rows.filter(r=>r.shortfall>0).length,noSales:rows.filter(r=>r.sold===0).length};
 }
