@@ -4,8 +4,10 @@ const mocks=vi.hoisted(()=>{
  const entries=[{provider:'gemini',model:'gemini-flash-latest',requestsPerMinute:2,requestsPerDay:5},{provider:'groq',model:'openai/gpt-oss-20b',requestsPerMinute:2,requestsPerDay:5},{provider:'cerebras',model:'gpt-oss-120b',requestsPerMinute:2,requestsPerDay:5}];
  const active=new Set(['gemini','groq','cerebras']), errors=new Map<string,string>();
  let time=0;
+ const control={disabled:false,unavailable:false};
  const db={
-  aIProviderConfig:{findUnique:vi.fn(async({where}:{where:{provider:string}})=>active.has(where.provider)?{enabled:true,credentials:[{id:where.provider+'-cred'}]}:null)},
+  aIControlState:{findUnique:vi.fn(async()=>{if(control.unavailable)throw Error("Shared state unavailable");return {disabled:control.disabled};})},
+  aIProviderConfig:{findUnique:vi.fn(async({where}:{where:{provider:string}})=>active.has(where.provider)?{enabled:true,credentials:[{id:where.provider+'-cred',requestLimitPerMinute:2}]}:null)},
   aIUsageLog:{
    count:vi.fn(async({where}:{where:{provider:string,createdAt:{gte:Date}}})=>logs.filter(x=>x.provider===where.provider&&x.createdAt>=where.createdAt.gte).length),
    findFirst:vi.fn(async({where}:{where:{provider:string,errorCategory?:string,createdAt?:{gte:Date}}})=>logs.filter(x=>x.provider===where.provider&&(!where.errorCategory||x.errorCategory===where.errorCategory)&&(!where.createdAt||x.createdAt>=where.createdAt.gte)).at(-1)??null),
@@ -14,7 +16,7 @@ const mocks=vi.hoisted(()=>{
   },
  };
  const dispatch=vi.fn(async(provider:string,model:string)=>{if(errors.has(provider))throw new Error(errors.get(provider));return {text:'OK',provider,model,latencyMs:1,fallbackUsed:false};});
- return {logs,entries,active,errors,db,dispatch};
+ return {logs,entries,active,errors,db,dispatch,control};
 });
 vi.mock('server-only',()=>({}));
 vi.mock('@/lib/prisma',()=>({prisma:{...mocks.db,$transaction:async(fn:(tx:typeof mocks.db)=>Promise<unknown>)=>fn(mocks.db)}}));
@@ -24,7 +26,7 @@ vi.mock('../lib/ai/credential-manager',()=>({aiCredentialManager:{selectCredenti
 import {aiGateway} from '../lib/ai/gateway';
 const ask=()=>aiGateway.chat('ask-kunwar',[{role:'user',content:'fictional question'}]);
 describe('approved provider pool dispatch (mocked provider and database, no network)',()=>{
- beforeEach(()=>{mocks.logs.length=0;mocks.errors.clear();mocks.active.clear();for(const p of ['gemini','groq','cerebras'])mocks.active.add(p);mocks.dispatch.mockClear();});
+ beforeEach(()=>{mocks.control.disabled=false;mocks.control.unavailable=false;mocks.logs.length=0;mocks.errors.clear();mocks.active.clear();for(const p of ['gemini','groq','cerebras'])mocks.active.add(p);mocks.dispatch.mockClear();});
  it('reserves and rotates three genuine configured choices with their selected models',async()=>{
   const results=[await ask(),await ask(),await ask()];
   expect(new Set(results.map(x=>x.provider)).size).toBe(3);
@@ -42,6 +44,7 @@ describe('approved provider pool dispatch (mocked provider and database, no netw
   await ask();
   expect(mocks.dispatch.mock.calls.filter(c=>c[0]==='cerebras')).toHaveLength(1);
  });
+ it('halts inference across instances when persisted admin switch is active or unavailable',async()=>{mocks.control.disabled=true;await expect(ask()).rejects.toThrow(/kill-switch/i);mocks.control.disabled=false;mocks.control.unavailable=true;await expect(ask()).rejects.toThrow(/kill-switch/i);expect(mocks.dispatch).not.toHaveBeenCalled();});
  it('fails closed when active providers have used their provider-wide minute cap',async()=>{
   mocks.active.delete('groq');mocks.active.delete('cerebras');
   await ask();await ask();

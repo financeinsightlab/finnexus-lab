@@ -1711,3 +1711,11 @@ model BusinessDashboardLayout {
   @@id([orgId, userId])
   @@index([userId])
 }
+
+
+// Persist administrator kill switch across isolated serverless instances.
+model AIControlState {
+  id String @id
+  disabled Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}

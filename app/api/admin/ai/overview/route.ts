@@ -3,7 +3,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
-import { isGlobalAiKillSwitchActive } from '@/lib/ai/gateway';
+import { isPersistedAiKillSwitchActive } from '@/lib/ai/gateway';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,7 +85,7 @@ export async function GET() {
         totalCredentialsCount: credentials.length,
         knowledgeDocsCount,
         knowledgeChunksCount,
-        killSwitchActive: isGlobalAiKillSwitchActive(),
+        killSwitchActive: await isPersistedAiKillSwitchActive(),
         providers,
         recentLogs,
       },

@@ -5,6 +5,7 @@ import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { aiRouter } from '@/lib/ai/router';
 import { prisma } from '@/lib/prisma';
 import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
+import { isTrustedBrowserOrigin } from '@/lib/business-request-origin';
 import { validateProviderPool } from '@/lib/ai/provider-pool';
 import type { AITaskId } from '@/lib/ai/types';
 
@@ -18,7 +19,7 @@ export async function GET() {
 
   try {
     const routes = await aiRouter.getAllRoutes();
-    return NextResponse.json({ success: true, routes });
+    return NextResponse.json({ success: true, routes },{headers:{'Cache-Control':'private, no-store'}});
   } catch (error) {
     console.error('Failed to get routes:', error);
     return NextResponse.json({ error: 'Failed to retrieve routes' }, { status: 500 });
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    if(!isTrustedBrowserOrigin(req))return NextResponse.json({error:'Same-site request required.'},{status:403});
     const body = await req.json();
     const { taskKey, primaryProvider, primaryModel, fallbackProvider, fallbackModel, temperature, maxTokens, enabled } = body;
     const providerPool=body.providerPool===undefined?undefined:validateProviderPool(body.providerPool);

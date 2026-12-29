@@ -206,10 +206,10 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active }),
       });
-      if (res.ok) {
+      if (res.ok) { const data=await res.json();const halted=data.killSwitchActive===true;
         setMessage({
-          text: active ? 'Emergency AI Kill-Switch activated. All AI calls halted.' : 'AI Kill-Switch deactivated. Normal operations resumed.',
-          type: active ? 'error' : 'success',
+          text: halted ? 'Runtime AI inference halted across server instances; explicit admin connection tests remain manual.' : 'AI inference enabled; configured provider caps still apply.',
+          type: halted ? 'error' : 'success',
         });
         fetchOverview();
       }
@@ -394,7 +394,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-ai-control-ready={loading?"false":"true"}>
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div>

@@ -183,6 +183,7 @@ try {
   await page.setViewportSize({width:1280,height:760});
   // Verify admin UI controls and storage without a network provider call.
   await page.goto(base+'/admin/ai',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-ai-control-ready="true"]').waitFor({state:'visible'});
   await page.getByRole('heading',{name:/AI Control Center/}).waitFor({state:'visible'});
   await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
   const key='fixture-not-a-real-provider-key-'+randomBytes(10).toString('hex');
@@ -201,6 +202,44 @@ try {
   await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
   await page.getByText('Synthetic browser key',{exact:true}).waitFor({state:'visible'});
   await page.screenshot({path:join(output,'admin-ai-credentials-dark.png'),animations:'disabled'});
+  // Five independent fixture credentials and persistent provider selection.
+  const aiOrigin={Origin:base};
+  for(const providerId of ['gemini','groq','mistral','cerebras']){
+    const fixtureKey='fixture-only-'+providerId+'-'+randomBytes(10).toString('hex');
+    const added=await context.request.post(base+'/api/admin/ai/credentials',{data:{providerId,label:'Fixture '+providerId,apiKey:fixtureKey}});
+    assert.equal(added.status(),200);
+    const data=await added.json();assert.ok(!JSON.stringify(data).includes(fixtureKey));
+    const saved=await prisma.aIProviderCredential.findUnique({where:{id:data.credential.id}});
+    assert.ok(saved&&!saved.enabled&&saved.status==='DISABLED'&&saved.encryptedSecret!==fixtureKey);
+  }
+  assert.equal(await prisma.aIProviderCredential.count(),5);
+  const aiRoutes=base+'/api/admin/ai/routes';
+  const initialRoutes=await context.request.get(aiRoutes);assert.equal(initialRoutes.status(),200);
+  const askRoute=(await initialRoutes.json()).routes.find(r=>r.taskKey==='ask-kunwar');assert.ok(askRoute);
+  const approvedPool=[{provider:'gemini',model:'gemini-flash-latest',requestsPerMinute:2,requestsPerDay:20},{provider:'groq',model:'openai/gpt-oss-20b',requestsPerMinute:2,requestsPerDay:20},{provider:'mistral',model:'mistral-small-latest',requestsPerMinute:2,requestsPerDay:20},{provider:'cerebras',model:'gpt-oss-120b',requestsPerMinute:2,requestsPerDay:20},{provider:'openai',model:'gpt-5-mini',requestsPerMinute:2,requestsPerDay:20}];
+  // All keys are disabled fixture keys. No actual provider requests are sent.
+  assert.equal((await context.request.post(aiRoutes,{headers:aiOrigin,data:{...askRoute,providerPool:[approvedPool[0],approvedPool[0]]}})).status(),400,'Duplicate provider denied');
+  const poolSave=await context.request.post(aiRoutes,{headers:aiOrigin,data:{...askRoute,providerPool:approvedPool}});
+  assert.equal(poolSave.status(),200);
+  const poolRead=(await (await context.request.get(aiRoutes)).json()).routes.find(r=>r.taskKey==='ask-kunwar');
+  assert.deepEqual(poolRead.providerPool,approvedPool,'Five approved model/cap settings persist');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('[data-ai-control-ready="true"]').waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Task Routing Engine'}).click();
+  const askPool=page.getByRole('group',{name:'Balanced provider pool (optional)'}).first();
+  await askPool.getByRole('checkbox',{name:'Google Gemini',exact:true}).waitFor();
+  assert.equal(await askPool.locator('input[type="checkbox"]:checked').count(),5,'Five selected providers visible in real Admin Panel');
+  assert.equal(await prisma.aIProviderCredential.count({where:{enabled:true}}),0,'Saving a pool never activates untested credentials');
+  const switchURL=base+'/api/admin/ai/kill-switch';
+  assert.equal((await context.request.post(switchURL,{headers:{Origin:'https://foreign.invalid'},data:{active:true}})).status(),403);
+  assert.equal((await context.request.post(switchURL,{headers:aiOrigin,data:{active:'yes'}})).status(),400);
+  const on=await context.request.post(switchURL,{headers:aiOrigin,data:{active:true}});assert.equal(on.status(),200);assert.equal((await on.json()).killSwitchActive,true);
+  assert.equal((await prisma.aIControlState.findUnique({where:{id:'global'}}))?.disabled,true,'Shared database switch persists independently of runtime');
+  assert.equal((await (await context.request.get(switchURL)).json()).active,true);
+  const off=await context.request.post(switchURL,{headers:aiOrigin,data:{active:false}});assert.equal(off.status(),200);assert.equal((await off.json()).killSwitchActive,false);
+  assert.equal((await prisma.aIControlState.findUnique({where:{id:'global'}}))?.disabled,false);
+  result.checks.push('Five masked inactive fixture credentials, persisted provider pool and shared administrator kill switch; no paid or external provider calls');console.log('AI_ADMIN_POOL_FIXTURE_OK');
+
   // Two inactive fixture campaigns prove additive save and targeting retrieval.
   for(const [title,route] of [['Fixture existing promotion','/tools'],['Fixture business promotion','/business-solutions/dashboard']]){
     const res=await context.request.post(base+'/api/admin/content/promotions',{data:{brandName:'CI fixture only',title,shortDescription:'Synthetic inactive test campaign, never published.',ctaText:'Example',destinationUrl:'https://example.invalid/',category:'Test',active:false,targets:[{mode:'INCLUDE',targetType:'PATH',targetValue:route,includeDescendants:false}],placements:[{slot:'CONTENT_TOP',weight:1},{slot:'CONTENT_BOTTOM',weight:2}]}});

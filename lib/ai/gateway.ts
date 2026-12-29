@@ -40,6 +40,19 @@ export function isGlobalAiKillSwitchActive(): boolean {
   return globalKillSwitch || process.env.AI_EMERGENCY_KILL_SWITCH === 'true';
 }
 
+
+// The sync switch remains an explicit process-level emergency override for tests
+// and environment flags; administrator controls persist across server instances.
+// Fail closed if the shared state cannot be read, rather than accidentally
+// sending provider requests while a remote administrator has stopped inference.
+export async function isPersistedAiKillSwitchActive():Promise<boolean>{
+  if(isGlobalAiKillSwitchActive())return true;
+  try{
+    const state=await prisma.aIControlState.findUnique({where:{id:'global'},select:{disabled:true}});
+    return state?.disabled??false;
+  }catch{return true;}
+}
+
 function isEligibleForFallback(error: unknown): boolean {
   if (!error) return false;
   const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
@@ -47,7 +60,7 @@ function isEligibleForFallback(error: unknown): boolean {
   return (
     msg.includes('no operational credentials') || msg.includes('401') || msg.includes('403') || msg.includes('404') || msg.includes('402') || msg.includes('400') || msg.includes('422') ||
     msg.includes('429') ||
-    msg.includes('rate limit') ||
+    msg.includes('rate limit') || msg.includes('quota') ||
     msg.includes('timeout') ||
     msg.includes('500') ||
     msg.includes('502') ||
@@ -69,7 +82,7 @@ class CentralAIGateway {
     messages: AIChatMessage[],
     options: AICompletionOptions = {}
   ): Promise<AICompletionResponse> {
-    if (isGlobalAiKillSwitchActive()) {
+    if (await isPersistedAiKillSwitchActive()) {
       throw new AIGatewayError('AI system is temporarily disabled by global emergency kill-switch.', 'KILL_SWITCH');
     }
 
@@ -215,17 +228,17 @@ class CentralAIGateway {
             const now=new Date(),minute=new Date(now.getTime()-60_000),day=new Date(now);
             day.setUTCHours(0,0,0,0);
             const candidates=pool.filter(p=>!excluded.has(p.provider));
-            const usage:PoolUsage[]=[];
+            const usage:PoolUsage[]=[];const eligible:AIProviderPoolEntry[]=[];
             for(const entry of candidates){
-              const provider=await tx.aIProviderConfig.findUnique({where:{provider:entry.provider},select:{enabled:true,credentials:{where:{enabled:true,status:{in:['ACTIVE','RATE_LIMITED']},lastTestedAt:{not:null},OR:[{cooldownUntil:null},{cooldownUntil:{lte:now}}]},select:{id:true},take:1}}});
-              if(!provider?.enabled||!provider.credentials.length){excluded.add(entry.provider);continue;}
+              const provider=await tx.aIProviderConfig.findUnique({where:{provider:entry.provider},select:{enabled:true,credentials:{where:{enabled:true,status:{in:['ACTIVE','RATE_LIMITED']},lastTestedAt:{not:null},OR:[{cooldownUntil:null},{cooldownUntil:{lte:now}}]},select:{id:true,requestLimitPerMinute:true},orderBy:{requestLimitPerMinute:'asc'},take:1}}});
+              if(!provider?.enabled||!provider.credentials.length){excluded.add(entry.provider);continue;} const credentialLimit=provider.credentials[0].requestLimitPerMinute; const effectiveLimit=Math.min(entry.requestsPerMinute,credentialLimit??entry.requestsPerMinute);if(effectiveLimit<1){excluded.add(entry.provider);continue;}eligible.push({...entry,requestsPerMinute:effectiveLimit});
               const minuteCount=await tx.aIUsageLog.count({where:{provider:entry.provider,createdAt:{gte:minute}}});
               const dayCount=await tx.aIUsageLog.count({where:{provider:entry.provider,createdAt:{gte:day}}});
               const previous=await tx.aIUsageLog.findFirst({where:{provider:entry.provider},orderBy:{createdAt:'desc'},select:{createdAt:true}});
               const limited=await tx.aIUsageLog.findFirst({where:{provider:entry.provider,errorCategory:'RATE_LIMIT',createdAt:{gte:minute}},orderBy:{createdAt:'desc'},select:{createdAt:true}});
               usage.push({provider:entry.provider,minuteCount,dayCount,lastUsedAt:previous?.createdAt.getTime()??0,cooldownUntil:limited?limited.createdAt.getTime()+60_000:undefined});
             }
-            const entry=rankAvailableProviders(candidates.filter(p=>!excluded.has(p.provider)),usage,now.getTime())[0];
+            const entry=rankAvailableProviders(eligible,usage,now.getTime())[0];
             if(!entry)return null;
             const slot=await tx.aIUsageLog.create({data:{task,provider:entry.provider,model:entry.model,status:'IN_FLIGHT',latencyMs:0,fallbackUsed:attempt>0},select:{id:true}});
             return {id:slot.id,entry};
