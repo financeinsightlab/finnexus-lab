@@ -1,5 +1,5 @@
 // Check a local production build. Never request a production domain or use live credentials.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -11,8 +11,10 @@ const env = {
   NEXT_TELEMETRY_DISABLED: '1', DATABASE_URL: offline, DIRECT_URL: offline,
   AUTH_URL: base, AUTH_SECRET: 'offline-test-placeholder',
 };
+for(const key of ['Path','SystemRoot','WINDIR','TEMP','TMP','USERPROFILE','APPDATA','LOCALAPPDATA','ComSpec','PATHEXT'])if(process.env[key])env[key]=process.env[key];
+Object.assign(env,{AUTH_TRUST_HOST:'true',NEXT_PUBLIC_APP_URL:base});
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3421'],
-  { env, stdio: ['ignore', 'ignore', 'inherit'] });
+  { env, windowsHide:true, stdio: ['ignore', 'ignore', 'inherit'] });
 
 async function read(path, expected = 200) {
   const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(20_000) });
@@ -132,5 +134,5 @@ try {
   assert.deepEqual(duplicateMeta, [], 'Sitemap page titles and descriptions must be unique');
   assert.deepEqual(problems.slice(0, 10), [], 'Invalid sitemap pages or canonicals ' + JSON.stringify(problems.slice(0, 10)));
 } finally {
-  server.kill();
+  if(server.exitCode===null){if(process.platform==='win32'){try{execFileSync('taskkill.exe',['/PID',String(server.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{server.kill();}}else server.kill();}
 }

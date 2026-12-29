@@ -1,5 +1,5 @@
 // Isolated CI only: never access production, real credentials or customer data.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,8 +13,10 @@ const require = createRequire(root ? join(root, 'package.json') : import.meta.ur
 const { chromium } = require('playwright');
 const output = '.browser-audit';
 await mkdir(output, { recursive: true });
+const env={};for(const key of ['PATH','Path','HOME','SystemRoot','WINDIR','TEMP','TMP','USERPROFILE','APPDATA','LOCALAPPDATA','ComSpec','PATHEXT'])if(process.env[key])env[key]=process.env[key];
+Object.assign(env,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',DATABASE_URL:db,DIRECT_URL:db,AUTH_URL:base,AUTH_SECRET:'offline-test-placeholder',AUTH_TRUST_HOST:'true',NEXT_PUBLIC_APP_URL:base});
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3422'], {
-  env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', DATABASE_URL: db, DIRECT_URL: db, AUTH_URL: base, AUTH_SECRET: 'offline-test-placeholder' },
+  env,windowsHide:true,
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 const paths = [
@@ -28,7 +30,7 @@ const paths = [
   '/company', '/predictions', '/predictions/ledger', '/tracker', '/data-lab', '/pricing', '/about',
   '/finance-terms', '/finance-terms/option-greeks', '/tools/wacc-calculator', '/tools/ratio-analyzer',
   '/research/generative-ai-financial-services-2026', '/pgdm/security-analysis-portfolio-management/risk-return-foundations',
-  '/services', '/contact', '/terms', '/ask',
+  '/services', '/contact', '/terms', '/privacy', '/ask', '/financial-intelligence', '/data-freshness',
 ];
 const screenshots = new Set(['/', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions/data-workbench', '/study', '/tools']);
 const cases = [
@@ -46,8 +48,8 @@ try {
     await wait(500);
   }
   assert.ok(ready, 'Isolated app did not start');
-  browser = await chromium.launch({ headless: true });
-  await Promise.all(cases.map(async ({name,width,height,theme}) => {
+  browser = await chromium.launch({ headless: true,...(process.env.AUDIT_CHROME_EXECUTABLE?{executablePath:process.env.AUDIT_CHROME_EXECUTABLE}:{}),args:['--disable-background-networking','--disable-component-update'] });
+  const runCase=async ({name,width,height,theme})=>{
     const context = await browser.newContext({ viewport: {width,height}, colorScheme: theme, reducedMotion: 'reduce', deviceScaleFactor: 1 });
     await context.addInitScript(t => { try { localStorage.setItem('theme', t) } catch { /* anonymous static frame */ } }, theme);
     await context.route('**/*', r => {
@@ -197,7 +199,7 @@ try {
           const guide=page.getByText('Choose a business workflow & get free templates',{exact:true});
           await guide.click();
           await page.getByRole('heading',{name:'Driver-based financial scenarios',exact:true}).waitFor();
-          const [template]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:/Required · Opening financial position for driver plan/}).click()]);
+          const [template]=await Promise.all([page.waitForEvent('download'),page.getByRole('article').filter({has:page.getByRole('heading',{name:'Driver-based financial scenarios',exact:true})}).getByRole('button',{name:/Required · Opening financial position for driver plan/}).click()]);
           assert.equal(template.suggestedFilename(),'plan_opening-template.csv');
           await guide.click();
           await page.getByLabel('Import CSV or Excel (.xlsx)',{exact:true}).setInputFiles([
@@ -230,7 +232,8 @@ try {
       }catch(error){ const row={case:name,path,error:String(error)};results.push(row);console.log('BROWSER_AUDIT_ERROR '+JSON.stringify(row)); }
     }
     await context.close();
-  }));
+  };
+  if(process.env.AUDIT_SERIAL==='1'){for(const c of cases)await runCase(c);}else await Promise.all(cases.map(runCase));
   await writeFile(join(output,'report.json'),JSON.stringify(results,null,2));
   // Normal-motion regression: overlays must scroll independently with real input.
   for (const mobile of [false,true]) {
@@ -289,5 +292,5 @@ try {
   assert.deepEqual(results.filter(r=>r.overflow>2).map(({case:c,path,overflow,overflowElements})=>({case:c,path,overflow,overflowElements})),[],'No page-level horizontal overflow; wide tables and charts must use local scrolling');
 }finally{
   await browser?.close();
-  server.kill();
+  if(server.exitCode===null){if(process.platform==='win32'){try{execFileSync('taskkill.exe',['/PID',String(server.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{server.kill();}}else server.kill();}
 }

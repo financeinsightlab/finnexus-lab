@@ -29,10 +29,10 @@ function DashboardError({ error, message }: DashboardErrorProps) {
   });
 
   return (
-    <div className="min-h-screen bg-[#0B0D13] text-content-primary py-20 px-6">
-      <div className="max-w-xl mx-auto rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
+    <div className="min-h-screen bg-background text-content-primary py-20 px-6">
+      <div className="max-w-xl mx-auto rounded-2xl border border-border-subtle bg-surface-muted p-8 text-center">
         <span className="text-4xl block mb-3">📡</span>
-        <h2 className="text-lg font-bold text-white mb-2">
+        <h2 className="text-lg font-bold text-content-primary mb-2">
           Financial Intelligence Terminal Temporarily Unavailable
         </h2>
         <p className="text-sm text-slate-400 mb-6">
@@ -40,7 +40,7 @@ function DashboardError({ error, message }: DashboardErrorProps) {
         </p>
         <a
           href="/financial-intelligence"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-500 transition-all"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-800 transition-all"
         >
           <span>Refresh Terminal</span>
           <span>&rarr;</span>
@@ -112,14 +112,14 @@ export default async function FinancialIntelligenceDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D13] text-content-primary">
+    <div className="min-h-screen bg-background text-content-primary">
       <JsonLd data={jsonLd} />
 
       {/* Top Banner */}
       <PromotionSlot slot="CONTENT_TOP" path="/financial-intelligence" />
 
       {/* Institutional Terminal Header */}
-      <header className="border-b border-white/10 bg-[#0E121D] py-8">
+      <header className="border-b border-border-subtle bg-surface-raised py-8">
         <div className="max-w-[1400px] mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -131,7 +131,7 @@ export default async function FinancialIntelligenceDashboard() {
                   Kunwar Intelligence Terminal &middot; Institutional Intelligence
                 </span>
               </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-content-primary tracking-tight">
                 Financial Intelligence Platform
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-2xl">
@@ -144,7 +144,7 @@ export default async function FinancialIntelligenceDashboard() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/predictions"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-surface-muted border border-border-subtle hover:bg-surface-muted transition-colors"
               >
                 <span>⚖️ Predictions Board</span>
               </Link>

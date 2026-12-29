@@ -4,16 +4,12 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { MetricRecord } from '@/lib/financial-data';
 import {
-  TrendingUp,
-  TrendingDown,
   ShieldCheck,
-  Clock,
   Layers,
   BarChart3,
   Globe2,
   DollarSign,
   Landmark,
-  Percent,
   Flame,
   ArrowUpRight,
   ExternalLink,
@@ -112,7 +108,7 @@ export default function FinancialIntelligenceClient({
   return (
     <div className="space-y-8">
       {/* ─── Bloomberg Navigation Ribbon ─── */}
-      <div className="border-b border-white/10 bg-[#0E121D]/90 backdrop-blur sticky top-16 z-30 -mx-6 px-6 py-2.5">
+      <div className="border-b border-border-subtle bg-surface-raised backdrop-blur sticky top-16 z-30 -mx-6 px-6 py-2.5">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
           <nav className="flex items-center gap-1.5 shrink-0" role="tablist">
             {TABS.map((tab) => {
@@ -127,7 +123,7 @@ export default function FinancialIntelligenceClient({
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                     isActive
                       ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30 shadow-[0_0_12px_rgba(20,184,166,0.15)]'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-surface-muted border border-transparent'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -178,13 +174,13 @@ export default function FinancialIntelligenceClient({
               ].map((card) => (
                 <div
                   key={card.label}
-                  className="rounded-xl border border-white/10 bg-[#121624] p-4 flex flex-col justify-between hover:border-teal-500/40 transition-colors"
+                  className="rounded-xl border border-border-subtle bg-surface p-4 flex flex-col justify-between hover:border-teal-500/40 transition-colors"
                 >
                   <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{card.label}</p>
-                  <p className="text-2xl font-extrabold text-white mt-1.5 font-mono">{card.value}</p>
-                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-500">
+                  <p className="text-2xl font-extrabold text-content-primary mt-1.5 font-mono">{card.value}</p>
+                  <div className="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between text-[10px] text-slate-500">
                     <span className="truncate">{card.sub}</span>
-                    <span className="font-bold text-teal-400/80">{card.source}</span>
+                    <span className="font-bold text-brand">{card.source}</span>
                   </div>
                 </div>
               ))}
@@ -248,11 +244,11 @@ export default function FinancialIntelligenceClient({
                 <Link
                   key={sec.slug}
                   href={`/tracker/${sec.slug}`}
-                  className="group rounded-xl border border-white/10 bg-[#121624] p-4 flex flex-col justify-between hover:border-teal-500/40 hover:bg-[#151b2c] transition-all"
+                  className="group rounded-xl border border-border-subtle bg-surface p-4 flex flex-col justify-between hover:border-teal-500/40 hover:bg-surface-raised transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-base font-bold text-white flex items-center gap-2">
+                      <span className="text-base font-bold text-content-primary flex items-center gap-2">
                         <span>{sec.icon}</span>
                         <span>{sec.name}</span>
                       </span>
@@ -263,7 +259,7 @@ export default function FinancialIntelligenceClient({
                     <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{sec.headline}</p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-white/5 space-y-1.5">
+                  <div className="mt-4 pt-3 border-t border-border-subtle space-y-1.5">
                     {sec.keyMetrics.slice(0, 2).map((m, idx) => (
                       <div key={idx} className="flex justify-between items-center text-[11px]">
                         <span className="text-slate-400">{m.label}</span>
@@ -301,7 +297,7 @@ export default function FinancialIntelligenceClient({
             ))}
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-slate-400 leading-relaxed">
+          <div className="rounded-xl border border-border-subtle bg-surface-muted p-4 text-xs text-slate-400 leading-relaxed">
             <p className="font-semibold text-slate-200 mb-1">Market Data Statement:</p>
             <p>
               Values shown for NIFTY 50, BSE SENSEX, NIFTY Bank, S&amp;P 500, and NASDAQ Composite reflect official
@@ -339,7 +335,7 @@ export default function FinancialIntelligenceClient({
                 </span>
                 <span className="text-xs text-slate-400 font-mono">Date: October 2024</span>
               </div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-content-primary">
                 Policy Repo Rate maintained at 6.50% &middot; Monetary Policy Stance changed to &lsquo;Neutral&rsquo;
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
@@ -416,19 +412,19 @@ export default function FinancialIntelligenceClient({
               ))}
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-[#121624] p-5">
+            <div className="rounded-xl border border-border-subtle bg-surface p-5">
               <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
                 Sovereign Spread Analysis (India 10Y vs. US 10Y)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                <div className="p-3 rounded-lg bg-white/5">
+                <div className="p-3 rounded-lg bg-surface-muted">
                   <p className="text-xs text-slate-400">India 10Y Benchmark</p>
-                  <p className="text-xl font-bold font-mono text-white mt-1">6.84%</p>
+                  <p className="text-xl font-bold font-mono text-content-primary mt-1">6.84%</p>
                   <p className="text-[10px] text-slate-500">CCIL / FIMMDA</p>
                 </div>
-                <div className="p-3 rounded-lg bg-white/5">
+                <div className="p-3 rounded-lg bg-surface-muted">
                   <p className="text-xs text-slate-400">US 10Y Treasury</p>
-                  <p className="text-xl font-bold font-mono text-white mt-1">4.28%</p>
+                  <p className="text-xl font-bold font-mono text-content-primary mt-1">4.28%</p>
                   <p className="text-[10px] text-slate-500">US Treasury</p>
                 </div>
                 <div className="p-3 rounded-lg bg-teal-500/10 border border-teal-500/20">
@@ -483,14 +479,14 @@ export default function FinancialIntelligenceClient({
             {sectors.map((sec) => (
               <div
                 key={sec.slug}
-                className="rounded-2xl border border-white/10 bg-[#121624] p-5 flex flex-col justify-between"
+                className="rounded-2xl border border-border-subtle bg-surface p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
                       <span className="text-2xl">{sec.icon}</span>
                       <div>
-                        <h3 className="text-base font-bold text-white">{sec.name}</h3>
+                        <h3 className="text-base font-bold text-content-primary">{sec.name}</h3>
                         <p className="text-xs text-slate-400">{sec.consensus}</p>
                       </div>
                     </div>
@@ -500,11 +496,11 @@ export default function FinancialIntelligenceClient({
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed mb-4">{sec.headline}</p>
 
-                  <div className="grid grid-cols-3 gap-2 py-3 border-y border-white/5">
+                  <div className="grid grid-cols-3 gap-2 py-3 border-y border-border-subtle">
                     {sec.keyMetrics.map((m, idx) => (
-                      <div key={idx} className="text-center p-2 rounded-lg bg-white/3">
+                      <div key={idx} className="text-center p-2 rounded-lg bg-surface-muted">
                         <p className="text-[10px] text-slate-400 truncate">{m.label}</p>
-                        <p className="text-sm font-bold font-mono text-white mt-0.5">{m.value}</p>
+                        <p className="text-sm font-bold font-mono text-content-primary mt-0.5">{m.value}</p>
                       </div>
                     ))}
                   </div>
@@ -545,15 +541,15 @@ export default function FinancialIntelligenceClient({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search indicators or sources..."
-                className="w-full pl-9 pr-3 py-1.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                className="w-full pl-9 pr-3 py-1.5 bg-surface-muted border border-border-subtle rounded-xl text-xs text-content-primary placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#121624] overflow-hidden">
+          <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/10 bg-white/3 text-[11px] uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-border-subtle bg-surface-muted text-[11px] uppercase tracking-wider text-slate-400">
                   <tr>
                     <th className="px-5 py-3.5">Indicator Key</th>
                     <th className="px-5 py-3.5">Display Label</th>
@@ -564,14 +560,14 @@ export default function FinancialIntelligenceClient({
                     <th className="px-5 py-3.5">Source &amp; License</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 text-slate-300 font-mono">
+                <tbody className="divide-y divide-border-subtle text-slate-300 font-mono">
                   {filteredMetrics.map((m) => {
                     const badge = FRESHNESS_BADGES[m.freshness.status] ?? FRESHNESS_BADGES['daily-reference'];
                     return (
-                      <tr key={m.key} className="hover:bg-white/5 transition-colors font-sans">
+                      <tr key={m.key} className="hover:bg-surface-muted transition-colors font-sans">
                         <td className="px-5 py-3.5 font-mono text-[11px] text-teal-400/90">{m.key}</td>
-                        <td className="px-5 py-3.5 font-semibold text-white">{m.label}</td>
-                        <td className="px-5 py-3.5 font-mono text-white font-bold">
+                        <td className="px-5 py-3.5 font-semibold text-content-primary">{m.label}</td>
+                        <td className="px-5 py-3.5 font-mono text-content-primary font-bold">
                           {typeof m.value === 'number'
                             ? m.value > 1000000
                               ? `$${(m.value / 1e12).toFixed(2)}T`
@@ -622,7 +618,7 @@ function TerminalCard({ metric }: { metric: MetricRecord }) {
   const badge = FRESHNESS_BADGES[metric.freshness.status] ?? FRESHNESS_BADGES['daily-reference'];
 
   return (
-    <div className="group rounded-xl border border-white/10 bg-[#121624] p-4 flex flex-col justify-between hover:border-teal-500/40 hover:bg-[#151b2c] transition-all">
+    <div className="group rounded-xl border border-border-subtle bg-surface p-4 flex flex-col justify-between hover:border-teal-500/40 hover:bg-surface-raised transition-all">
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-slate-300 uppercase tracking-wider truncate mr-2">
@@ -634,7 +630,7 @@ function TerminalCard({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="flex items-baseline gap-1.5 my-2">
-          <span className="text-2xl font-extrabold text-white font-mono">
+          <span className="text-2xl font-extrabold text-content-primary font-mono">
             {metric.value > 1000000000
               ? `$${(metric.value / 1e12).toFixed(2)}T`
               : metric.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
@@ -651,7 +647,7 @@ function TerminalCard({ metric }: { metric: MetricRecord }) {
         </p>
       </div>
 
-      <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-500">
+      <div className="mt-3 pt-2.5 border-t border-border-subtle flex items-center justify-between text-[10px] text-slate-500">
         <span className="truncate">{metric.source}</span>
         <span className="text-slate-400 font-mono">{metric.freshness.ageDays}d ago</span>
       </div>
