@@ -480,6 +480,17 @@ function generateVCVerdict(
     keyStrengths.push(`Lightning fast payback period of ${ue.cacPaybackMonths} months allows capital-efficient reinvestment.`);
   }
 
+  // The burn-to-assumed-new-revenue proxy is a scenario heuristic, not measured net-new ARR.
+  if (ue.netBurnMultiple >= 4) {
+    score -= 25;
+    redFlags.push('High burn relative to the assumed incremental revenue proxy; validate actual net new recurring revenue before interpreting capital efficiency.');
+    investorQuestions.push('What is the actual net new recurring revenue and cash burn by month?');
+  } else if (ue.netBurnMultiple >= 2) {
+    score -= 10;
+    redFlags.push('Elevated burn relative to assumed new revenue; reconcile the model against actual cash and revenue growth.');
+  }
+  if (inputs.currentMonthlyRevenue <= 0) {score -= 15;redFlags.push('No positive current revenue supplied; commercial readiness is not established.');}
+
   // Margin checks
   if (inputs.grossMarginPct < 50 && inputs.archetype === 'B2B_SAAS') {
     score -= 15;
@@ -500,10 +511,10 @@ function generateVCVerdict(
 
   const summary =
     rating === 'TOP_TIER_READY'
-      ? 'Institutional VCs (Peak XV, Blume, Accel) will find these metrics highly attractive. The financial model shows solid capital efficiency and disciplined burn.'
+      ? 'These assumptions score strongly on this illustrative screening rubric. Validate actual financials, burn and growth; no investor response or funding is predicted.'
       : rating === 'FUNDABLE'
-      ? 'The business is viable and fundable, but expect pushback on unit economics or burn multiple during partner meetings. Address the red flags below.'
-      : 'VCs are likely to pass in current state. Tighten customer acquisition costs, extend runway past 12 months, and improve gross margin before launching a raise.';
+      ? 'This modeled scenario meets some screening criteria. Review unit economics and cash assumptions; the score does not establish viability or financing eligibility.'
+      : 'The illustrative screening identifies metrics to review before a financing conversation. Assess acquisition costs, cash runway and supplied margins using actual records.';
 
   return {
     score: boundedScore,

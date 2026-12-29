@@ -11,6 +11,7 @@ import {
   ROLE_COMPANIES,
 } from '@/lib/interview-engine';
 
+import { PLAN } from '@/lib/placement-prep/plan';
 import CandidateCommandCentre from './components/CandidateCommandCentre';
 import CareerCoachView from './components/CareerCoachView';
 import DiagnosticCentreView from './components/DiagnosticCentreView';
@@ -94,11 +95,11 @@ export default function PlacementWarRoomClient({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Performance metrics
-  const [diagnosticAvg, setDiagnosticAvg] = useState(78);
-  const [labMasteryPct, setLabMasteryPct] = useState(70);
-  const [studyPlanTasksCompleted, setStudyPlanTasksCompleted] = useState(14);
-  const totalTasks = 60;
-  const streakDays = 4;
+  const [diagnosticAvg, setDiagnosticAvg] = useState<number | null>(null);
+  const labMasteryPct: number | null = null;
+  const [studyPlanTasksCompleted, setStudyPlanTasksCompleted] = useState(0);
+  const totalTasks = PLAN.reduce((sum,day)=>sum+day.tasks.length,0);
+  const streakDays: number | null = null;
 
   // Sync tab with URL if user deep links
   useEffect(() => {
@@ -128,15 +129,7 @@ export default function PlacementWarRoomClient({
           }
         }
       } catch {
-        // Fallback to local default profile
-        setCandidateProfile({
-          qualification: 'PGDM / MBA Finance',
-          targetRole: 'INVESTMENT_BANKING',
-          targetCompany: 'Goldman Sachs India',
-          interviewDate: '2025-01-15',
-          dailyPrepTime: 60,
-          onboardingComplete: true,
-        });
+        // No stored profile was verified; keep onboarding available without a fabricated profile.
       }
     }
     loadProfile();
@@ -146,7 +139,8 @@ export default function PlacementWarRoomClient({
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          setStudyPlanTasksCompleted(parsed.length);
+          const ids=new Set(PLAN.flatMap(d=>d.tasks.map(t=>t.id)));
+          setStudyPlanTasksCompleted(new Set(parsed.filter((id:unknown)=>typeof id==='string'&&ids.has(id))).size);
         }
       }
     } catch {
@@ -287,7 +281,7 @@ export default function PlacementWarRoomClient({
   };
 
   const avgInterviewScore = () => {
-    if (!sessionGradedHistory.length) return 8.2;
+    if (!sessionGradedHistory.length) return null;
     return (
       Math.round(
         (sessionGradedHistory.reduce((a, c) => a + c.g.score, 0) / sessionGradedHistory.length) * 10
@@ -398,7 +392,7 @@ export default function PlacementWarRoomClient({
               <div className="text-center px-3 border-r border-slate-800">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Mock Avg</div>
                 <div className="text-lg font-bold text-amber-400 font-mono">
-                  {avgInterviewScore()}/10
+                  {sessionGradedHistory.length ? avgInterviewScore() + '/10' : '—'}
                 </div>
               </div>
               <div className="text-center px-3">
@@ -457,7 +451,7 @@ export default function PlacementWarRoomClient({
 
         {/* TAB 3: DIAGNOSTIC CENTRE */}
         {activeTab === 'diagnostic' && (
-          <DiagnosticCentreView />
+          <DiagnosticCentreView onScore={setDiagnosticAvg} />
         )}
 
         {/* TAB 4: AI MOCK INTERVIEW SIMULATOR */}
@@ -752,7 +746,7 @@ export default function PlacementWarRoomClient({
 
         {/* TAB 7: ADAPTIVE STUDY PLAN */}
         {activeTab === 'study-plan' && (
-          <StudyPlanView onSelectTopicForWarRoom={handleSelectTopicFromPlan} />
+          <StudyPlanView onSelectTopicForWarRoom={handleSelectTopicFromPlan} onProgress={setStudyPlanTasksCompleted} />
         )}
 
         {/* TAB 8: QUESTION BANK */}
@@ -771,10 +765,11 @@ export default function PlacementWarRoomClient({
               interviewAvg: avgInterviewScore(),
               labMasteryPct,
               streakDays,
-              totalAttempts: sessionGradedHistory.length + 8,
+              totalAttempts: sessionGradedHistory.length,
               studyTasksCompleted: studyPlanTasksCompleted,
               totalStudyTasks: totalTasks,
             }}
+            attempts={sessionGradedHistory.map(item=>({title:item.q.question,type:item.q.type,score:item.g.score,grade:item.g.grade}))}
           />
         )}
 
@@ -825,7 +820,7 @@ export default function PlacementWarRoomClient({
                 <span className="text-3xl block mb-2">📊</span>
                 <p className="text-slate-300 text-sm font-semibold">No questions evaluated in this session yet.</p>
                 <p className="text-slate-500 text-xs mt-1">
-                  Answers evaluated in the AI Mock Interview Simulator or 6-Round Placement Day will appear here with feedback.
+                  Answers evaluated in this mock interview session will appear here with feedback.
                 </p>
                 <button
                   onClick={() => setActiveTab('simulator')}

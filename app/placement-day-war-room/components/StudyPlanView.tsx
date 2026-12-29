@@ -5,11 +5,12 @@ import { PLAN, CATEGORY_META, type DayPlan, type Task } from '@/lib/placement-pr
 
 interface Props {
   onSelectTopicForWarRoom?: (topicName: string) => void;
+  onProgress?: (completed:number)=>void;
 }
 
 type DurationSprint = 7 | 15 | 30 | 60;
 
-export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
+export default function StudyPlanView({ onSelectTopicForWarRoom, onProgress }: Props) {
   const [selectedDuration, setSelectedDuration] = useState<DurationSprint>(60);
   const [selectedPhase, setSelectedPhase] = useState<'ALL' | 'Phase 1' | 'Phase 2' | 'Phase 3'>('ALL');
   const [selectedDayNumber, setSelectedDayNumber] = useState<number>(1);
@@ -34,6 +35,7 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
     else next.delete(taskId);
 
     setCompletedTaskIds(next);
+    onProgress?.(PLAN.flatMap(d=>d.tasks).filter(t=>next.has(t.id)).length);
     try {
       localStorage.setItem('placement_study_plan_completed_tasks', JSON.stringify([...next]));
       // Try syncing with API in the background if logged in

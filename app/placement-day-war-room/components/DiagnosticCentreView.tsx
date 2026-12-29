@@ -116,7 +116,7 @@ const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   },
 ];
 
-export default function DiagnosticCentreView() {
+export default function DiagnosticCentreView({onScore}:{onScore?:(score:number)=>void}={}) {
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
   const [timedMode, setTimedMode] = useState(true);
   const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
@@ -287,7 +287,7 @@ export default function DiagnosticCentreView() {
               <div className="flex items-center gap-2">
                 {!isSubmitted ? (
                   <button
-                    onClick={() => setIsSubmitted(true)}
+                    onClick={() => {setIsSubmitted(true);onScore?.(calculateScore());}}
                     disabled={Object.keys(selectedAnswers).length === 0}
                     className="px-4 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold transition-colors disabled:opacity-50"
                   >

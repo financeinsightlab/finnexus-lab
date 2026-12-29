@@ -17,12 +17,12 @@ interface CommandCentreProps {
   onUpdateProfile: (newProfile: CandidateProfileData) => Promise<void>;
   onNavigateToTab: (tab: string) => void;
   recentScores: {
-    diagnosticAvg: number;
-    interviewAvg: number;
-    labMasteryPct: number;
+    diagnosticAvg: number | null;
+    interviewAvg: number | null;
+    labMasteryPct: number | null;
     studyPlanTasksCompleted: number;
     totalTasks: number;
-    streakDays: number;
+    streakDays: number | null;
   };
 }
 
@@ -35,25 +35,15 @@ export default function CandidateCommandCentre({
   const [isEditingProfile, setIsEditingProfile] = useState(!profile?.targetRole);
   const [roleInput, setRoleInput] = useState(profile?.targetRole || 'INVESTMENT_BANKING');
   const [companyInput, setCompanyInput] = useState(profile?.targetCompany || 'Goldman Sachs India');
-  const [dateInput, setDateInput] = useState(profile?.interviewDate || '2024-12-15');
+  const [dateInput, setDateInput] = useState(profile?.interviewDate || '');
   const [dailyTimeInput, setDailyTimeInput] = useState(profile?.dailyPrepTime || 60);
   const [qualInput, setQualInput] = useState(profile?.qualification || 'PGDM / MBA Finance');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Compute Empirical Placement Readiness Score
-  // Formula: Diagnostic (30%) + Mock Interviews (35%) + Lab Mastery (20%) + Study Plan (15%)
-  const diagnosticContribution = (recentScores.diagnosticAvg / 100) * 30;
-  const interviewContribution = (recentScores.interviewAvg / 10) * 35;
-  const labContribution = (recentScores.labMasteryPct / 100) * 20;
-  const studyContribution = recentScores.totalTasks > 0
-    ? (recentScores.studyPlanTasksCompleted / recentScores.totalTasks) * 15
-    : 10;
-
-  const rawReadiness = Math.round(
-    diagnosticContribution + interviewContribution + labContribution + studyContribution
-  );
-  const overallReadiness = Math.max(15, Math.min(98, rawReadiness || 68));
-
+  // Do not invent a score when an assessment has not been measured.
+  const studyPct=recentScores.totalTasks>0?Math.min(100,Math.round(recentScores.studyPlanTasksCompleted/recentScores.totalTasks*100)):null;
+  const complete=recentScores.diagnosticAvg!==null&&recentScores.interviewAvg!==null&&recentScores.labMasteryPct!==null&&studyPct!==null;
+  const overallReadiness=complete?Math.round((recentScores.diagnosticAvg??0)*.30+(recentScores.interviewAvg??0)*3.5+(recentScores.labMasteryPct??0)*.20+(studyPct??0)*.15):null;
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -76,7 +66,7 @@ export default function CandidateCommandCentre({
 
   const daysUntilInterview = dateInput
     ? Math.max(0, Math.ceil((new Date(dateInput).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-    : 45;
+    : null;
 
   return (
     <div className="space-y-6 font-sans text-neutral-200">
@@ -200,14 +190,14 @@ export default function CandidateCommandCentre({
         <div className="flex items-center gap-4 font-mono text-center">
           <div className="bg-[#080d1a] border border-neutral-800 px-3.5 py-2 rounded">
             <div className="text-[10px] text-neutral-400 uppercase">Countdown</div>
-            <div className="text-xl font-bold text-amber-400 mt-0.5">{daysUntilInterview} Days</div>
+            <div className="text-xl font-bold text-amber-400 mt-0.5">{daysUntilInterview===null?'Not set':daysUntilInterview+' Days'}</div>
             <div className="text-[10px] text-neutral-500">To Placement Day</div>
           </div>
 
           <div className="bg-[#080d1a] border border-neutral-800 px-3.5 py-2 rounded">
             <div className="text-[10px] text-neutral-400 uppercase">Practice Streak</div>
             <div className="text-xl font-bold text-emerald-400 mt-0.5">
-              {recentScores.streakDays || 4} Days 🔥
+              {recentScores.streakDays===null?'Not measured':recentScores.streakDays+' Days'}
             </div>
             <div className="text-[10px] text-neutral-500">Consecutive Days</div>
           </div>
@@ -224,14 +214,14 @@ export default function CandidateCommandCentre({
                 Placement Readiness Index
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 font-mono">
-                EMPIRICAL MODEL
+                PRACTICE INDICATORS
               </span>
             </div>
 
             <div className="flex items-baseline justify-center gap-2 my-4">
-              <span className="text-5xl font-extrabold text-white font-mono">{overallReadiness}%</span>
+              <span className="text-5xl font-extrabold text-white font-mono">{overallReadiness===null?'—':overallReadiness+'%'}</span>
               <span className="text-xs text-emerald-400 font-mono font-bold">
-                {overallReadiness >= 80 ? 'HIGH COMPETITIVE' : overallReadiness >= 65 ? 'INTERVIEW READY' : 'FOUNDATION STAGE'}
+                {overallReadiness===null?'MORE DATA NEEDED':'PRACTICE INDEX'}
               </span>
             </div>
 
@@ -239,25 +229,25 @@ export default function CandidateCommandCentre({
             <div className="space-y-2 font-mono text-xs pt-2">
               <div className="flex justify-between text-neutral-300">
                 <span>1. Technical Diagnostics (30%)</span>
-                <span className="text-white font-bold">{Math.round(recentScores.diagnosticAvg || 72)}%</span>
+                <span className="text-white font-bold">{recentScores.diagnosticAvg===null?'Not assessed':Math.round(recentScores.diagnosticAvg)+'%'}</span>
               </div>
               <div className="flex justify-between text-neutral-300">
                 <span>2. AI Mock Interviews (35%)</span>
-                <span className="text-white font-bold">{(recentScores.interviewAvg || 7.4).toFixed(1)} / 10</span>
+                <span className="text-white font-bold">{recentScores.interviewAvg===null?'Not assessed':recentScores.interviewAvg.toFixed(1)+' / 10'}</span>
               </div>
               <div className="flex justify-between text-neutral-300">
                 <span>3. Financial Lab Mastery (20%)</span>
-                <span className="text-white font-bold">{Math.round(recentScores.labMasteryPct || 65)}%</span>
+                <span className="text-white font-bold">{recentScores.labMasteryPct===null?'Not measured':Math.round(recentScores.labMasteryPct)+'%'}</span>
               </div>
               <div className="flex justify-between text-neutral-300">
                 <span>4. Preparation Consistency (15%)</span>
-                <span className="text-white font-bold">92%</span>
+                <span className="text-white font-bold">{studyPct===null?'Not measured':studyPct+'%'}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-neutral-800 text-[10px] text-neutral-400 font-mono leading-tight">
-            Methodology: Verified empirical score computed from submitted assessments, rubric evaluations, and workstation checks. Not an arbitrary hiring guarantee.
+            Methodology: a practice index needs all measured components. Current session results are not a percentile or prediction of hiring. Study progress reflects this device.
           </div>
         </div>
 
@@ -271,12 +261,12 @@ export default function CandidateCommandCentre({
                 <span>RECOMMENDED NEXT ACTIVITY FOR TODAY</span>
               </div>
               <h4 className="text-base font-bold text-white font-sans">
-                {overallReadiness < 70
+                {overallReadiness===null || overallReadiness < 70
                   ? 'Complete Valuation Diagnostic: DCF & WACC Mechanics'
                   : 'Start Round 3 Simulation: Financial Modelling & Linkages'}
               </h4>
               <p className="text-xs text-neutral-300 font-sans max-w-xl">
-                Strengthen your weakest area identified in recent attempts to optimize your competitive ranking.
+                Start a diagnostic or simulator to establish a real practice baseline.
               </p>
             </div>
 
@@ -294,54 +284,54 @@ export default function CandidateCommandCentre({
             {/* Tech Finance */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">CORE FINANCE & WACC</div>
-              <div className="text-lg font-bold text-white mt-1">78%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-cyan-400 h-full" style={{ width: '78%' }} />
+                <div className="bg-cyan-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
 
             {/* Accounting */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">ACCOUNTING & IND AS</div>
-              <div className="text-lg font-bold text-white mt-1">84%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-emerald-400 h-full" style={{ width: '84%' }} />
+                <div className="bg-emerald-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
 
             {/* Valuation */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">VALUATION & MODELLING</div>
-              <div className="text-lg font-bold text-white mt-1">72%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-cyan-400 h-full" style={{ width: '72%' }} />
+                <div className="bg-cyan-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
 
             {/* Banking & Credit */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">CREDIT & BANKING (DSCR)</div>
-              <div className="text-lg font-bold text-white mt-1">68%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-amber-400 h-full" style={{ width: '68%' }} />
+                <div className="bg-amber-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
 
             {/* Excel & Analytics */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">EXCEL & FINANCIAL DATA</div>
-              <div className="text-lg font-bold text-white mt-1">88%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-emerald-400 h-full" style={{ width: '88%' }} />
+                <div className="bg-emerald-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
 
             {/* Communication & HR */}
             <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded">
               <div className="text-[10px] text-neutral-400">HR, STAR & FIT</div>
-              <div className="text-lg font-bold text-white mt-1">82%</div>
+              <div className="text-lg font-bold text-white mt-1">Not assessed</div>
               <div className="w-full bg-neutral-900 h-1.5 rounded mt-1.5 overflow-hidden">
-                <div className="bg-emerald-400 h-full" style={{ width: '82%' }} />
+                <div className="bg-emerald-400 h-full" style={{ width: '0%' }} />
               </div>
             </div>
           </div>
@@ -387,7 +377,7 @@ export default function CandidateCommandCentre({
         </div>
 
         <div
-          onClick={() => onNavigateToTab('lab')}
+          onClick={() => onNavigateToTab('finance-lab')}
           className="bg-[#0e1626] border border-neutral-800 hover:border-cyan-500/50 p-4 rounded-lg cursor-pointer transition-all hover:scale-[1.01] shadow-md group"
         >
           <div className="text-2xl mb-2">🔬</div>
