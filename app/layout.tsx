@@ -13,6 +13,7 @@ import PageTracker from "@/components/analytics/PageTracker";
 import { Suspense } from "react";
 import JsonLd, { organizationSchema, websiteSchema } from "@/components/seo/JsonLd";
 import ClientShell from "@/components/ui/ClientShell";
+import UniversalPromotionFrame from '@/components/promotions/UniversalPromotionFrame';
 import ServiceWorkerRegistrar from "@/components/pwa/ServiceWorkerRegistrar";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 
