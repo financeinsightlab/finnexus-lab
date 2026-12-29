@@ -441,7 +441,7 @@ export default async function ResearchReportPage({ params }: { params: Promise<{
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href={`/contact?subject=Custom+Research+Inquiry:+${encodeURIComponent(title)}&budget=Enterprise`}
-                    className="px-5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
                   >
                     Request Research Scoping Proposal <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

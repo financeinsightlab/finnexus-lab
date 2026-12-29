@@ -2,7 +2,12 @@
 
 import 'server-only';
 import { prisma } from '@/lib/prisma';
-import type { AITaskId, AITaskRouteConfig } from './types';
+import type { AITaskId, AITaskRouteConfig, AIProviderId } from './types';
+
+function preferredCredential(config:unknown):string|undefined {
+  if(config && typeof config==='object' && 'preferredCredentialId' in config && typeof config.preferredCredentialId==='string')return config.preferredCredentialId;
+  return undefined;
+}
 
 const DEFAULT_ROUTES: Record<AITaskId, AITaskRouteConfig> = {
   'ask-kunwar': {
@@ -79,9 +84,10 @@ export class AIRouter {
           taskKey: dbRoute.taskKey as AITaskId,
           name: dbRoute.name,
           description: dbRoute.description || undefined,
-          primaryProvider: dbRoute.primaryProvider as 'gemini' | 'groq',
+          primaryProvider: dbRoute.primaryProvider as AIProviderId,
           primaryModel: dbRoute.primaryModel,
-          fallbackProvider: (dbRoute.fallbackProvider as 'gemini' | 'groq') || null,
+          preferredCredentialId: preferredCredential(dbRoute.config),
+          fallbackProvider: (dbRoute.fallbackProvider as AIProviderId) || null,
           fallbackModel: dbRoute.fallbackModel || null,
           enabled: dbRoute.enabled,
           temperature: dbRoute.temperature,
@@ -99,18 +105,20 @@ export class AIRouter {
     try {
       const dbRoutes = await prisma.aITaskRoute.findMany();
       if (dbRoutes.length > 0) {
-        return dbRoutes.map((r) => ({
+        const saved = dbRoutes.map((r) => ({
           taskKey: r.taskKey as AITaskId,
           name: r.name,
           description: r.description || undefined,
-          primaryProvider: r.primaryProvider as 'gemini' | 'groq',
+          primaryProvider: r.primaryProvider as AIProviderId,
           primaryModel: r.primaryModel,
-          fallbackProvider: (r.fallbackProvider as 'gemini' | 'groq') || null,
+          preferredCredentialId: preferredCredential(r.config),
+          fallbackProvider: (r.fallbackProvider as AIProviderId) || null,
           fallbackModel: r.fallbackModel || null,
           enabled: r.enabled,
           temperature: r.temperature,
           maxTokens: r.maxTokens,
         }));
+        return Object.values(DEFAULT_ROUTES).map((route) => saved.find((r) => r.taskKey === route.taskKey) ?? route);
       }
     } catch {
       // ignore
@@ -154,9 +162,10 @@ export class AIRouter {
       taskKey: upserted.taskKey as AITaskId,
       name: upserted.name,
       description: upserted.description || undefined,
-      primaryProvider: upserted.primaryProvider as 'gemini' | 'groq',
+      primaryProvider: upserted.primaryProvider as AIProviderId,
       primaryModel: upserted.primaryModel,
-      fallbackProvider: (upserted.fallbackProvider as 'gemini' | 'groq') || null,
+      preferredCredentialId: preferredCredential(upserted.config),
+      fallbackProvider: (upserted.fallbackProvider as AIProviderId) || null,
       fallbackModel: upserted.fallbackModel || null,
       enabled: upserted.enabled,
       temperature: upserted.temperature,

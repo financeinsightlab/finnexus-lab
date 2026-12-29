@@ -116,7 +116,7 @@ const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
   },
 ];
 
-export default function DiagnosticCentreView() {
+export default function DiagnosticCentreView({onScore}:{onScore?:(score:number)=>void}={}) {
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
   const [timedMode, setTimedMode] = useState(true);
   const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
@@ -153,17 +153,17 @@ export default function DiagnosticCentreView() {
   };
 
   return (
-    <div className="space-y-6 font-sans text-neutral-200">
+    <div className="space-y-6 font-sans text-content-primary">
       {/* Header Bar */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded-lg p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+            <h2 className="text-sm font-bold text-content-primary uppercase tracking-wider font-mono">
               Institutional Finance Diagnostic Centre
             </h2>
           </div>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <p className="text-xs text-content-muted mt-0.5">
             Evaluate technical finance depth across Accounting, Valuation, Models, Credit, and Analytics.
           </p>
         </div>
@@ -176,7 +176,7 @@ export default function DiagnosticCentreView() {
               setSelectedSubject(e.target.value);
               handleReset();
             }}
-            className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+            className="bg-surface-muted border border-border rounded px-2.5 py-1.5 text-xs text-content-primary focus:outline-none focus:border-cyan-500 font-mono"
           >
             <option value="ALL">All 7 Disciplines</option>
             <option value="Accounting">Accounting & Ind AS</option>
@@ -190,7 +190,7 @@ export default function DiagnosticCentreView() {
           <button
             onClick={() => setTimedMode(!timedMode)}
             className={`px-2.5 py-1.5 rounded text-xs font-mono border transition-colors ${
-              timedMode ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40' : 'bg-neutral-900 text-neutral-400 border-neutral-800'
+              timedMode ? 'bg-cyan-500/20 text-brand border-cyan-500/40' : 'bg-background text-content-muted border-border'
             }`}
           >
             {timedMode ? '⏱️ Timed (3m/q)' : 'Untimed Practice'}
@@ -202,21 +202,21 @@ export default function DiagnosticCentreView() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: Active Question Card (2 Cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+          <div className="bg-surface border border-border rounded-lg p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-800 text-cyan-400 rounded font-semibold">
+                <span className="px-2 py-0.5 bg-background border border-border text-brand rounded font-semibold">
                   {currentQ.subject}
                 </span>
-                <span className="text-neutral-400">&gt; {currentQ.subtopic}</span>
+                <span className="text-content-muted">&gt; {currentQ.subtopic}</span>
               </div>
-              <div className="text-xs font-mono text-neutral-400">
-                Question <strong className="text-white">{activeQuestionIdx + 1}</strong> of {filteredQuestions.length}
+              <div className="text-xs font-mono text-content-muted">
+                Question <strong className="text-content-primary">{activeQuestionIdx + 1}</strong> of {filteredQuestions.length}
               </div>
             </div>
 
             {/* Prompt */}
-            <h3 className="text-base font-bold text-white leading-relaxed font-sans">
+            <h3 className="text-base font-bold text-content-primary leading-relaxed font-sans">
               {currentQ.question}
             </h3>
 
@@ -226,15 +226,15 @@ export default function DiagnosticCentreView() {
                 const isChosen = selectedAnswers[activeQuestionIdx] === optIdx;
                 const isCorrect = currentQ.correctIndex === optIdx;
 
-                let btnClass = 'bg-[#080d1a] border-neutral-800 text-neutral-300 hover:border-neutral-700 hover:bg-neutral-800/40';
+                let btnClass = 'bg-surface-muted border-border text-content-secondary hover:border-border hover:bg-surface-muted';
                 if (isChosen) {
-                  btnClass = 'bg-cyan-950/60 border-cyan-500 text-cyan-200 font-semibold';
+                  btnClass = 'bg-cyan-950/60 border-cyan-500 text-brand font-semibold';
                 }
                 if (isSubmitted) {
                   if (isCorrect) {
-                    btnClass = 'bg-emerald-950/60 border-emerald-500 text-emerald-200 font-bold';
+                    btnClass = 'bg-emerald-950/60 border-emerald-500 text-success font-bold';
                   } else if (isChosen && !isCorrect) {
-                    btnClass = 'bg-rose-950/60 border-rose-500 text-rose-200 font-bold';
+                    btnClass = 'bg-rose-950/60 border-rose-500 text-error font-bold';
                   }
                 }
 
@@ -245,7 +245,7 @@ export default function DiagnosticCentreView() {
                     disabled={isSubmitted}
                     className={`w-full text-left p-3 rounded-lg border text-xs transition-all flex items-start gap-3 ${btnClass}`}
                   >
-                    <span className="w-5 h-5 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center shrink-0 font-mono text-[11px] font-bold">
+                    <span className="w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center shrink-0 font-mono text-[11px] font-bold">
                       {String.fromCharCode(65 + optIdx)}
                     </span>
                     <span className="flex-1 font-sans">{option}</span>
@@ -256,18 +256,18 @@ export default function DiagnosticCentreView() {
 
             {/* Step-by-Step Explanation if submitted */}
             {isSubmitted && (
-              <div className="bg-[#091122] border border-cyan-500/40 rounded-lg p-4 space-y-2 text-xs font-sans">
-                <div className="flex items-center gap-2 font-mono font-bold text-cyan-400">
+              <div className="bg-surface-raised border border-cyan-500/40 rounded-lg p-4 space-y-2 text-xs font-sans">
+                <div className="flex items-center gap-2 font-mono font-bold text-brand">
                   <span>💡 Institutional Explanation & Formula Derivation</span>
                 </div>
-                <p className="text-neutral-300 leading-relaxed">{currentQ.explanation}</p>
+                <p className="text-content-secondary leading-relaxed">{currentQ.explanation}</p>
                 {currentQ.formula && (
-                  <div className="p-2 bg-neutral-900 border border-neutral-800 rounded font-mono text-cyan-300 text-[11px]">
+                  <div className="p-2 bg-background border border-border rounded font-mono text-brand text-[11px]">
                     Formula: {currentQ.formula}
                   </div>
                 )}
                 {currentQ.indianContext && (
-                  <div className="text-[11px] text-amber-300 font-mono">
+                  <div className="text-[11px] text-warning font-mono">
                     Indian Context: {currentQ.indianContext}
                   </div>
                 )}
@@ -275,11 +275,11 @@ export default function DiagnosticCentreView() {
             )}
 
             {/* Navigation Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-neutral-800 text-xs font-mono">
+            <div className="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
               <button
                 onClick={() => setActiveQuestionIdx((p) => Math.max(0, p - 1))}
                 disabled={activeQuestionIdx === 0}
-                className="px-3 py-1.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white disabled:opacity-40"
+                className="px-3 py-1.5 rounded bg-background border border-border text-content-secondary hover:text-content-primary disabled:opacity-40"
               >
                 &larr; Previous
               </button>
@@ -287,16 +287,16 @@ export default function DiagnosticCentreView() {
               <div className="flex items-center gap-2">
                 {!isSubmitted ? (
                   <button
-                    onClick={() => setIsSubmitted(true)}
+                    onClick={() => {setIsSubmitted(true);onScore?.(calculateScore());}}
                     disabled={Object.keys(selectedAnswers).length === 0}
-                    className="px-4 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold transition-colors disabled:opacity-50"
+                    className="px-4 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#0b1324] font-bold transition-colors disabled:opacity-50"
                   >
                     Submit Assessment
                   </button>
                 ) : (
                   <button
                     onClick={handleReset}
-                    className="px-4 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-white font-bold transition-colors"
+                    className="px-4 py-1.5 rounded bg-surface-muted hover:bg-surface-muted text-content-primary font-bold transition-colors"
                   >
                     Retake Test
                   </button>
@@ -305,7 +305,7 @@ export default function DiagnosticCentreView() {
                 <button
                   onClick={() => setActiveQuestionIdx((p) => Math.min(filteredQuestions.length - 1, p + 1))}
                   disabled={activeQuestionIdx === filteredQuestions.length - 1}
-                  className="px-3 py-1.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white disabled:opacity-40"
+                  className="px-3 py-1.5 rounded bg-background border border-border text-content-secondary hover:text-content-primary disabled:opacity-40"
                 >
                   Next &rarr;
                 </button>
@@ -316,32 +316,32 @@ export default function DiagnosticCentreView() {
 
         {/* Right: Scorecard & Subject Radar (1 Col) */}
         <div className="space-y-4">
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono border-b border-neutral-800 pb-2">
+          <div className="bg-surface border border-border rounded-lg p-4 shadow-lg space-y-3">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-brand font-mono border-b border-border pb-2">
               Diagnostic Assessment Scorecard
             </h4>
 
             {isSubmitted ? (
               <div className="text-center py-2 space-y-2">
-                <div className="text-4xl font-extrabold text-white font-mono">
+                <div className="text-4xl font-extrabold text-content-primary font-mono">
                   {calculateScore()}%
                 </div>
-                <div className="text-xs text-emerald-400 font-mono font-bold">
+                <div className="text-xs text-success font-mono font-bold">
                   {calculateScore() >= 80 ? 'EXCEPTIONAL MASTERY' : calculateScore() >= 60 ? 'SOLID FOUNDATION' : 'NEEDS REVISION'}
                 </div>
-                <p className="text-[11px] text-neutral-400 font-sans">
+                <p className="text-[11px] text-content-muted font-sans">
                   Answered {Object.values(selectedAnswers).filter((ans, idx) => ans === filteredQuestions[idx]?.correctIndex).length} of {filteredQuestions.length} correctly.
                 </p>
               </div>
             ) : (
-              <div className="text-center py-4 text-xs text-neutral-400 font-mono">
+              <div className="text-center py-4 text-xs text-content-muted font-mono">
                 Select answers and click &quot;Submit Assessment&quot; to calculate your technical finance score.
               </div>
             )}
 
             {/* Question Quick Jump Map */}
-            <div className="pt-2 border-t border-neutral-800">
-              <div className="text-[11px] font-mono text-neutral-400 mb-2">Question Navigator</div>
+            <div className="pt-2 border-t border-border">
+              <div className="text-[11px] font-mono text-content-muted mb-2">Question Navigator</div>
               <div className="grid grid-cols-6 gap-1.5">
                 {filteredQuestions.map((_, idx) => {
                   const isAnswered = selectedAnswers[idx] !== undefined;
@@ -349,11 +349,11 @@ export default function DiagnosticCentreView() {
                   const isCorrect = isSubmitted && selectedAnswers[idx] === filteredQuestions[idx].correctIndex;
                   const isWrong = isSubmitted && selectedAnswers[idx] !== undefined && !isCorrect;
 
-                  let badgeColor = 'bg-neutral-900 border-neutral-800 text-neutral-400';
-                  if (isCurrent) badgeColor = 'border-cyan-400 text-cyan-300 bg-cyan-950/60 font-bold';
-                  else if (isCorrect) badgeColor = 'bg-emerald-950 border-emerald-500 text-emerald-300';
-                  else if (isWrong) badgeColor = 'bg-rose-950 border-rose-500 text-rose-300';
-                  else if (isAnswered) badgeColor = 'bg-neutral-800 text-neutral-200';
+                  let badgeColor = 'bg-background border-border text-content-muted';
+                  if (isCurrent) badgeColor = 'border-cyan-400 text-brand bg-cyan-950/60 font-bold';
+                  else if (isCorrect) badgeColor = 'bg-emerald-950 border-emerald-500 text-success';
+                  else if (isWrong) badgeColor = 'bg-rose-950 border-rose-500 text-error';
+                  else if (isAnswered) badgeColor = 'bg-surface-muted text-content-primary';
 
                   return (
                     <button

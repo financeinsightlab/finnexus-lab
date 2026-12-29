@@ -32,9 +32,9 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 const DIFFICULTY_STYLES: Record<string, string> = {
-  BEGINNER: 'bg-green-500/10 text-green-400 border-green-500/20',
-  INTERMEDIATE: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  ADVANCED: 'bg-red-500/10 text-red-400 border-red-500/20',
+  BEGINNER: 'bg-success-muted text-success border-success/20',
+  INTERMEDIATE: 'bg-warning-muted text-warning border-warning/20',
+  ADVANCED: 'bg-error-muted text-error border-error/20',
 }
 
 export default function StudyCard({ material }: StudyCardProps) {
@@ -44,7 +44,7 @@ export default function StudyCard({ material }: StudyCardProps) {
     <TiltCard maxTilt={6} className="h-full rounded-2xl">
     <Link
       href={`/study/${material.slug}`}
-      className={`group bg-white dark:bg-surface border border-gray-200 dark:border-border rounded-2xl overflow-hidden hover:border-brand/50 transition-all duration-300 flex flex-col h-full depth-2 hover:depth-3 ${material.featured ? 'shimmer-border' : ''}`}
+      className={`group bg-surface border border-border rounded-2xl overflow-hidden hover:border-brand/50 transition-all duration-300 flex flex-col h-full depth-2 hover:depth-3 ${material.featured ? 'shimmer-border' : ''}`}
     >
       {/* Cover Image or Placeholder */}
       {material.coverImage ? (
@@ -69,24 +69,24 @@ export default function StudyCard({ material }: StudyCardProps) {
         {/* Category + Type badges */}
         <div className="flex items-center gap-2 mb-3">
           <span
-            className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
-            style={{ color: categoryColor, backgroundColor: `${categoryColor}15` }}
+            className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-muted text-brand border-l-2"
+            style={{ borderColor: categoryColor }}
           >
             {material.category.name}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-content-muted flex items-center gap-1">
             {TYPE_ICONS[material.type] || <FileText className="w-4 h-4" />}
             {material.type}
           </span>
         </div>
 
         {/* Title */}
-        <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 group-hover:text-brand transition-colors">
+        <h3 className="text-base font-bold text-content-primary mb-2 line-clamp-2 group-hover:text-brand transition-colors">
           {material.title}
         </h3>
 
         {/* Description */}
-        <p className="text-sm text-gray-600 dark:text-slate-400 line-clamp-2 mb-4 flex-1">
+        <p className="text-sm text-content-secondary line-clamp-2 mb-4 flex-1">
           {material.description}
         </p>
 
@@ -96,7 +96,7 @@ export default function StudyCard({ material }: StudyCardProps) {
             {material.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="text-[10px] text-slate-500 bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded"
+                className="text-[10px] text-content-muted bg-surface-muted px-2 py-0.5 rounded"
               >
                 #{tag}
               </span>
@@ -105,7 +105,7 @@ export default function StudyCard({ material }: StudyCardProps) {
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-3 border-t border-gray-100 dark:border-white/5">
+        <div className="flex items-center justify-between text-[11px] text-content-muted pt-3 border-t border-gray-100 dark:border-white/5">
           <div className="flex items-center gap-3">
             <span className={`px-2 py-0.5 rounded-md border ${DIFFICULTY_STYLES[material.difficulty] || DIFFICULTY_STYLES.BEGINNER}`}>
               {material.difficulty}

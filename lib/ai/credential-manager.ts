@@ -14,6 +14,7 @@ import {
 } from './credential-encryption';
 import { aiCircuitBreaker } from './circuit-breaker';
 import { aiProviderRegistry } from './provider-registry';
+import { AI_PROVIDER_CATALOG, isSafeModelName } from './provider-catalog';
 import type {
   AIProviderId,
   AICredentialDecrypted,
@@ -45,7 +46,7 @@ class AICredentialManager {
         label: adapter?.name || provider.toUpperCase(),
         enabled: true,
         priority: provider === 'gemini' ? 1 : 2,
-        defaultModel: adapter?.defaultModel || (provider === 'gemini' ? 'gemini-2.0-flash' : 'llama-3.3-70b-versatile'),
+        defaultModel: AI_PROVIDER_CATALOG[provider].defaultModel,
       },
     });
 
@@ -71,8 +72,8 @@ class AICredentialManager {
         keyVersion: encrypted.keyVersion,
         priority: input.priority ?? 1,
         requestLimitPerMinute: input.requestLimitPerMinute ?? 60,
-        enabled: true,
-        status: 'ACTIVE',
+        enabled: false,
+        status: 'DISABLED',
       },
     });
 
@@ -86,7 +87,7 @@ class AICredentialManager {
   /**
    * Tests connectivity for a stored credential
    */
-  async testCredential(credentialId: string): Promise<{ success: boolean; latencyMs: number; error?: string }> {
+  async testCredential(credentialId: string, modelName?: string): Promise<{ success: boolean; latencyMs: number; error?: string }> {
     const record = await prisma.aIProviderCredential.findUnique({
       where: { id: credentialId },
       include: { provider: true },
@@ -120,7 +121,10 @@ class AICredentialManager {
         status: record.status,
       };
 
-      const result = await adapter.testConnection(decrypted, record.provider.defaultModel);
+      const model = modelName || AI_PROVIDER_CATALOG[adapter.id].defaultModel;
+      if (!isSafeModelName(model)) return { success: false, latencyMs: 0, error: 'Invalid model identifier' };
+      const rawResult = await adapter.testConnection(decrypted, model);
+      const result = { ...rawResult, error: rawResult.error?.replaceAll(decryptedSecret, '[redacted]') };
 
       // Update record health
       await prisma.aIProviderCredential.update({
@@ -139,8 +143,8 @@ class AICredentialManager {
       }
 
       return result;
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : String(err);
+    } catch {
+      const errMsg = 'Credential could not be decrypted or tested. Check encryption configuration and provider access.';
       await prisma.aIProviderCredential.update({
         where: { id: credentialId },
         data: {
@@ -156,12 +160,12 @@ class AICredentialManager {
   /**
    * Intelligent credential selection for active inference
    */
-  async selectCredential(providerId: AIProviderId): Promise<AICredentialDecrypted | null> {
+  async selectCredential(providerId: AIProviderId, preferredCredentialId?:string): Promise<AICredentialDecrypted | null> {
     const config = await prisma.aIProviderConfig.findUnique({
       where: { provider: providerId },
       include: {
         credentials: {
-          where: { enabled: true },
+          where: { enabled: true, status: { notIn: ['FAILED','DISABLED','DEGRADED'] } },
           orderBy: [
             { priority: 'asc' },
             { totalErrors: 'asc' },
@@ -175,7 +179,8 @@ class AICredentialManager {
 
     if (config && config.enabled && config.credentials.length > 0) {
       // Find highest priority available credential not in cooldown or open circuit
-      for (const cred of config.credentials) {
+      const ordered = preferredCredentialId ? [...config.credentials].sort((a,b)=>Number(b.id===preferredCredentialId)-Number(a.id===preferredCredentialId)) : config.credentials;
+      for (const cred of ordered) {
         if (cred.cooldownUntil && cred.cooldownUntil > now) {
           continue;
         }
@@ -204,8 +209,8 @@ class AICredentialManager {
             cooldownUntil: cred.cooldownUntil,
             requestLimitPerMinute: cred.requestLimitPerMinute,
           };
-        } catch (decryptErr) {
-          console.error(`Failed to decrypt credential ${cred.id}:`, decryptErr);
+        } catch {
+          console.error(`Failed to decrypt credential ${cred.id}`);
           // Mark credential as degraded
           await prisma.aIProviderCredential.update({
             where: { id: cred.id },
@@ -216,10 +221,7 @@ class AICredentialManager {
     }
 
     // Fallback: Check environment variable bootstrap if DB has no active credentials
-    const envKey =
-      providerId === 'gemini'
-        ? process.env.GEMINI_API_KEY
-        : process.env.GROQ_API_KEY;
+    const envKey = config?.enabled === false ? undefined : providerId === 'gemini' ? process.env.GEMINI_API_KEY : providerId === 'groq' ? process.env.GROQ_API_KEY : undefined;
 
     if (envKey && envKey.trim().length > 5) {
       return {
@@ -271,7 +273,7 @@ class AICredentialManager {
             totalErrors: { increment: 1 },
             lastUsedAt: new Date(),
             lastErrorCode: errorCode?.slice(0, 50) || 'REQUEST_FAILED',
-            ...(cooldown ? { cooldownUntil: cooldown, status: 'RATE_LIMITED' } : {}),
+            ...(cooldown ? { cooldownUntil: cooldown, status: 'RATE_LIMITED' } : errorCode?.match(/HTTP (401|403):/) ? {status:'FAILED'} : {}),
           },
         });
       }

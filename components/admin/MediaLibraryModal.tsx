@@ -233,7 +233,7 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect }: MediaLi
     >
       <div
         ref={dialogRef}
-        className="bg-surface border border-border rounded-2xl w-[95vw] h-[95vh] max-w-7xl flex flex-col overflow-hidden shadow-2xl"
+        className="bg-surface border border-border rounded-2xl w-[95vw] h-[95dvh] max-w-7xl flex flex-col overflow-hidden shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="media-library-title"
@@ -317,7 +317,7 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect }: MediaLi
         {/* Content Area with Split View */}
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           {/* Main Media Area */}
-          <div className={`flex-1 min-h-0 overflow-auto p-3 sm:p-6 ${selectedMedia ? 'lg:border-r border-border' : ''}`}>
+          <div className={`flex-1 min-h-0 ui-scroll-region overflow-auto overscroll-contain touch-pan-y p-3 sm:p-6 ${selectedMedia ? 'lg:border-r border-border' : ''}`}>
             {loading ? (
               <div className="flex items-center justify-center h-full">
                 <div className="text-center">
@@ -463,7 +463,7 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect }: MediaLi
 
           {/* Attachment Details Sidebar */}
           {activeMedia && (
-            <div className="w-full lg:w-80 max-h-[45%] lg:max-h-none bg-surface-raised border-t lg:border-t-0 lg:border-l border-border flex flex-col overflow-y-auto shrink-0">
+            <div className="w-full lg:w-80 max-h-[45%] lg:max-h-none bg-surface-raised border-t lg:border-t-0 lg:border-l border-border flex flex-col min-h-0 ui-scroll-region overflow-y-auto overscroll-y-contain touch-pan-y shrink-0">
               {/* Preview */}
               <div className="p-4 border-b border-border bg-surface">
                 <h3 className="text-sm font-bold text-content-primary uppercase tracking-widest mb-4">Attachment Details</h3>

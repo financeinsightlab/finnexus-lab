@@ -340,7 +340,7 @@ export default function AskKunwarBubble() {
                 </div>
 
                 {/* Messages */}
-                <div ref={messagesContainerRef} className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 space-y-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-500" role="log" aria-label="Conversation" aria-live="polite" tabIndex={0} data-lenis-prevent>
+                <div ref={messagesContainerRef} className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-500" role="log" aria-label="Conversation" aria-live="polite" tabIndex={0} data-lenis-prevent>
                     {messages.map((msg) => (
                         <div key={msg.id} className={`flex gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                             {msg.role === 'assistant' && (

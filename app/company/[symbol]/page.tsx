@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { auth } from '@/auth';
 import { resolvePlan } from '@/lib/entitlements';
 import {
@@ -20,11 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const upper = symbol.toUpperCase();
   return {
     title: `${upper} — Company Intelligence | Kunwar Analytics`,
-    description: `AI-powered financial analysis for ${upper}. Financial health score, investment thesis, DCF model, peer comparison. India's Bloomberg Terminal at ₹999/month.`,
+    description: `Company research workspace for ${upper}. Verified company financial statements are currently unavailable; explore standalone modelling tools.`,
+    robots: { index: false, follow: true },
     alternates: { canonical: `/company/${upper}` },
     openGraph: {
       title: `${upper} Company Intelligence — Kunwar Analytics`,
-      description: `Instant AI analysis of ${upper}: health score, bull/bear case, DCF model, peer comparison.`,
+      description: `Company research workspace for ${upper}; data availability and valuation tools.`,
       url: `https://kunwaranalytics.in/company/${upper}`,
     },
   };
@@ -68,6 +70,15 @@ export default async function CompanyPage({ params }: Props) {
   // Build the report directly (server-side, no extra network hop)
   const mock = buildMockReport(upper);
   const latestFin = mock.financials[0] ?? null;
+  const hasVerifiedFinancials = latestFin?.revenue != null && latestFin?.pat != null && latestFin?.equity != null;
+  // The current server report is a null-valued placeholder, not a verified financial feed.
+  // Do not calculate an investment verdict or DCF from missing numbers.
+  if (!hasVerifiedFinancials) return <main className="wrap py-12">
+    <Link href="/company" className="text-sm font-semibold text-brand hover:underline">← Company analysis</Link>
+    <h1 className="mt-4 text-3xl font-bold text-content-primary">{upper}: Company data unavailable</h1>
+    <p className="mt-3 max-w-2xl text-content-secondary">We do not currently have verified financial statements and market data for this symbol. No company-specific health score, AI investment thesis or valuation has been calculated. You can still analyze your own financial inputs in these tools.</p>
+    <div className="mt-6 grid gap-3 sm:grid-cols-3">{[{href:'/tools/ratio-analyzer',name:'Ratio analysis'},{href:'/tools/dcf-valuation-model',name:'DCF valuation'},{href:'/tools/cca-valuation',name:'Comparable company analysis'}].map(t=><Link key={t.href} href={t.href} className="rounded-xl border border-border bg-surface p-5 font-semibold text-brand hover:underline">{t.name}</Link>)}</div>
+  </main>;
   const healthScore = calculateHealthScore(latestFin, mock.valuation);
 
   let aiAnalysis = null;

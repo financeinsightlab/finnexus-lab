@@ -171,13 +171,13 @@ export default async function AdminAnalytics() {
   return (
     <div className="space-y-10">
       {/* Header */}
-      <div className="relative overflow-hidden bg-brand-navy rounded-3xl p-8 md:p-10 shadow-xl border border-border-subtle">
+      <div className="relative overflow-hidden bg-surface rounded-2xl p-6 md:p-7 shadow-sm border border-border">
         <HeroBackground />
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="section-label text-teal-400">Analytics Hub</span>
-            <h1 className="text-4xl font-extrabold text-white mt-2 leading-tight">Performance Intelligence</h1>
-            <p className="text-slate-300 mt-2 max-w-xl">
+            <span className="section-label text-brand">Analytics Hub</span>
+            <h1 className="text-3xl font-bold text-content-primary mt-2 leading-tight">Performance Intelligence</h1>
+            <p className="text-content-secondary mt-2 max-w-xl">
               Real-time: who is on what page, how long, total logins, and user trends.
             </p>
           </div>
@@ -198,8 +198,8 @@ export default async function AdminAnalytics() {
               </div>
               <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             </div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{stat.label}</p>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-1 tracking-tight">{stat.value}</h3>
+            <p className="text-[10px] font-bold text-content-muted uppercase tracking-widest">{stat.label}</p>
+            <h3 className="text-2xl font-bold text-content-primary mt-1 tracking-tight">{stat.value}</h3>
           </div>
         ))}
       </div>
@@ -208,7 +208,7 @@ export default async function AdminAnalytics() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Chart */}
         <div className="lg:col-span-2 bg-surface rounded-2xl border border-border p-6 shadow-xl">
-          <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+          <h3 className="text-sm font-bold text-content-primary mb-6 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-brand" /> Monthly Signups & Logins — Last 6 Months
           </h3>
           <div className="space-y-3">
@@ -216,15 +216,15 @@ export default async function AdminAnalytics() {
               const maxLogins = Math.max(...monthlyData.map((x) => x.logins), 1)
               return (
                 <div key={i} className="flex items-center gap-4">
-                  <span className="text-[10px] font-bold text-slate-500 w-8">{m.month}</span>
+                  <span className="text-[10px] font-bold text-content-muted w-8">{m.month}</span>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
                       <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max((m.logins / maxLogins) * 100, m.logins > 0 ? 4 : 0)}%` }} />
-                      <span className="text-[10px] text-slate-400">{m.logins} logins</span>
+                      <span className="text-[10px] text-content-muted">{m.logins} logins</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="h-2 rounded-full bg-blue-500" style={{ width: `${Math.max((m.users / maxLogins) * 100, m.users > 0 ? 4 : 0)}%` }} />
-                      <span className="text-[10px] text-slate-400">{m.users} signups</span>
+                      <span className="text-[10px] text-content-muted">{m.users} signups</span>
                     </div>
                   </div>
                 </div>
@@ -232,32 +232,32 @@ export default async function AdminAnalytics() {
             })}
           </div>
           <div className="flex items-center gap-4 mt-4 pt-4 border-t border-border">
-            <div className="flex items-center gap-2"><div className="w-3 h-2 rounded-full bg-primary" /><span className="text-[10px] text-slate-400">Logins</span></div>
-            <div className="flex items-center gap-2"><div className="w-3 h-2 rounded-full bg-blue-500" /><span className="text-[10px] text-slate-400">Signups</span></div>
+            <div className="flex items-center gap-2"><div className="w-3 h-2 rounded-full bg-primary" /><span className="text-[10px] text-content-muted">Logins</span></div>
+            <div className="flex items-center gap-2"><div className="w-3 h-2 rounded-full bg-blue-500" /><span className="text-[10px] text-content-muted">Signups</span></div>
           </div>
         </div>
 
         {/* Login by Provider */}
         <div className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
-          <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-            <LogIn className="w-4 h-4 text-purple-400" /> Logins by Provider
+          <h3 className="text-sm font-bold text-content-primary mb-6 flex items-center gap-2">
+            <LogIn className="w-4 h-4 text-accent-violet" /> Logins by Provider
           </h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-900 dark:text-white">Total All Time</span>
-              <span className="text-xl font-bold text-purple-400">{totalLogins.toLocaleString()}</span>
+              <span className="text-xs font-bold text-content-primary">Total All Time</span>
+              <span className="text-xl font-bold text-accent-violet">{totalLogins.toLocaleString()}</span>
             </div>
             <div className="h-px bg-surface-muted" />
             {loginsByProvider.length > 0 ? loginsByProvider.map((g, i) => (
               <div key={i} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${g.provider === "google" ? "bg-blue-400" : g.provider === "credentials" ? "bg-primary" : "bg-slate-400"}`} />
-                  <span className="text-xs text-slate-300 capitalize">{g.provider}</span>
+                  <span className="text-xs text-content-secondary capitalize">{g.provider}</span>
                 </div>
-                <span className="text-sm font-bold text-gray-900 dark:text-white">{g._count.id}</span>
+                <span className="text-sm font-bold text-content-primary">{g._count.id}</span>
               </div>
             )) : (
-              <p className="text-xs text-slate-600 text-center py-4">Logins will appear here after users sign in.</p>
+              <p className="text-xs text-content-muted text-center py-4">Logins will appear here after users sign in.</p>
             )}
           </div>
         </div>

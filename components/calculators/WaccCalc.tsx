@@ -20,6 +20,7 @@ import {
     type WeightsMode,
 } from '@/lib/finance/wacc';
 import { buildWaccCsv } from '@/lib/finance/wacc-export';
+import ExportButton from '@/components/business-solutions/ExportButton';
 
 const AUTOSAVE_KEY = 'ka_wacc_autosave_v1';
 
@@ -83,7 +84,7 @@ function ModeTabs<T extends string>({ value, onChange, options, label }: {
             <div className="inline-flex flex-wrap rounded-xl border border-border bg-surface p-0.5" role="group" aria-label={label}>
                 {options.map((o) => (
                     <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 ${value === o.id ? 'bg-brand text-white' : 'text-content-muted hover:bg-accent hover:text-content-primary'}`}>
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 ${value === o.id ? 'bg-primary text-primary-foreground' : 'text-content-muted hover:bg-accent hover:text-content-primary'}`}>
                         {o.label}
                     </button>
                 ))}
@@ -169,7 +170,7 @@ export default function WaccCalc() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">
                     <button type="button" onClick={shareLink} className="px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-accent transition-colors">🔗 Copy share link</button>
-                    <button type="button" onClick={exportCsv} className="px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-accent transition-colors">⬇ CSV build-up</button>
+                    <ExportButton onExport={exportCsv} className="px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-accent transition-colors">CSV build-up</ExportButton>
                     <button type="button" onClick={() => { setUi(toUi(WACC_DEFAULTS)); setNotice('Reset to illustrative defaults.'); }} className="px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-accent transition-colors">Reset defaults</button>
                 </div>
                 {notice && <p role="status" className="text-xs text-teal-700 dark:text-teal-400 bg-teal-500/10 border border-teal-500/20 rounded-xl px-3 py-2 max-w-xl mx-auto break-all">{notice}</p>}

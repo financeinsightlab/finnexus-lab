@@ -177,30 +177,30 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
       {activeRound && currentQuestion ? (
         <div className="space-y-6">
           {/* Top Bar for Round Simulation */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-background border border-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="text-2xl p-2.5 rounded-xl bg-slate-800">{activeRound.icon}</span>
+              <span className="text-2xl p-2.5 rounded-xl bg-surface-muted">{activeRound.icon}</span>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-warning bg-amber-400/10 px-2 py-0.5 rounded">
                     ROUND {activeRound.roundNumber} OF 6
                   </span>
-                  <span className="text-xs text-slate-400">· {selectedCompany}</span>
+                  <span className="text-xs text-content-muted">· {selectedCompany}</span>
                 </div>
-                <h2 className="text-lg font-bold text-white mt-0.5">{activeRound.title}</h2>
+                <h2 className="text-lg font-bold text-content-primary mt-0.5">{activeRound.title}</h2>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 px-4 py-2 rounded-xl">
-                <span className="text-xs text-slate-400 font-medium">⏱ Time Left:</span>
-                <span className={`font-mono font-bold text-sm ${secondsRemaining < 120 ? 'text-rose-400 animate-pulse' : 'text-amber-400'}`}>
+              <div className="flex items-center gap-2 bg-background border border-border px-4 py-2 rounded-xl">
+                <span className="text-xs text-content-muted font-medium">⏱ Time Left:</span>
+                <span className={`font-mono font-bold text-sm ${secondsRemaining < 120 ? 'text-error animate-pulse' : 'text-warning'}`}>
                   {formatTimer(secondsRemaining)}
                 </span>
               </div>
               <button
                 onClick={handleExitRound}
-                className="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition"
+                className="text-xs font-semibold px-3 py-2 rounded-xl border border-border text-content-secondary hover:bg-surface-muted transition"
               >
                 Exit Round ✕
               </button>
@@ -211,26 +211,26 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left 7 cols: Question & Answer Editor */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
+              <div className="bg-background border border-border rounded-2xl p-6">
+                <div className="flex items-center justify-between text-xs text-content-muted mb-3">
                   <span>Question {roundQuestionIndex + 1} of {activeQuestions.length}</span>
-                  <span className="uppercase font-semibold text-slate-300 bg-slate-800 px-2 py-0.5 rounded">
+                  <span className="uppercase font-semibold text-content-secondary bg-surface-muted px-2 py-0.5 rounded">
                     {currentQuestion.type} · {currentQuestion.difficulty}
                   </span>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-semibold text-white leading-relaxed mb-4">
+                <h3 className="text-base sm:text-lg font-semibold text-content-primary leading-relaxed mb-4">
                   {currentQuestion.question}
                 </h3>
 
                 {currentQuestion.hint && (
-                  <div className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-4">
+                  <div className="text-xs text-warning bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-4">
                     💡 <span className="font-semibold">Interviewer Prompt:</span> {currentQuestion.hint}
                   </div>
                 )}
 
                 <div className="space-y-3">
-                  <label className="text-xs font-semibold text-slate-300 block">
+                  <label className="text-xs font-semibold text-content-secondary block">
                     Your Response to the Interview Panel:
                   </label>
                   <textarea
@@ -238,17 +238,17 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
                     value={userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     placeholder="Structure your answer clearly: state core thesis, quantify metrics (in ₹ Cr, %, basis points), and cite Indian regulatory standards where applicable..."
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition resize-none font-sans leading-relaxed"
+                    className="w-full bg-background border border-border rounded-xl p-4 text-sm text-content-primary placeholder:text-content-muted focus:outline-none focus:border-amber-500 transition resize-none font-sans leading-relaxed"
                   />
 
                   <div className="flex items-center justify-between pt-2">
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="text-xs text-content-muted font-mono">
                       {userAnswer.trim().split(/\s+/).filter(Boolean).length} words
                     </span>
                     <button
                       onClick={handleSubmitAnswer}
                       disabled={isSubmitting || userAnswer.trim().length < 5}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition shadow-lg shadow-amber-500/10"
+                      className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition shadow-lg shadow-amber-500/10"
                     >
                       {isSubmitting ? 'Panel Evaluating...' : 'Submit to Panel →'}
                     </button>
@@ -260,38 +260,38 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
             {/* Right 5 cols: AI Feedback & Round Progress */}
             <div className="lg:col-span-5 space-y-4">
               {gradedResult ? (
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div className="bg-background border border-border rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-border">
                     <div>
-                      <span className="text-xs text-slate-400 uppercase font-semibold">Panel Score</span>
-                      <div className="text-3xl font-black text-amber-400 mt-0.5">
-                        {gradedResult.score} <span className="text-sm font-normal text-slate-400">/ 10</span>
+                      <span className="text-xs text-content-muted uppercase font-semibold">Panel Score</span>
+                      <div className="text-3xl font-black text-warning mt-0.5">
+                        {gradedResult.score} <span className="text-sm font-normal text-content-muted">/ 10</span>
                       </div>
                     </div>
                     <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
-                      gradedResult.grade === 'EXCELLENT' ? 'bg-emerald-500/20 text-emerald-400' :
-                      gradedResult.grade === 'GOOD' ? 'bg-amber-500/20 text-amber-400' :
-                      gradedResult.grade === 'AVERAGE' ? 'bg-orange-500/20 text-orange-400' :
-                      'bg-rose-500/20 text-rose-400'
+                      gradedResult.grade === 'EXCELLENT' ? 'bg-emerald-500/20 text-success' :
+                      gradedResult.grade === 'GOOD' ? 'bg-amber-500/20 text-warning' :
+                      gradedResult.grade === 'AVERAGE' ? 'bg-orange-500/20 text-warning' :
+                      'bg-rose-500/20 text-error'
                     }`}>
                       {gradedResult.grade}
                     </span>
                   </div>
 
                   <div>
-                    <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Panel Assessment</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                    <h4 className="text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">Panel Assessment</h4>
+                    <p className="text-xs text-content-secondary leading-relaxed bg-background p-3 rounded-xl border border-border">
                       {gradedResult.feedback}
                     </p>
                   </div>
 
                   {gradedResult.strengths.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5">Key Strengths</h4>
+                      <h4 className="text-xs font-bold text-success uppercase tracking-wider mb-1.5">Key Strengths</h4>
                       <ul className="space-y-1">
                         {gradedResult.strengths.map((str, idx) => (
-                          <li key={idx} className="text-xs text-slate-300 flex items-start gap-2">
-                            <span className="text-emerald-400">✓</span> {str}
+                          <li key={idx} className="text-xs text-content-secondary flex items-start gap-2">
+                            <span className="text-success">✓</span> {str}
                           </li>
                         ))}
                       </ul>
@@ -300,11 +300,11 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
 
                   {gradedResult.missedPoints.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">Points to Cover</h4>
+                      <h4 className="text-xs font-bold text-error uppercase tracking-wider mb-1.5">Points to Cover</h4>
                       <ul className="space-y-1">
                         {gradedResult.missedPoints.map((mp, idx) => (
-                          <li key={idx} className="text-xs text-slate-400 flex items-start gap-2">
-                            <span className="text-rose-400">•</span> {mp}
+                          <li key={idx} className="text-xs text-content-muted flex items-start gap-2">
+                            <span className="text-error">•</span> {mp}
                           </li>
                         ))}
                       </ul>
@@ -313,8 +313,8 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
 
                   {gradedResult.betterAnswer && (
                     <div>
-                      <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5">Goldman / Kotak Model Answer</h4>
-                      <p className="text-xs text-slate-300 leading-relaxed bg-cyan-950/20 border border-cyan-800/30 p-3 rounded-xl font-mono text-[11px]">
+                      <h4 className="text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Goldman / Kotak Model Answer</h4>
+                      <p className="text-xs text-content-secondary leading-relaxed bg-brand-muted/50 border border-brand/25 p-3 rounded-xl font-mono text-[11px]">
                         {gradedResult.betterAnswer}
                       </p>
                     </div>
@@ -324,14 +324,14 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
                     {roundQuestionIndex < activeQuestions.length - 1 ? (
                       <button
                         onClick={handleNextQuestion}
-                        className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs uppercase tracking-wider transition"
+                        className="w-full py-2.5 rounded-xl bg-surface-muted hover:bg-surface-muted text-content-primary font-semibold text-xs uppercase tracking-wider transition"
                       >
                         Next Question in Round ({roundQuestionIndex + 2}/{activeQuestions.length}) →
                       </button>
                     ) : (
                       <button
                         onClick={handleExitRound}
-                        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-xs uppercase tracking-wider transition"
+                        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-[#0b1324] font-bold text-xs uppercase tracking-wider transition"
                       >
                         Complete Round · View Placement Hub →
                       </button>
@@ -339,18 +339,18 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
                   </div>
                 </div>
               ) : (
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl mx-auto">
+                <div className="bg-background border border-border rounded-2xl p-6 text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-surface-muted flex items-center justify-center text-2xl mx-auto">
                     ⚖️
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-white">Live Interview Panel</h4>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <h4 className="text-sm font-bold text-content-primary">Live Interview Panel</h4>
+                    <p className="text-xs text-content-muted mt-1">
                       Type your response on the left and submit. The AI evaluator tests technical precision, Indian market metrics, and structure.
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-left text-xs space-y-1 text-slate-400">
-                    <div className="font-semibold text-slate-300 mb-1">Panel Evaluation Criteria:</div>
+                  <div className="p-3 rounded-xl bg-background border border-border text-left text-xs space-y-1 text-content-muted">
+                    <div className="font-semibold text-content-secondary mb-1">Panel Evaluation Criteria:</div>
                     <div>• Technical accuracy & calculation logic</div>
                     <div>• Indian context: Ind AS, RBI rates, 10Y G-Sec</div>
                     <div>• Communication structure & clarity</div>
@@ -366,14 +366,14 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
           <div>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-white mb-1">6-Round Placement Day Simulator</h2>
-                <p className="text-sm text-slate-400">
+                <h2 className="text-xl font-bold text-content-primary mb-1">6-Round Placement Day Simulator</h2>
+                <p className="text-sm text-content-muted">
                   Simulate a full IIM / premier campus placement day for {selectedCompany} from PPT to final MD offer round.
                 </p>
               </div>
               <button
                 onClick={() => handleStartRound(PLACEMENT_ROUNDS[0])}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition shadow-lg shadow-amber-500/10 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:opacity-90 transition shadow-lg shadow-amber-500/10 flex items-center gap-2"
               >
                 <span>▶ Start Full 6-Round Day</span>
               </button>
@@ -392,7 +392,7 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
               return (
                 <div
                   key={round.id}
-                  className="bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-2xl p-6 group transition relative overflow-hidden flex flex-col justify-between"
+                  className="bg-background border border-border hover:border-border rounded-2xl p-6 group transition relative overflow-hidden flex flex-col justify-between"
                 >
                   <div className={`absolute inset-0 bg-gradient-to-br ${round.color} opacity-0 group-hover:opacity-5 transition pointer-events-none`} />
 
@@ -403,33 +403,33 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
                       </div>
                       <div className="flex items-center gap-2">
                         {roundAvg !== null && (
-                          <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+                          <span className="text-xs font-bold text-success bg-emerald-500/10 px-2 py-0.5 rounded">
                             {roundAvg}/10
                           </span>
                         )}
-                        <span className="text-xs font-mono text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded">
+                        <span className="text-xs font-mono text-content-muted bg-surface-muted px-2.5 py-0.5 rounded">
                           Round {round.roundNumber}
                         </span>
                       </div>
                     </div>
 
-                    <h3 className="text-base font-bold text-white mb-1.5 group-hover:text-amber-400 transition">
+                    <h3 className="text-base font-bold text-content-primary mb-1.5 group-hover:text-warning transition">
                       {round.title}
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                    <p className="text-xs text-content-muted leading-relaxed mb-4">
                       {round.desc}
                     </p>
 
-                    <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-4">
-                      Focus: <span className="text-slate-300">{round.focus}</span>
+                    <div className="text-[11px] font-semibold text-content-muted uppercase tracking-wider mb-4">
+                      Focus: <span className="text-content-secondary">{round.focus}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                    <span className="text-xs text-slate-500">⏱ {round.durationMinutes} min</span>
+                  <div className="flex items-center justify-between pt-3 border-t border-border">
+                    <span className="text-xs text-content-muted">⏱ {round.durationMinutes} min</span>
                     <button
                       onClick={() => handleStartRound(round)}
-                      className={`text-xs font-bold px-4 py-2 rounded-xl bg-gradient-to-r ${round.color} text-white hover:opacity-90 transition shadow-md`}
+                      className={`text-xs font-bold px-4 py-2 rounded-xl bg-gradient-to-r ${round.color} text-content-primary hover:opacity-90 transition shadow-md`}
                     >
                       {isCompleted ? 'Retry Round →' : 'Start Round →'}
                     </button>
@@ -440,11 +440,11 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
           </div>
 
           {/* Placement Day Survival Guide */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-            <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider mb-4">
+          <div className="bg-background border border-border rounded-2xl p-6">
+            <h3 className="text-sm font-bold text-warning uppercase tracking-wider mb-4">
               💡 Premier B-School Placement Day Protocol
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-slate-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-content-secondary">
               {[
                 { tip: '1. Know your numbers cold', detail: 'WACC (11–13% India), 10Y G-Sec (7.1%), EV/EBITDA multiples for your target sector.' },
                 { tip: '2. Structure before speaking', detail: 'Pause 5-10 seconds. Lay out a 3-pillar framework before diving into calculations.' },
@@ -453,9 +453,9 @@ export default function PlacementSimulator({ questions, selectedRole, selectedCo
                 { tip: '5. Prepare 2 live deals', detail: 'Be ready to discuss two recent Indian M&A or IPO transactions in your target industry.' },
                 { tip: '6. Stand your ground politely', detail: 'Partners test your conviction. Defend your assumptions with logic when pushed.' },
               ].map((item, i) => (
-                <div key={i} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800">
-                  <div className="font-semibold text-slate-200 mb-1">{item.tip}</div>
-                  <div className="text-slate-400 leading-relaxed">{item.detail}</div>
+                <div key={i} className="p-4 rounded-xl bg-background border border-border">
+                  <div className="font-semibold text-content-primary mb-1">{item.tip}</div>
+                  <div className="text-content-muted leading-relaxed">{item.detail}</div>
                 </div>
               ))}
             </div>

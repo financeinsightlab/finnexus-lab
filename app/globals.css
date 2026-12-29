@@ -15,7 +15,6 @@
 
   body[data-public-navigation-open='true'] {
     overflow: hidden !important;
-    touch-action: none;
   }
 
   img,
@@ -2975,4 +2974,32 @@ html:not(.dark) :is([class*="bg-gradient-"], .bg-brand-navy, .bg-primary, .bg-pr
 .milestone-date {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
+}
+
+
+/* Terminal-specific legacy controls use readable surface roles in either theme. */
+.market-terminal :is(.bg-neutral-900, [class~="bg-neutral-900/60"], [class~="bg-neutral-900/90"]) { background-color: hsl(var(--surface-muted)); }
+.market-terminal :is(.bg-neutral-800, [class~="bg-neutral-800/40"], [class~="bg-neutral-800/60"]) { background-color: hsl(var(--surface-raised)); }
+.market-terminal :is(.bg-rose-950, [class~="bg-rose-950/20"]) { background-color: hsl(var(--error-muted)); }
+.market-terminal :is(.bg-amber-950, [class~="bg-amber-950/10"], [class~="bg-amber-900/60"]) { background-color: hsl(var(--warning-muted)); }
+.market-terminal :is(.bg-cyan-950, [class~="bg-cyan-950/30"]) { background-color: hsl(var(--brand-muted)); }
+.market-terminal :is(.bg-emerald-950, [class~="bg-emerald-950/20"]) { background-color: hsl(var(--success-muted)); }
+.market-terminal [class~="hover:bg-neutral-800/40"]:hover,
+.market-terminal [class~="hover:bg-neutral-800/60"]:hover { background-color: hsl(var(--surface-raised)); }
+
+/* Legacy rich content may contain wide tables or fixed-width visualizations.
+   Keep all content reachable inside its own scroll region, not the whole page. */
+@media (max-width: 767px) {
+  .content-layout, .content-main, .content-aside, .prose-content, .cms-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .prose-content { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .prose-content > * { grid-column: 1; min-width: 0; max-width: 100%; }
+  .cms-content { overflow-wrap: anywhere; overflow-x: auto; overscroll-behavior-x: contain; }
+  .cms-content :is(pre, .cms-table-scroll, .content-table-scroll, .cms-code-window__scroll, .cms-math) { max-width: 100%; min-width: 0; overflow-x: auto; }
+  .cms-content table:not(.cms-table-scroll table):not(.content-table-scroll table) {
+    display: block; max-width: 100%; min-width: 0; overflow-x: auto;
+  }
+  .cms-content .content-full-bleed { width: 100%; max-width: 100%; margin-inline: 0; }
 }

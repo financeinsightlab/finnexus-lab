@@ -111,9 +111,9 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
                 <Sparkles className="h-3.5 w-3.5" />
                 Kunwar Analytics Research Intelligence
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl leading-tight">
+              <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl leading-tight">
                 Institutional Financial Research &amp; Sector Intelligence
-              </h1>
+              </h2>
               <p className="text-sm md:text-base leading-relaxed text-muted-foreground max-w-2xl">
                 Independent financial research, sector intelligence and data-driven analysis for investors, analysts, founders and business decision-makers.
               </p>
@@ -151,7 +151,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
               </div>
               <div className="rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm">
                 <div className="font-mono text-lg font-bold text-teal-600 dark:text-teal-400">Model-Backed</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Verified Rigor</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Research approach</div>
               </div>
             </div>
           </div>
@@ -191,7 +191,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Link
                     href={`/research/${featuredReport.slug}`}
-                    className="px-5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
                   >
                     Read Full Report <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -325,7 +325,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
                   <span>{s}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                      active ? 'bg-primary-foreground/25 text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      active ? 'bg-primary-foreground/10 text-primary-foreground' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {count}
@@ -463,7 +463,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
             <span className="text-2xl mb-2">💼</span>
             <h4 className="text-sm font-bold text-content-primary mb-1">Case Studies</h4>
             <p className="text-xs text-content-muted leading-relaxed flex-1">
-              Empirical transformation narratives, strategic framework execution, and verified client outcomes.
+              Empirical transformation narratives, strategic framework execution, and documented case-study outcomes.
             </p>
             <span className="text-xs font-bold text-brand mt-4 inline-flex items-center gap-1">
               View Case Studies <ArrowRight className="w-3 h-3" />

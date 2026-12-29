@@ -27,11 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = getStructuredLearningCourse(courseSlug);
   if (!course) return { title: 'Course not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const presentation = coursePresentation(course);
+  const description = `${course.title}: ${course.lessons.length} lessons in ${presentation.section}. ${course.description}`.slice(0, 158);
   return {
     title: `${course.title} | ${presentation.section}`,
-    description: course.description,
+    description,
     alternates: { canonical: `https://kunwaranalytics.in/study/course/${course.slug}` },
-    openGraph: { title: course.title, description: course.description, url: `https://kunwaranalytics.in/study/course/${course.slug}`, type: 'article' },
+    openGraph: { title: course.title, description, url: `https://kunwaranalytics.in/study/course/${course.slug}`, type: 'article' },
   };
 }
 
@@ -84,7 +85,7 @@ export default async function StructuredCoursePage({ params }: Props) {
             <span className="inline-flex items-center gap-2"><Trophy className="h-4 w-4 text-teal-300" />Course-specific final test</span>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#course-lessons" className="inline-flex min-h-11 items-center rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-400">Start this course</a>
+            <a href="#course-lessons" className="inline-flex min-h-11 items-center rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-900">Start this course</a>
             <a href="#final-test" className="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/5">Final test &amp; certificate</a>
           </div>
         </div>

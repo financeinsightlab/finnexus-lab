@@ -64,7 +64,7 @@ export default function ForexClient() {
         {/* Currency Converter & Pair Inspector */}
         <div className="space-y-4">
           {/* Converter */}
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
             <h3 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono border-b border-neutral-800 pb-2 mb-3">
               Institutional Currency Converter
             </h3>
@@ -76,7 +76,7 @@ export default function ForexClient() {
                   type="number"
                   value={convertAmount}
                   onChange={(e) => setConvertAmount(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded px-3 py-2 text-white font-bold focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-surface-muted border border-neutral-800 rounded px-3 py-2 text-white font-bold focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -86,7 +86,7 @@ export default function ForexClient() {
                   <select
                     value={fromCurr}
                     onChange={(e) => setFromCurr(e.target.value)}
-                    className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-2 text-white focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-2 text-white focus:outline-none focus:border-cyan-500"
                   >
                     {Object.keys(usdRates).map((c) => (
                       <option key={c} value={c}>
@@ -100,7 +100,7 @@ export default function ForexClient() {
                   <select
                     value={toCurr}
                     onChange={(e) => setToCurr(e.target.value)}
-                    className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-2 text-white focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-2 text-white focus:outline-none focus:border-cyan-500"
                   >
                     {Object.keys(usdRates).map((c) => (
                       <option key={c} value={c}>
@@ -111,7 +111,7 @@ export default function ForexClient() {
                 </div>
               </div>
 
-              <div className="bg-[#080d1a] border border-neutral-800 rounded p-3 text-center">
+              <div className="bg-surface-muted border border-neutral-800 rounded p-3 text-center">
                 <div className="text-neutral-400 text-[11px]">Converted Value</div>
                 <div className="text-xl font-bold text-emerald-400 mt-1">
                   {toCurr === 'INR' ? '₹' : toCurr === 'USD' ? '$' : toCurr === 'EUR' ? '€' : ''}
@@ -125,7 +125,7 @@ export default function ForexClient() {
           </div>
 
           {/* Quick Rates List */}
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-lg">
             <h4 className="font-bold text-xs uppercase tracking-wider text-neutral-300 font-mono border-b border-neutral-800 pb-2 mb-2">
               Major Currency Pairs
             </h4>
@@ -140,7 +140,7 @@ export default function ForexClient() {
                     className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-cyan-950/50 border border-cyan-500/60'
-                        : 'bg-[#080d1a] border border-neutral-800/80 hover:border-neutral-700'
+                        : 'bg-surface-muted border border-neutral-800/80 hover:border-neutral-700'
                     }`}
                   >
                     <div>
@@ -162,14 +162,14 @@ export default function ForexClient() {
       </div>
 
       {/* Cross Rates Matrix */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="p-3 border-b border-neutral-800 text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
           Global FX Cross-Rates Matrix (Interbank Indicative)
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-center text-xs border-collapse font-mono">
             <thead>
-              <tr className="bg-[#080d1a] border-b border-neutral-800 text-neutral-400 uppercase">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-neutral-400 uppercase">
                 <th className="py-2.5 px-3 text-left">Base Currency</th>
                 <th className="py-2.5 px-3">USD</th>
                 <th className="py-2.5 px-3">EUR</th>

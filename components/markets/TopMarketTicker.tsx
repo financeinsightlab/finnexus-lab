@@ -12,7 +12,7 @@ export default function TopMarketTicker() {
 
   return (
     <div 
-      className="w-full bg-[#0b0f17] border-y border-neutral-800/80 text-xs overflow-hidden select-none relative z-30 font-mono"
+      className="w-full bg-surface border-y border-neutral-800/80 text-xs overflow-hidden select-none relative z-30 font-mono"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       role="region"
@@ -20,7 +20,7 @@ export default function TopMarketTicker() {
     >
       <div className="flex items-center">
         {/* Fixed Terminal Badge */}
-        <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] text-cyan-400 font-semibold border-r border-neutral-800 uppercase tracking-wider text-[11px] z-10 shadow-sm">
+        <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-surface-raised text-cyan-400 font-semibold border-r border-neutral-800 uppercase tracking-wider text-[11px] z-10 shadow-sm">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
@@ -54,12 +54,12 @@ export default function TopMarketTicker() {
                 key={`${quote.symbol}-${idx}`}
                 prefetch={false}
                 href={targetUrl}
-                className="inline-flex items-center gap-2 px-3 border-r border-neutral-800/60 hover:bg-neutral-800/40 transition-colors group"
+                className="inline-flex items-center gap-2 px-3 border-r border-neutral-800/60 hover:bg-surface-raised transition-colors group"
               >
-                <span className="font-semibold text-neutral-300 group-hover:text-cyan-400 transition-colors">
+                <span className="font-semibold text-neutral-300 group-hover:text-brand transition-colors">
                   {quote.name}
                 </span>
-                <span className="text-neutral-100 font-medium">
+                <span className="text-content-primary font-medium">
                   {quote.currency === 'INR' ? '₹' : quote.currency === 'USD' ? '$' : quote.currency === 'EUR' ? '€' : ''}
                   {quote.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
@@ -68,7 +68,7 @@ export default function TopMarketTicker() {
                   <span>{Math.abs(quote.change).toFixed(2)}</span>
                   <span>({isPositive ? '+' : ''}{quote.changePercent.toFixed(2)}%)</span>
                 </span>
-                <span className="text-[10px] text-neutral-500 uppercase px-1 py-0.2 bg-neutral-900 rounded border border-neutral-800">
+                <span className="text-[10px] text-content-secondary uppercase px-1 py-0.2 bg-surface-raised rounded border border-border-subtle">
                   {quote.delay}
                 </span>
               </Link>

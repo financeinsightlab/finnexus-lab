@@ -1,0 +1,8 @@
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+const related={
+ tools:{label:'From model to business decision',title:'Working with company spreadsheet data?',desc:'Use the connected Business Workbench to check which reports your own data supports, then use finance models for assumptions and valuation.',href:'/business-solutions/data-workbench',cta:'Open connected workspace'},
+ research:{label:'Apply research to your own work',title:'Turn analysis into a business report.',desc:'Explore cash, budgets, inventory and order economics using your own CSV or Excel exports.',href:'/business-solutions',cta:'Explore Business Solutions'},
+ learn:{label:'Apply what you learn',title:'Practice with real calculations.',desc:'Explore the financial modelling catalogue or a fictional workbook to learn how business data connects to reporting.',href:'/business-solutions/data-workbench',cta:'Practice connected analytics'},
+};
+export default function RelatedJourney({context}:{context:keyof typeof related}){const x=related[context];return <section className="wrap py-5"><div className="rounded-2xl bg-brand-muted border border-brand/20 p-5 flex flex-wrap items-center justify-between gap-4"><div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-wider text-brand">{x.label}</p><h2 className="mt-2 text-lg font-bold">{x.title}</h2><p className="mt-1 text-sm text-content-muted">{x.desc}</p></div><Link href={x.href} className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">{x.cta}<ArrowRight size={16}/></Link></div></section>}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/predictions' },
   title: 'Predictions Board',
   description:
-    'Every prediction made by Kunwar Analytics analysts — tracked, timestamped, and resolved publicly. Full accountability in financial intelligence.',
+    'Browse published financial forecasts, community predictions, statuses and resolution records with links to the public prediction ledger.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -61,12 +61,12 @@ function PredictionBoardError({ error, message }: PredictionBoardErrorProps) {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-slate-400">
-          <h2 className="text-lg font-semibold text-slate-200 mb-2">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-content-secondary">
+          <h1 className="text-xl font-semibold text-content-primary mb-2">
             Predictions temporarily unavailable
-          </h2>
+          </h1>
           <p className="text-sm mb-4">{message ?? 'We could not load the predictions board right now.'}</p>
-          <p className="text-xs text-slate-500 mb-6">
+          <p className="text-xs text-content-muted mb-6">
             If you are an administrator, please check the system logs for details.
           </p>
           <a

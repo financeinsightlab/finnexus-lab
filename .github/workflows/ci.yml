@@ -13,8 +13,23 @@ concurrency:
 jobs:
   verify:
     name: Type-check, lint, test, build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Playwright 1.56 supports this runner; ubuntu-latest now resolves to 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      admin-fixture-db:
+        image: postgres:16
+        env:
+          POSTGRES_DB: kunwar_admin_ci
+          POSTGRES_USER: kunwar_ci
+          POSTGRES_PASSWORD: fixture-only-password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U kunwar_ci -d kunwar_admin_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     env:
       # Placeholder values so Prisma/Next can run without real secrets. No test
@@ -54,6 +69,28 @@ jobs:
 
       - name: Check local public pages and cache budgets
         run: node scripts/check-availability.mjs
+
+      - name: Install isolated browser audit tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kunwar-browser-audit" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/kunwar-browser-audit/node_modules/.bin/playwright" install chromium --only-shell
+      - name: Audit desktop and mobile light/dark public journeys
+        env:
+          AUDIT_PLAYWRIGHT_DIR: ${{ runner.temp }}/kunwar-browser-audit
+        run: node scripts/check-browser-journeys.mjs
+      - name: Verify authenticated admin journeys on disposable fixture DB
+        env:
+          AUDIT_PLAYWRIGHT_DIR: ${{ runner.temp }}/kunwar-browser-audit
+        run: node scripts/check-admin-journeys.mjs
+      - name: Upload private browser audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-journey-audit
+          path: .browser-audit
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
 
   lighthouse:
     name: Lighthouse CI (accessibility & performance budgets)

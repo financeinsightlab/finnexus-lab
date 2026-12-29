@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import PromotionTargetEditor from '@/components/promotions/PromotionTargetEditor';
+import type {TargetRule, PlacementRule} from '@/lib/promotions/targeting';
 
 export interface AdminCourseOption {
   slug: string;
@@ -304,40 +306,12 @@ interface PromotionRecord {
   affiliateUrl: string | null; trackingUrl: string | null; category: string; placement: string; targetPages: string[];
   targetContentTypes: string[]; startsAt: string | null; endsAt: string | null; active: boolean; priority: number; displayFrequency: number;
   mobileVisible: boolean; desktopVisible: boolean; disclosureType: string; disclosureText: string; campaignId: string | null; utmParameters: unknown;
+  effectiveTargets?: TargetRule[]; effectivePlacements?: PlacementRule[]; tabletVisible?: boolean; themeMode?: string; rotationMode?: string; frequencyCap?: number | null;
 }
 type PromotionDraft = Omit<PromotionRecord, 'id' | 'targetPages' | 'targetContentTypes' | 'startsAt' | 'endsAt' | 'utmParameters'> & {
-  id?: string; targetPagesText: string; targetContentTypesText: string; startsAtLocal: string; endsAtLocal: string; utmText: string;
+  id?: string; targetPagesText: string; targetContentTypesText: string; startsAtLocal: string; endsAtLocal: string; utmText: string; targets: TargetRule[]; placements: PlacementRule[];
 };
-function blankPromotion(): PromotionDraft { return { brandName: '', title: '', shortDescription: '', fullDescription: '', logoUrl: '', imageUrl: '', videoUrl: '', lightCreativeUrl: '', darkCreativeUrl: '', ctaText: 'Learn more', destinationUrl: '', affiliateUrl: '', trackingUrl: '', category: 'Education', placement: 'SIDEBAR', targetPagesText: 'ALL', targetContentTypesText: '', startsAtLocal: '', endsAtLocal: '', active: false, priority: 0, displayFrequency: 1, mobileVisible: true, desktopVisible: true, disclosureType: 'SPONSORED', disclosureText: 'Sponsored · Paid promotion', campaignId: '', utmText: '{}' }; }
-const promotionPlacements = [
-  { value: 'ALL', label: '🌟 ALL PLACEMENTS & PAGES (Universal Global Everywhere)' },
-  { value: 'SIDEBAR', label: 'SIDEBAR — Sticky Right-Side Card (Recommended)' },
-  { value: 'HOME_SECTION', label: 'HOME SECTION — Between Hero & Pillars' },
-  { value: 'HOME_HERO', label: 'HOME HERO — Top of Homepage' },
-  { value: 'BETWEEN_CONTENT', label: 'BETWEEN CONTENT — In Content Pages' },
-  { value: 'RESEARCH_PAGE', label: 'RESEARCH PAGE — Research Reports' },
-  { value: 'COURSE_PAGE', label: 'COURSE PAGE — Study & PGDM Lectures' },
-  { value: 'TOOL_PAGE', label: 'TOOL PAGE — Calculators & Frameworks' },
-  { value: 'CALCULATOR_PAGE', label: 'CALCULATOR PAGE — Individual Calculators' },
-  { value: 'ARTICLE_PAGE', label: 'ARTICLE PAGE — Insights & Articles' },
-  { value: 'STUDY_PAGE', label: 'STUDY PAGE — Study Materials' },
-  { value: 'DASHBOARD', label: 'DASHBOARD — User Dashboard' },
-  { value: 'CTA_BLOCK', label: 'CTA BLOCK — Call-to-Action Slot' },
-  { value: 'FOOTER', label: 'FOOTER — Bottom of Pages' },
-];
-
-const TARGET_PAGE_PRESETS = [
-  { label: '🌟 All Pages (Global)', path: 'ALL' },
-  { label: '🏠 Home (/)', path: '/' },
-  { label: '📊 Research (/research)', path: '/research' },
-  { label: '💡 Insights (/insights)', path: '/insights' },
-  { label: '🎓 Study / PGDM (/pgdm)', path: '/pgdm' },
-  { label: '🛠️ Tools (/tools)', path: '/tools' },
-  { label: '📖 Case Studies (/case-studies)', path: '/case-studies' },
-  { label: '📚 Finance Terms (/finance-terms)', path: '/finance-terms' },
-  { label: '💳 Pricing (/pricing)', path: '/pricing' },
-];
-
+function blankPromotion(): PromotionDraft { return { brandName: '', title: '', shortDescription: '', fullDescription: '', logoUrl: '', imageUrl: '', videoUrl: '', lightCreativeUrl: '', darkCreativeUrl: '', ctaText: 'Learn more', destinationUrl: '', affiliateUrl: '', trackingUrl: '', category: 'Education', placement: 'SIDEBAR', targetPagesText: '', targetContentTypesText: '', targets: [], placements: [{slot:'SIDEBAR',weight:1}], startsAtLocal: '', endsAtLocal: '', active: false, priority: 0, displayFrequency: 1, mobileVisible: true, desktopVisible: true, disclosureType: 'SPONSORED', disclosureText: 'Sponsored · Paid promotion', campaignId: '', utmText: '{}' }; }
 interface PromotionReport { id: string; brandName: string; title: string; active: boolean; campaignId: string | null; impressions: number; clicks: number; ctr: number }
 function dateToLocal(value: string | null) { if (!value) return ''; const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 function localToIso(value: string) { return value ? new Date(value).toISOString() : null; }
@@ -350,7 +324,7 @@ function PromotionManager() {
 
   useEffect(() => { let live = true; Promise.all([api<{ promotions: PromotionRecord[] }>('/api/admin/content/promotions'), api<{ reports: PromotionReport[] }>('/api/admin/content/promotions/report')]).then(([campaigns, report]) => { if (live) { setPromotions(campaigns.promotions); setReports(report.reports); } }).catch((error: unknown) => { if (live) setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Promotion data could not be loaded.' }); }).finally(() => { if (live) setLoading(false); }); return () => { live = false; }; }, []);
   const update = <K extends keyof PromotionDraft>(key: K, value: PromotionDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
-  const edit = (campaign: PromotionRecord) => setDraft({ ...campaign, videoUrl: campaign.videoUrl ?? '', targetPagesText: campaign.targetPages.join('\n'), targetContentTypesText: campaign.targetContentTypes.join(', '), startsAtLocal: dateToLocal(campaign.startsAt), endsAtLocal: dateToLocal(campaign.endsAt), utmText: JSON.stringify(campaign.utmParameters ?? {}, null, 2) });
+  const edit = (campaign: PromotionRecord) => setDraft({ ...campaign, targets: campaign.effectiveTargets?.map(r=>({...r})) ?? [], placements: campaign.effectivePlacements?.map(r=>({...r})) ?? [], videoUrl: campaign.videoUrl ?? '', targetPagesText: campaign.targetPages.join('\n'), targetContentTypesText: campaign.targetContentTypes.join(', '), startsAtLocal: dateToLocal(campaign.startsAt), endsAtLocal: dateToLocal(campaign.endsAt), utmText: JSON.stringify(campaign.utmParameters ?? {}, null, 2) });
   
   const [crawledData, setCrawledData] = useState<{
     liveScreenshotUrl?: string;
@@ -400,8 +374,6 @@ function PromotionManager() {
           destinationUrl: m.destinationUrl || current.destinationUrl,
           ctaText: m.suggestedCta || current.ctaText,
           category: m.category || current.category,
-          targetPagesText: 'ALL',
-          placement: 'ALL',
         }));
         setCrawlUrlInput(m.destinationUrl);
         setNotice({
@@ -419,23 +391,13 @@ function PromotionManager() {
     }
   };
   
-  const togglePreset = (path: string) => {
-    const current = listFromText(draft.targetPagesText);
-    let updated: string[];
-    if (path === 'ALL') {
-      updated = current.includes('ALL') ? [] : ['ALL'];
-    } else {
-      const filtered = current.filter((p) => p !== 'ALL');
-      updated = filtered.includes(path) ? filtered.filter((p) => p !== path) : [...filtered, path];
-    }
-    update('targetPagesText', updated.length ? updated.join('\n') : 'ALL');
-  };
-
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setSaving(true); setNotice(null);
     try {
       let utmParameters: unknown = null;
       if (draft.utmText.trim()) { utmParameters = JSON.parse(draft.utmText); if (!utmParameters || typeof utmParameters !== 'object' || Array.isArray(utmParameters)) throw new Error('UTM parameters must be a JSON object.'); }
+      if(!draft.targets.some(r=>r.mode==='INCLUDE'&&(r.targetType==='GLOBAL'||r.targetValue.trim())))throw new Error('Choose at least one explicit target.');
+      if(!draft.placements.length)throw new Error('Choose at least one placement.');
       const body = {
         ...draft,
         logoUrl: draft.logoUrl?.trim() || null,
@@ -453,7 +415,7 @@ function PromotionManager() {
         utmParameters,
       };
       const { promotion } = await api<{ promotion: PromotionRecord }>('/api/admin/content/promotions', { method: 'POST', body: JSON.stringify(body) });
-      setPromotions((current) => [promotion, ...current.filter((campaign) => campaign.id !== promotion.id)]); setDraft(blankPromotion()); setCrawledData(null); setNotice({ kind: 'success', text: 'Promotion saved. Live rendering is updated immediately on enabled pages.' });
+      setPromotions((current) => [promotion, ...current.filter((campaign) => campaign.id !== promotion.id)]); setDraft(blankPromotion()); setCrawledData(null); setNotice({ kind: 'success', text: 'Promotion saved. Eligible placement updates follow the existing cache policy.' });
     } catch (error) { setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Promotion could not be saved.' }); }
     finally { setSaving(false); }
   };
@@ -491,7 +453,6 @@ function PromotionManager() {
     }
   };
 
-  const currentTargets = listFromText(draft.targetPagesText);
 
   return (
     <div className="space-y-6">
@@ -562,41 +523,13 @@ function PromotionManager() {
             </Field>
             <div className="grid gap-4 sm:grid-cols-2"><Field label="Affiliate URL (optional)" htmlFor="promo-affiliate"><input id="promo-affiliate" type="url" value={draft.affiliateUrl ?? ''} onChange={(e) => update('affiliateUrl', e.target.value)} placeholder="https://partner.link/..." className={inputClass} /></Field><Field label="Tracking URL (optional)" htmlFor="promo-tracking"><input id="promo-tracking" type="url" value={draft.trackingUrl ?? ''} onChange={(e) => update('trackingUrl', e.target.value)} placeholder="https://click.track/..." className={inputClass} /></Field></div>
             
-            <div className="space-y-2">
-              <Field label="Placement form" htmlFor="promo-placement">
-                <select id="promo-placement" value={draft.placement} onChange={(e) => update('placement', e.target.value)} className={inputClass}>
-                  {promotionPlacements.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-                </select>
-              </Field>
-              <p className="text-xs text-muted-foreground">Select <strong>SIDEBAR</strong> for the sticky/floating right-side card with animated appearance.</p>
+            <PromotionTargetEditor targets={draft.targets} placements={draft.placements} onTargets={r=>update('targets',r)} onPlacements={r=>update('placements',r)}/>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Rotation" htmlFor="promo-rotation"><select id="promo-rotation" className={inputClass} value={draft.rotationMode??'PRIORITY'} onChange={e=>update('rotationMode',e.target.value)}>{['PRIORITY','ROTATE','WEIGHTED','RANDOM'].map(x=><option key={x}>{x}</option>)}</select></Field>
+              <Field label="Theme" htmlFor="promo-theme"><select id="promo-theme" className={inputClass} value={draft.themeMode??'ALL'} onChange={e=>update('themeMode',e.target.value)}>{['ALL','LIGHT','DARK'].map(x=><option key={x}>{x}</option>)}</select></Field>
+              <Field label="Views per day (optional)" htmlFor="promo-cap"><input id="promo-cap" type="number" min={1} max={100} className={inputClass} value={draft.frequencyCap??''} onChange={e=>update('frequencyCap',e.target.value?Number(e.target.value):null)}/></Field>
+              <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={draft.tabletVisible??true} onChange={e=>update('tabletVisible',e.target.checked)}/> Show on tablet</label>
             </div>
-
-            {/* Target pages with presets */}
-            <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
-              <label className="text-xs font-bold text-foreground">Target Pages on Kunwar Analytics</label>
-              <p className="text-xs text-muted-foreground">Click buttons to enable/disable for specific sections, or use All Pages:</p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {TARGET_PAGE_PRESETS.map((preset) => {
-                  const active = preset.path === 'ALL' ? currentTargets.includes('ALL') || currentTargets.length === 0 : currentTargets.includes(preset.path);
-                  return (
-                    <button
-                      key={preset.path}
-                      type="button"
-                      onClick={() => togglePreset(preset.path)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                        active ? 'bg-primary text-primary-foreground font-semibold shadow-sm' : 'border border-border bg-background text-muted-foreground hover:bg-muted'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <Field label="Custom Target Paths (one per line)" htmlFor="promo-paths" hint="Leave empty or use ALL for all pages. Use relative paths like /research or /tools.">
-                <textarea id="promo-paths" rows={2} value={draft.targetPagesText} onChange={(e) => update('targetPagesText', e.target.value)} placeholder="/research&#10;/insights&#10;ALL" className={textAreaClass} />
-              </Field>
-            </div>
-
             {/* Creative media: Image, Video, Logo */}
             <div className="rounded-xl border border-border p-3 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

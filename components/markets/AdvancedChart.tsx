@@ -125,7 +125,7 @@ export default function AdvancedChart({
   const isPositive = totalChange >= 0;
 
   return (
-    <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 font-sans text-neutral-200 shadow-xl">
+    <div className="bg-surface border border-neutral-800 rounded-lg p-4 font-sans text-neutral-200 shadow-xl">
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3 mb-4">
         <div>
@@ -292,7 +292,7 @@ export default function AdvancedChart({
                 if (active && payload && payload.length) {
                   const data = payload[0].payload;
                   return (
-                    <div className="bg-[#0b101b] border border-neutral-700/80 p-2.5 rounded shadow-2xl text-xs font-mono space-y-1">
+                    <div className="bg-surface-raised border border-neutral-700/80 p-2.5 rounded shadow-2xl text-xs font-mono space-y-1">
                       <div className="text-neutral-400 border-b border-neutral-800 pb-1 mb-1 font-semibold">
                         {data.date}
                       </div>

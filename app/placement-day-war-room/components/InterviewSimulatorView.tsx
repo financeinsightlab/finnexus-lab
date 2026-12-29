@@ -134,17 +134,17 @@ export default function InterviewSimulatorView({
     : '—';
 
   return (
-    <div className="space-y-6 font-sans text-neutral-200">
+    <div className="space-y-6 font-sans text-content-primary">
       {/* Configuration Header */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+      <div className="bg-surface border border-border rounded-lg p-4 shadow-lg flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
         <div className="flex flex-wrap items-center gap-3">
           {/* Role selector */}
           <div>
-            <label className="text-neutral-400 block mb-0.5 text-[11px]">Interview Track</label>
+            <label className="text-content-muted block mb-0.5 text-[11px]">Interview Track</label>
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as InterviewRole)}
-              className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white focus:outline-none focus:border-cyan-500 font-sans"
+              className="bg-surface-muted border border-border rounded px-2.5 py-1.5 text-content-primary focus:outline-none focus:border-cyan-500 font-sans"
             >
               {Object.entries(ROLE_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -156,11 +156,11 @@ export default function InterviewSimulatorView({
 
           {/* Company selector */}
           <div>
-            <label className="text-neutral-400 block mb-0.5 text-[11px]">Firm Context</label>
+            <label className="text-content-muted block mb-0.5 text-[11px]">Firm Context</label>
             <select
               value={selectedCompany}
               onChange={(e) => setSelectedCompany(e.target.value)}
-              className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white focus:outline-none focus:border-cyan-500 font-sans"
+              className="bg-surface-muted border border-border rounded px-2.5 py-1.5 text-content-primary focus:outline-none focus:border-cyan-500 font-sans"
             >
               {(ROLE_COMPANIES[selectedRole] || []).map((c) => (
                 <option key={c} value={c}>
@@ -172,11 +172,11 @@ export default function InterviewSimulatorView({
 
           {/* Difficulty filter */}
           <div>
-            <label className="text-neutral-400 block mb-0.5 text-[11px]">Difficulty</label>
+            <label className="text-content-muted block mb-0.5 text-[11px]">Difficulty</label>
             <select
               value={selectedDifficulty}
               onChange={(e) => setSelectedDifficulty(e.target.value)}
-              className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white focus:outline-none focus:border-cyan-500"
+              className="bg-surface-muted border border-border rounded px-2.5 py-1.5 text-content-primary focus:outline-none focus:border-cyan-500"
             >
               <option value="ALL">All Levels</option>
               <option value="EASY">Easy</option>
@@ -193,15 +193,15 @@ export default function InterviewSimulatorView({
             onClick={() => setStressMode(!stressMode)}
             className={`px-2.5 py-1.5 rounded border transition-colors flex items-center gap-1.5 ${
               stressMode
-                ? 'bg-rose-950/80 border-rose-500 text-rose-300 font-bold'
-                : 'bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-rose-950/80 border-rose-500 text-error font-bold'
+                : 'bg-background border-border text-content-muted hover:text-content-primary'
             }`}
           >
             <span>⚡ Stress Mode {stressMode ? 'ON' : 'OFF'}</span>
           </button>
 
-          <div className="bg-[#080d1a] border border-neutral-800 px-3 py-1.5 rounded font-bold text-white flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${timerActive ? 'bg-emerald-400 animate-pulse' : 'bg-neutral-600'}`}></span>
+          <div className="bg-surface-muted border border-border px-3 py-1.5 rounded font-bold text-content-primary flex items-center gap-1.5">
+            <span className={`w-2 h-2 rounded-full ${timerActive ? 'bg-emerald-400 animate-pulse' : 'bg-surface-muted'}`}></span>
             <span>{fmt(timerSeconds)}</span>
           </div>
         </div>
@@ -211,36 +211,36 @@ export default function InterviewSimulatorView({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left (2 Cols): Active Interview Question & Response Box */}
         <div className="lg:col-span-2 space-y-4">
-          <div className={`bg-[#0e1626] border rounded-lg p-5 shadow-xl transition-all ${
-            stressMode ? 'border-rose-500/50 shadow-rose-950/20' : 'border-neutral-800'
+          <div className={`bg-surface border rounded-lg p-5 shadow-xl transition-all ${
+            stressMode ? 'border-rose-500/50 shadow-rose-950/20' : 'border-border'
           }`}>
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-border pb-2 mb-3 font-mono text-xs">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 uppercase font-semibold">
+                <span className="px-2 py-0.5 rounded bg-cyan-950 text-brand border border-cyan-800 uppercase font-semibold">
                   {currentQ?.type}
                 </span>
-                <span className="text-neutral-400">Difficulty: <strong className="text-white">{currentQ?.difficulty}</strong></span>
+                <span className="text-content-muted">Difficulty: <strong className="text-content-primary">{currentQ?.difficulty}</strong></span>
               </div>
-              <div className="text-neutral-400">
-                Question <strong className="text-white">{activeQuestionIndex + 1}</strong> of {roleQuestions.length}
+              <div className="text-content-muted">
+                Question <strong className="text-content-primary">{activeQuestionIndex + 1}</strong> of {roleQuestions.length}
               </div>
             </div>
 
             {/* Question Text */}
-            <h3 className="text-lg font-bold text-white leading-relaxed font-sans mb-3">
+            <h3 className="text-lg font-bold text-content-primary leading-relaxed font-sans mb-3">
               &ldquo;{currentQ?.question}&rdquo;
             </h3>
 
             {/* Indian Context Highlight */}
             {currentQ?.indianContext && (
-              <div className="p-2.5 bg-amber-950/30 border border-amber-800/60 rounded text-xs font-mono text-amber-200 mb-4">
+              <div className="p-2.5 bg-amber-950/30 border border-amber-800/60 rounded text-xs font-mono text-warning mb-4">
                 🇮🇳 Indian Context: {currentQ.indianContext}
               </div>
             )}
 
             {/* Response Area */}
             <div className="space-y-2">
-              <label className="text-neutral-400 text-xs font-mono block">
+              <label className="text-content-muted text-xs font-mono block">
                 Your Answer (Speak or type your structured response):
               </label>
               <textarea
@@ -250,21 +250,21 @@ export default function InterviewSimulatorView({
                 placeholder="Walk through the concept step-by-step. State your key assumptions, formula drivers, and quantified financial impact..."
                 rows={7}
                 disabled={isGrading}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded-lg p-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 font-sans leading-relaxed"
+                className="w-full bg-surface-muted border border-border rounded-lg p-3 text-xs text-content-primary placeholder:text-content-muted focus:outline-none focus:border-cyan-500 font-sans leading-relaxed"
               />
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-neutral-800 text-xs font-mono mt-3">
-              <div className="text-neutral-400">
-                Words: <strong className="text-white">{userAnswer.trim().split(/\s+/).filter(Boolean).length}</strong>
+            <div className="flex items-center justify-between pt-3 border-t border-border text-xs font-mono mt-3">
+              <div className="text-content-muted">
+                Words: <strong className="text-content-primary">{userAnswer.trim().split(/\s+/).filter(Boolean).length}</strong>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={isGrading || userAnswer.trim().length < 5}
-                  className="px-4 py-2 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 rounded bg-primary hover:bg-primary-hover text-primary-foreground font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isGrading ? (
                     <>
@@ -279,7 +279,7 @@ export default function InterviewSimulatorView({
                 <button
                   onClick={handleNextQuestion}
                   disabled={isGrading}
-                  className="px-3 py-2 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white"
+                  className="px-3 py-2 rounded bg-background border border-border text-content-secondary hover:text-content-primary"
                 >
                   Skip / Next &rarr;
                 </button>
@@ -289,19 +289,19 @@ export default function InterviewSimulatorView({
 
           {/* Graded Result Card */}
           {gradedResult && (
-            <div className="bg-[#091122] border border-cyan-500/40 rounded-lg p-5 shadow-2xl space-y-4 font-sans text-xs">
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-3 font-mono">
+            <div className="bg-surface-raised border border-cyan-500/40 rounded-lg p-5 shadow-2xl space-y-4 font-sans text-xs">
+              <div className="flex items-center justify-between border-b border-border pb-3 font-mono">
                 <div className="flex items-center gap-3">
-                  <div className="text-2xl font-black text-white">
-                    Score: <span className="text-cyan-400">{gradedResult.score.toFixed(1)}</span> / 10
+                  <div className="text-2xl font-black text-content-primary">
+                    Score: <span className="text-brand">{gradedResult.score.toFixed(1)}</span> / 10
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded font-bold uppercase text-[11px] ${
                       gradedResult.grade === 'EXCELLENT'
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                        ? 'bg-emerald-950 text-success border border-emerald-800'
                         : gradedResult.grade === 'GOOD'
-                        ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                        : 'bg-amber-950 text-amber-300 border border-amber-800'
+                        ? 'bg-cyan-950 text-brand border border-cyan-800'
+                        : 'bg-amber-950 text-warning border border-amber-800'
                     }`}
                   >
                     {gradedResult.grade}
@@ -309,7 +309,7 @@ export default function InterviewSimulatorView({
                 </div>
                 <button
                   onClick={handleNextQuestion}
-                  className="px-3 py-1 rounded bg-cyan-500 text-black font-bold font-mono hover:bg-cyan-400"
+                  className="px-3 py-1 rounded bg-cyan-500 text-[#0b1324] font-bold font-mono hover:bg-cyan-400"
                 >
                   Next Question &rarr;
                 </button>
@@ -317,26 +317,26 @@ export default function InterviewSimulatorView({
 
               {/* Feedback */}
               <div className="space-y-1">
-                <div className="font-bold text-white font-mono uppercase text-[11px] text-cyan-300">
+                <div className="font-bold text-content-primary font-mono uppercase text-[11px] text-brand">
                   Interviewer Constructive Feedback
                 </div>
-                <p className="text-neutral-300 leading-relaxed">{gradedResult.feedback}</p>
+                <p className="text-content-secondary leading-relaxed">{gradedResult.feedback}</p>
               </div>
 
               {/* Strengths & Missed Points */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded space-y-1">
-                  <div className="font-bold text-emerald-400 font-mono text-[11px]">Strengths Demonstrated</div>
-                  <ul className="list-disc list-inside text-neutral-300 space-y-0.5">
+                <div className="bg-surface border border-border p-3 rounded space-y-1">
+                  <div className="font-bold text-success font-mono text-[11px]">Strengths Demonstrated</div>
+                  <ul className="list-disc list-inside text-content-secondary space-y-0.5">
                     {gradedResult.strengths.map((s, idx) => (
                       <li key={idx}>{s}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-[#0e1626] border border-neutral-800 p-3 rounded space-y-1">
-                  <div className="font-bold text-rose-400 font-mono text-[11px]">Missed Concepts & Nuances</div>
-                  <ul className="list-disc list-inside text-neutral-300 space-y-0.5">
+                <div className="bg-surface border border-border p-3 rounded space-y-1">
+                  <div className="font-bold text-error font-mono text-[11px]">Missed Concepts & Nuances</div>
+                  <ul className="list-disc list-inside text-content-secondary space-y-0.5">
                     {gradedResult.missedPoints.map((m, idx) => (
                       <li key={idx}>{m}</li>
                     ))}
@@ -345,11 +345,11 @@ export default function InterviewSimulatorView({
               </div>
 
               {/* Model Answer */}
-              <div className="space-y-1 pt-2 border-t border-neutral-800">
-                <div className="font-bold text-neutral-300 font-mono uppercase text-[11px]">
+              <div className="space-y-1 pt-2 border-t border-border">
+                <div className="font-bold text-content-secondary font-mono uppercase text-[11px]">
                   Institutional Model Answer
                 </div>
-                <p className="text-neutral-300 leading-relaxed bg-[#080d1a] p-3 rounded border border-neutral-800">
+                <p className="text-content-secondary leading-relaxed bg-surface-muted p-3 rounded border border-border">
                   {gradedResult.betterAnswer}
                 </p>
               </div>
@@ -359,36 +359,36 @@ export default function InterviewSimulatorView({
 
         {/* Right (1 Col): Session Progress & History */}
         <div className="space-y-4">
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg space-y-3 font-mono text-xs">
-            <h4 className="font-bold uppercase tracking-wider text-cyan-300 border-b border-neutral-800 pb-2">
+          <div className="bg-surface border border-border rounded-lg p-4 shadow-lg space-y-3 font-mono text-xs">
+            <h4 className="font-bold uppercase tracking-wider text-brand border-b border-border pb-2">
               Mock Interview Scorecard
             </h4>
 
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
-                <div className="text-[10px] text-neutral-400">QUESTIONS GRADED</div>
-                <div className="text-xl font-bold text-white mt-1">{sessionHistory.length}</div>
+              <div className="bg-surface-muted border border-border p-2.5 rounded">
+                <div className="text-[10px] text-content-muted">QUESTIONS GRADED</div>
+                <div className="text-xl font-bold text-content-primary mt-1">{sessionHistory.length}</div>
               </div>
 
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
-                <div className="text-[10px] text-neutral-400">AVERAGE SCORE</div>
-                <div className="text-xl font-bold text-cyan-400 mt-1">{avgSessionScore} / 10</div>
+              <div className="bg-surface-muted border border-border p-2.5 rounded">
+                <div className="text-[10px] text-content-muted">AVERAGE SCORE</div>
+                <div className="text-xl font-bold text-brand mt-1">{avgSessionScore} / 10</div>
               </div>
             </div>
 
             {/* Session attempts list */}
             {sessionHistory.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-neutral-800 max-h-[350px] overflow-y-auto scrollbar-none">
-                <div className="text-[11px] text-neutral-400">Completed in this session:</div>
+              <div className="space-y-1.5 pt-2 border-t border-border max-h-[350px] overflow-y-auto scrollbar-none">
+                <div className="text-[11px] text-content-muted">Completed in this session:</div>
                 {sessionHistory.map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-2 bg-[#080d1a] border border-neutral-800/80 rounded flex items-center justify-between text-[11px]"
+                    className="p-2 bg-surface-muted border border-border rounded flex items-center justify-between text-[11px]"
                   >
-                    <span className="truncate max-w-[170px] text-neutral-300 font-sans">
+                    <span className="truncate max-w-[170px] text-content-secondary font-sans">
                       {item.q.question}
                     </span>
-                    <span className="font-bold text-white shrink-0 ml-2">
+                    <span className="font-bold text-content-primary shrink-0 ml-2">
                       {item.g.score.toFixed(1)}/10
                     </span>
                   </div>

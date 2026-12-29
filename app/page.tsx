@@ -9,14 +9,14 @@ import FinanceTermsCarousel from '@/components/finance-terms/FinanceTermsCarouse
 import { getFeaturedFinanceTerms } from '@/lib/finance-terms';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Kunwar Analytics — Finance Research, Tools and Courses' },
+  title: { absolute: 'Kunwar Analytics | Business Analytics, Financial Models & Learning' },
   description:
-    'Institutional-grade financial research, market insights and a full PGDM Finance & Analytics curriculum — 73 lectures, quizzes, financial modelling tools.',
+    'Explore business analytics dashboards, Excel and CSV reporting, financial modelling calculators, market research and structured finance and analytics courses.',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Kunwar Analytics — Financial Intelligence Platform',
     description:
-      'Data-driven insights on markets, strategy, and capital. Institutional-quality research, business analytics, and educational study materials.',
+      'Explore business analytics dashboards, Excel and CSV reporting, financial modelling calculators, market research and structured finance and analytics courses.',
     url: 'https://kunwaranalytics.in',
     type: 'website',
   },
@@ -31,6 +31,7 @@ import MagneticButton3D from '@/components/ui/MagneticButton3D';
 import AnimatedCounter from '@/components/ui/AnimatedCounter';
 import RevealText from '@/components/ui/RevealText';
 import CinematicHero from '@/components/home/CinematicHero';
+import PlatformJourneys from '@/components/home/PlatformJourneys';
 import { getFeaturedResearch, getFeaturedInsights } from '@/lib/content';
 import type { ResearchPost, InsightPost } from '@/types';
 import { GlobalForecastingTicker } from '@/components/ui/GlobalForecastingTicker';
@@ -122,10 +123,10 @@ export default async function HomePage() {
   ]
 
   const trackersData = trackers ?? [
-    { emoji: '🚀', sector: 'Quick Commerce', metric: 'GMV Growth: 42% YoY', href: '/tracker/quick-commerce', value: 42, suffix: '%', label: 'YoY Growth' },
-    { emoji: '💰', sector: 'Fintech', metric: 'Digital Payments: ₹12.4T', href: '/tracker/fintech', value: 12.4, prefix: '₹', suffix: 'T', label: 'Payment Volume' },
-    { emoji: '⚡', sector: 'EV', metric: 'EV Adoption: 8.5%', href: '/tracker/ev', value: 8.5, suffix: '%', label: 'Adoption Rate' },
-    { emoji: '🍔', sector: 'Food Delivery', metric: 'Order Volume: 18M/month', href: '/tracker/food-delivery', value: 18, suffix: 'M', label: 'Monthly Orders' },
+    { emoji: '🚀', sector: 'Quick Commerce', metric: 'Explore demand, order economics and sector indicators.', href: '/tracker/quick-commerce', value: null, prefix: '', suffix: '', label: '' },
+    { emoji: '💰', sector: 'Fintech', metric: 'Explore digital payments and financial technology indicators.', href: '/tracker/fintech', value: null, prefix: '', suffix: '', label: '' },
+    { emoji: '⚡', sector: 'EV', metric: 'Explore electric vehicle adoption and industry economics.', href: '/tracker/ev', value: null, prefix: '', suffix: '', label: '' },
+    { emoji: '🍔', sector: 'Food Delivery', metric: 'Explore delivery demand and commercial performance.', href: '/tracker/food-delivery', value: null, prefix: '', suffix: '', label: '' },
   ]
 
   return (
@@ -134,6 +135,7 @@ export default async function HomePage() {
       <CinematicHero stats={heroStats} />
       {/* Promotion slot: HOME_HERO (collapses when nothing is scheduled) */}
       <PromotionSlot slot="HOME_HERO" path="/" />
+      <PlatformJourneys />
       <FinanceTermsCarousel terms={featuredTerms} />
 
       {/* ===== FLAGSHIP PRO & INSTITUTIONAL PRODUCTS ===== */}

@@ -76,7 +76,7 @@ export default async function TrackerIndexPage({ searchParams }: Props) {
             <ScrollReveal>
               <SectionHeader label={`${quarter.kind} snapshot · ${quarter.label}`} title="Sector landscape" subtitle="Site-defined indicator, headline, and trend for the selected stored quarter. Open a tracker for its available detail." />
             </ScrollReveal>
-            <div className="mb-2"><QuarterSelector base="/tracker" activeKey={quarter.key} /></div>
+            <div className="mb-2 min-w-0 max-w-full"><QuarterSelector base="/tracker" activeKey={quarter.key} /></div>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {heatMap.map((h, i) => {

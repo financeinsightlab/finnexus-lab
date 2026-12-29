@@ -56,13 +56,13 @@ export default function CommoditiesClient() {
 
         {/* Commodity Profile & Spread Analytics */}
         <div className="space-y-4">
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
             <h3 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono border-b border-neutral-800 pb-2 mb-3">
               Commodity Macro Spreads
             </h3>
             <div className="space-y-3 font-mono">
               {/* Gold/Silver Ratio */}
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
+              <div className="bg-surface-muted border border-neutral-800 p-2.5 rounded">
                 <div className="text-[11px] text-neutral-400">Gold / Silver Ratio</div>
                 <div className="text-lg font-bold text-amber-400 mt-0.5">
                   {goldSilverRatio.toFixed(2)}x
@@ -71,7 +71,7 @@ export default function CommoditiesClient() {
               </div>
 
               {/* Brent / WTI Spread */}
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
+              <div className="bg-surface-muted border border-neutral-800 p-2.5 rounded">
                 <div className="text-[11px] text-neutral-400">Brent / WTI Crack Spread</div>
                 <div className="text-lg font-bold text-cyan-300 mt-0.5">
                   ${brentWtiSpread.toFixed(2)} / bbl
@@ -82,7 +82,7 @@ export default function CommoditiesClient() {
           </div>
 
           {/* Quick Select List */}
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-lg">
             <h4 className="font-bold text-xs uppercase tracking-wider text-neutral-300 font-mono border-b border-neutral-800 pb-2 mb-2">
               All Commodities
             </h4>
@@ -97,7 +97,7 @@ export default function CommoditiesClient() {
                     className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-cyan-950/50 border border-cyan-500/60'
-                        : 'bg-[#080d1a] border border-neutral-800/80 hover:border-neutral-700'
+                        : 'bg-surface-muted border border-neutral-800/80 hover:border-neutral-700'
                     }`}
                   >
                     <div>
@@ -121,14 +121,14 @@ export default function CommoditiesClient() {
       </div>
 
       {/* Categorized Commodities Table */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="p-3 border-b border-neutral-800 text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
           Global Raw Materials & Energy Benchmark Matrix
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse font-mono">
             <thead>
-              <tr className="bg-[#080d1a] border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
                 <th className="py-2.5 px-3">Commodity</th>
                 <th className="py-2.5 px-3">Category</th>
                 <th className="py-2.5 px-3 text-right">Price</th>

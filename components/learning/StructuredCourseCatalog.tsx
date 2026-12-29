@@ -92,17 +92,17 @@ export default function StructuredCourseCatalog({
         </div>
       </section>
 
-      <section className="border-b border-white/5 bg-[#0f1522] py-4 lg:sticky lg:top-16 lg:z-30">
+      <section className="border-b border-border-subtle bg-surface py-4 lg:sticky lg:top-16 lg:z-30">
         <div className="mx-auto max-w-[1400px] px-6">
           <div className="relative max-w-xl">
-            <Search aria-hidden="true" className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search aria-hidden="true" className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-content-muted" />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search courses, skills, or topics…"
               aria-label={`Search ${title}`}
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-teal-500/50"
+              className="w-full rounded-xl border border-border bg-surface-raised py-3 pl-11 pr-4 text-sm text-content-primary placeholder:text-content-muted outline-none transition-colors focus:border-teal-500/50"
             />
           </div>
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter courses by category">
@@ -114,14 +114,14 @@ export default function StructuredCourseCatalog({
                   type="button"
                   onClick={() => setFilter(item)}
                   aria-pressed={filter === item}
-                  className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === item ? 'border-teal-500/30 bg-teal-500/20 text-teal-300' : 'border-white/10 text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                  className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${filter === item ? 'border-brand/30 bg-brand-muted text-brand' : 'border-border text-content-secondary hover:bg-surface-raised hover:text-content-primary'}`}
                 >
-                  {item} <span className="opacity-70">({count})</span>
+                  {item} <span>({count})</span>
                 </button>
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-slate-500" aria-live="polite">Showing {filtered.length} of {courses.length} courses</p>
+          <p className="mt-3 text-xs text-content-secondary" aria-live="polite">Showing {filtered.length} of {courses.length} courses</p>
         </div>
       </section>
 

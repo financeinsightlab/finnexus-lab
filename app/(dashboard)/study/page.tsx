@@ -1,3 +1,4 @@
+import RelatedJourney from '@/components/home/RelatedJourney';
 // app/study/page.tsx — Study Material listing page
 
 import type { Metadata } from 'next'
@@ -15,7 +16,7 @@ import PromotionSlot from '@/components/promotions/PromotionSlot'
 import LearnSubNav from '@/components/hub-navigation/LearnSubNav'
 
 export const metadata: Metadata = {
-  title: 'Study Material | Kunwar Analytics',
+  title: 'Finance & Business Analytics Study Materials',
   description: 'Structured study material for finance and analytics: concept notes, formula sheets, placement prep and revision courses for PGDM and CFA-style exams.',
   alternates: { canonical: 'https://kunwaranalytics.in/study' },
   openGraph: {
@@ -65,6 +66,7 @@ export default async function StudyPage() {
         subtitle="Curated study modules, concept notes, formula cheatsheets, and academic revision tracks."
       />
       <PromotionSlot slot="CONTENT_TOP" path="/study" />
+      <RelatedJourney context="learn" />
       <StudyClient
         materials={serializedMaterials}
         categories={serializedCategories}

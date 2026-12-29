@@ -1,7 +1,7 @@
 // app/api/admin/ai/overview/route.ts — AI Control Center System Telemetry & Overview
 
 import { NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { isGlobalAiKillSwitchActive } from '@/lib/ai/gateway';
 
@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
-    return NextResponse.json({ error: 'Unauthorized — Staff access required' }, { status: 403 });
+  if (!user || !isAdmin(user)) {
+    return NextResponse.json({ error: 'Unauthorized — Administrator access required' }, { status: 403 });
   }
 
   try {

@@ -7,9 +7,9 @@ import { isAdmin as checkIsAdmin } from '@/lib/auth-guards';
 import PlacementWarRoomClient from './PlacementWarRoomClient';
 
 export const metadata: Metadata = {
-  title: 'Placement Day War Room 2.0 | AI-Powered Finance Placement Operating System | Kunwar Analytics',
+  title: 'Finance Interview Practice & Placement Preparation',
   description:
-    "India's #1 AI-powered Finance Placement Operating System. Comprehensive diagnostic centre, AI career coach, 6-round placement day simulator, 10 technical finance workstations, adaptive study plans, and 200+ verified interview questions for Goldman Sachs India, Avendus, Kotak IB, and Big 4 TAS.",
+    "Practice finance interview questions, diagnostics, technical calculations, mock interview rounds and structured study plans. Track your actual measured progress; AI feedback depends on available providers.",
   alternates: { canonical: '/placement-day-war-room' },
   openGraph: {
     title: 'Placement Day War Room 2.0 — Kunwar Analytics',
@@ -22,11 +22,11 @@ export const metadata: Metadata = {
 
 function LoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 space-y-4">
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center font-black text-slate-950 text-base animate-pulse">
+    <div className="min-h-screen bg-background text-content-primary flex flex-col items-center justify-center p-6 space-y-4">
+      <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center font-black text-primary-foreground text-base animate-pulse">
         KA
       </div>
-      <div className="text-sm font-mono text-slate-400">
+      <div className="text-sm font-mono text-content-muted">
         Initializing Placement Day War Room 2.0 Operating System...
       </div>
     </div>

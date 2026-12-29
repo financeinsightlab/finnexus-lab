@@ -1,7 +1,7 @@
 // lib/navigation.ts — single source of truth for site navigation.
 //
-// Architecture: 5 top-level hubs:
-//   Research | Tools | Markets | Learn | Company
+// Architecture: 6 top-level hubs:
+//   Research | Tools | Markets | Learn | Business | Company
 
 export interface NavItem {
     /** Display label. */
@@ -169,9 +169,10 @@ export const NAV_CLUSTERS: NavCluster[] = [
         id: 'learn',
         label: 'Learn',
         icon: '🎓',
-        href: '/study',
+        href: '/learning-dashboard',
         description: 'Courses, study material and credentials.',
         items: [
+            { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
             { label: 'Study Material', href: '/study', icon: '📖', description: 'Notes, formula sheets and revision' },
             { label: 'PGDM Program', href: '/pgdm', icon: '🏛️', description: '14 subjects, 73 lectures and quizzes' },
             { label: 'Finance Terms', href: '/finance-terms', icon: '📚', description: 'Plain-language finance definitions' },
@@ -184,6 +185,7 @@ export const NAV_CLUSTERS: NavCluster[] = [
             {
                 name: 'Curriculum & Programs',
                 items: [
+                    { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
                     { label: 'Study Material', href: '/study', icon: '📖', description: 'Core finance course modules' },
                     { label: 'PGDM Program', href: '/pgdm', icon: '🏛️', description: '14 subjects, 73 lectures & quizzes' },
                     { label: 'Finance Terms', href: '/finance-terms', icon: '📚', description: 'Glossary of financial definitions' },
@@ -198,6 +200,21 @@ export const NAV_CLUSTERS: NavCluster[] = [
                     { label: 'Podcast', href: '/podcast', icon: '🎙️', description: 'Audio deep-dives & transcripts' },
                 ],
             },
+        ],
+    },
+    {
+        id: 'business',
+        label: 'Business',
+        icon: '💼',
+        href: '/business-solutions/dashboard',
+        description: 'Business reporting, planning, margin and commercial intelligence.',
+        items: [
+            { label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼', description: 'Connected business data, reports and modelling workflow' },
+            { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Explore business reporting products' },
+            { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
+            { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
+            { label: 'Connected Data Workbench', href: '/business-solutions/data-workbench', icon: '🔗', description: 'Import spreadsheet data once and discover compatible reports' },
+            { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables, inventory, customer economics and pricing' },
         ],
     },
     {
@@ -247,6 +264,9 @@ export const NAV_CTA: NavItem = { label: 'Work With Me', href: '/contact', icon:
  * "Jump to" destinations shown in global search before the user types.
  */
 export const QUICK_ACTIONS: NavItem[] = [
+    { label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼', description: 'Connected business data, reports and modelling workflow' },
+    { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓', description: 'Ordered learning journey and genuine progress' },
+    { label: 'Business Solutions', href: '/business-solutions', icon: '💼', description: 'Cash, contribution, receivables and order profitability' },
     { label: 'Dashboard', href: '/dashboard', icon: '🏠', description: 'Saved articles, progress and your plan' },
     { label: 'Market Terminal', href: '/markets', icon: '🖥️', description: 'Institutional global multi-asset terminal' },
     { label: 'Placement Day War Room', href: '/placement-day-war-room', icon: '🎯', description: 'AI interview simulator & technical lab' },

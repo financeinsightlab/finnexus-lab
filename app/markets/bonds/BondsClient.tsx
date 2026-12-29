@@ -46,19 +46,19 @@ export default function BondsClient() {
     <div className="space-y-6 font-sans text-neutral-200">
       {/* Top Sovereign Yield Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
           <div className="text-xs text-neutral-400">India 10-Year Benchmark G-Sec</div>
           <div className="text-2xl font-bold text-white mt-1">6.84%</div>
           <div className="text-[11px] text-emerald-400 mt-1">▼ 2 bps on mild inflation outlook</div>
         </div>
 
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
           <div className="text-xs text-neutral-400">US 10-Year Treasury Note</div>
           <div className="text-2xl font-bold text-white mt-1">4.28%</div>
           <div className="text-[11px] text-rose-400 mt-1">▲ 4 bps on strong payroll expectations</div>
         </div>
 
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-md font-mono">
           <div className="text-xs text-neutral-400">India - US 10Y Yield Spread</div>
           <div className="text-2xl font-bold text-cyan-400 mt-1">+{spreadBps} bps</div>
           <div className="text-[11px] text-neutral-500 mt-1">Comfortably within 250-350 bps buffer</div>
@@ -66,7 +66,7 @@ export default function BondsClient() {
       </div>
 
       {/* Sovereign Yield Curves Chart */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -94,7 +94,7 @@ export default function BondsClient() {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload as YieldPoint;
                     return (
-                      <div className="bg-[#0a0f1d] border border-neutral-700 p-2.5 rounded shadow-xl text-xs font-mono space-y-1">
+                      <div className="bg-surface-muted border border-neutral-700 p-2.5 rounded shadow-xl text-xs font-mono space-y-1">
                         <div className="text-neutral-400 font-semibold">Maturity: {data.maturity}</div>
                         <div className="text-amber-400 font-bold">India G-Sec: {data.indiaGsec.toFixed(2)}%</div>
                         <div className="text-cyan-400 font-bold">US Treasury: {data.usTreasury.toFixed(2)}%</div>
@@ -130,14 +130,14 @@ export default function BondsClient() {
       </div>
 
       {/* Central Bank Policy Rates */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="p-3 border-b border-neutral-800 text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
           Global Central Bank Policy Benchmark Rates
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse font-mono">
             <thead>
-              <tr className="bg-[#080d1a] border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
                 <th className="py-2.5 px-3">Central Bank</th>
                 <th className="py-2.5 px-3 text-right">Policy Benchmark Rate</th>
                 <th className="py-2.5 px-3">Monetary Policy Stance</th>

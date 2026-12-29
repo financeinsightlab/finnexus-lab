@@ -75,7 +75,7 @@ export default function LiveMacroTicker() {
   };
 
   return (
-    <div className="mb-10 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-all sm:p-6">
+    <div className="mb-10 min-w-0 max-w-full rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-all sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
@@ -133,7 +133,7 @@ export default function LiveMacroTicker() {
           {data.metrics.map((metric) => (
             <div
               key={metric.key}
-              className="group relative flex flex-col justify-between rounded-xl border border-border/80 bg-background/50 p-3.5 transition-all hover:border-primary/40 hover:bg-accent/30"
+              className="group relative flex min-w-0 flex-col justify-between rounded-xl border border-border/80 bg-background/50 p-3.5 transition-all hover:border-primary/40 hover:bg-accent/30"
             >
               <div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -150,7 +150,7 @@ export default function LiveMacroTicker() {
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
-                <div className="mt-1.5 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                <div className="mt-1.5 break-words text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                   {formatValue(metric)}
                   {metric.unit && !['$', '%'].includes(metric.unit) && (
                     <span className="ml-1 text-xs font-normal text-muted-foreground">{metric.unit}</span>
@@ -158,7 +158,7 @@ export default function LiveMacroTicker() {
                 </div>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between border-t border-border/40 pt-2 text-[10px] text-muted-foreground">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 border-t border-border/40 pt-2 text-[10px] text-muted-foreground">
                 <span className="truncate max-w-[130px]" title={metric.source}>
                   {metric.source.replace('Open Data', '').replace('(European Central Bank)', 'ECB').trim()}
                 </span>

@@ -4,9 +4,9 @@ import CalendarClient from './CalendarClient';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/markets/calendar' },
-  title: 'Economic Calendar — Global Macro Announcements & Central Banks',
+  title: 'Economic Calendar India & Global Macro Events | RBI, Fed, CPI',
   description:
-    'Educational snapshot. Institutional economic release schedule tracking RBI policy rate decisions, US Fed FOMC meetings, CPI inflation prints, GDP figures, and employment reports.',
+    'Explore examples of Indian and global economic events: RBI policy, Fed decisions, CPI, GDP and employment releases. Educational schedule, not a live data feed.',
 };
 
 export default function CalendarPage() {
@@ -32,6 +32,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
+      <p className="text-sm text-content-secondary max-w-3xl">An economic calendar organizes scheduled macroeconomic announcements, including central bank decisions, inflation and employment. This educational view is an illustrative schedule; confirm actual dates and times with official releases before making a decision.</p>
       <CalendarClient />
     </div>
   );

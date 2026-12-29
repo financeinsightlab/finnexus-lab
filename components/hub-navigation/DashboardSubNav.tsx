@@ -1,13 +1,14 @@
 import Link from 'next/link';
 
 interface DashboardSubNavProps {
-  currentTab?: 'overview' | 'saved' | 'learning' | 'tools' | 'certificates' | 'account' | 'billing';
+  currentTab?: 'overview' | 'business' | 'saved' | 'learning' | 'tools' | 'certificates' | 'account' | 'billing';
 }
 
 export default function DashboardSubNav({ currentTab = 'overview' }: DashboardSubNavProps) {
   const tabs = [
     { id: 'overview', label: 'Workspace Overview', href: '/dashboard', icon: '📊' },
-    { id: 'learning', label: 'Learning Progress', href: '/study', icon: '🎓' },
+    { id: 'learning', label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓' },
+    { id: 'business', label: 'Business Dashboard', href: '/business-solutions/dashboard', icon: '💼' },
     { id: 'saved', label: 'Saved Research', href: '/research', icon: '📑' },
     { id: 'tools', label: 'Financial Models', href: '/tools', icon: '🧮' },
     { id: 'certificates', label: 'Certificates', href: '/certificates', icon: '🏅' },

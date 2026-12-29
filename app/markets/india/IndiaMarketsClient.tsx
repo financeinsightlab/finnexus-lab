@@ -24,7 +24,7 @@ export default function IndiaMarketsClient() {
   return (
     <div className="space-y-6">
       {/* Sectoral Indices Grid */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -47,7 +47,7 @@ export default function IndiaMarketsClient() {
                 className={`p-2.5 rounded border text-left transition-all ${
                   isSelected
                     ? 'bg-cyan-950/50 border-cyan-500 shadow-sm'
-                    : 'bg-[#080d1a] border-neutral-800/80 hover:border-neutral-700 hover:bg-neutral-800/40'
+                    : 'bg-surface-muted border-neutral-800/80 hover:border-neutral-700 hover:bg-neutral-800/40'
                 }`}
               >
                 <div className="text-[11px] font-sans font-medium text-neutral-300 truncate">
@@ -83,7 +83,7 @@ export default function IndiaMarketsClient() {
 
         {/* Market Breadth & Sentiment Breakdown */}
         <div className="space-y-4">
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
             <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono border-b border-neutral-800 pb-2 mb-3">
               NSE Cash Market Breadth
             </h4>
@@ -113,12 +113,12 @@ export default function IndiaMarketsClient() {
 
             {/* 52-Week Extreme Stat */}
             <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-neutral-800 font-mono text-center">
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
+              <div className="bg-surface-muted border border-neutral-800 p-2.5 rounded">
                 <div className="text-[10px] text-neutral-400">52-WEEK HIGHS</div>
                 <div className="text-lg font-bold text-emerald-400 mt-0.5">{MARKET_BREADTH.highs52W}</div>
                 <div className="text-[10px] text-neutral-500">New High Marks</div>
               </div>
-              <div className="bg-[#080d1a] border border-neutral-800 p-2.5 rounded">
+              <div className="bg-surface-muted border border-neutral-800 p-2.5 rounded">
                 <div className="text-[10px] text-neutral-400">52-WEEK LOWS</div>
                 <div className="text-lg font-bold text-rose-400 mt-0.5">{MARKET_BREADTH.lows52W}</div>
                 <div className="text-[10px] text-neutral-500">New Low Marks</div>
@@ -127,7 +127,7 @@ export default function IndiaMarketsClient() {
           </div>
 
           {/* Quick Sector Valuation Multiples Table */}
-          <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg">
+          <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-lg">
             <h4 className="font-bold text-xs uppercase tracking-wider text-neutral-300 font-mono border-b border-neutral-800 pb-2 mb-2">
               Key Valuation Metrics ({activeIndex.name})
             </h4>
@@ -156,7 +156,7 @@ export default function IndiaMarketsClient() {
       {/* Gainers / Losers / Active Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Gainers */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-400 font-mono">
               Top Gainers Today
@@ -168,7 +168,7 @@ export default function IndiaMarketsClient() {
               <Link
                 key={s.symbol}
                 href={`/markets/company/${s.symbol}`}
-                className="flex items-center justify-between p-2 rounded bg-[#080d1a] border border-neutral-800/80 hover:border-neutral-700 transition-colors"
+                className="flex items-center justify-between p-2 rounded bg-surface-muted border border-neutral-800/80 hover:border-neutral-700 transition-colors"
               >
                 <div>
                   <div className="font-bold text-white text-xs">{s.symbol}</div>
@@ -184,7 +184,7 @@ export default function IndiaMarketsClient() {
         </div>
 
         {/* Losers */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-rose-400 font-mono">
               Top Losers Today
@@ -196,7 +196,7 @@ export default function IndiaMarketsClient() {
               <Link
                 key={s.symbol}
                 href={`/markets/company/${s.symbol}`}
-                className="flex items-center justify-between p-2 rounded bg-[#080d1a] border border-neutral-800/80 hover:border-neutral-700 transition-colors"
+                className="flex items-center justify-between p-2 rounded bg-surface-muted border border-neutral-800/80 hover:border-neutral-700 transition-colors"
               >
                 <div>
                   <div className="font-bold text-white text-xs">{s.symbol}</div>
@@ -212,7 +212,7 @@ export default function IndiaMarketsClient() {
         </div>
 
         {/* Most Active */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-400 font-mono">
               Most Active By Market Cap
@@ -224,7 +224,7 @@ export default function IndiaMarketsClient() {
               <Link
                 key={s.symbol}
                 href={`/markets/company/${s.symbol}`}
-                className="flex items-center justify-between p-2 rounded bg-[#080d1a] border border-neutral-800/80 hover:border-neutral-700 transition-colors"
+                className="flex items-center justify-between p-2 rounded bg-surface-muted border border-neutral-800/80 hover:border-neutral-700 transition-colors"
               >
                 <div>
                   <div className="font-bold text-white text-xs">{s.symbol}</div>

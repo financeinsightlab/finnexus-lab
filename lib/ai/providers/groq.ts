@@ -3,6 +3,7 @@
 // Official API endpoint: https://api.groq.com/openai/v1/chat/completions
 
 import 'server-only';
+import { providerStatusMessage, isSafeModelName } from '../provider-catalog';
 import type {
   AIProviderAdapter,
   AIChatMessage,
@@ -49,7 +50,9 @@ export class GroqProviderAdapter implements AIProviderAdapter {
     credential: AICredentialDecrypted
   ): Promise<AICompletionResponse> {
     const startTime = Date.now();
+    if (credential.providerId !== this.id) throw new Error('Credential provider mismatch');
     const model = options.model || this.defaultModel;
+    if(!isSafeModelName(model))throw new Error('Invalid model identifier');
 
     const body: Record<string, unknown> = {
       model,
@@ -70,22 +73,14 @@ export class GroqProviderAdapter implements AIProviderAdapter {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      redirect: 'error',
       signal: options.signal ?? AbortSignal.timeout(25_000),
     });
 
     const latencyMs = Date.now() - startTime;
 
     if (!res.ok) {
-      let errMsg = `HTTP ${res.status}`;
-      try {
-        const errJson = (await res.json()) as GroqChatResponse;
-        if (errJson.error?.message) {
-          errMsg = `${res.status}: ${errJson.error.message}`;
-        }
-      } catch {
-        // default message
-      }
-      throw new Error(`Groq API error (${errMsg})`);
+      throw new Error(providerStatusMessage(res.status));
     }
 
     const data = (await res.json()) as GroqChatResponse;
@@ -112,48 +107,14 @@ export class GroqProviderAdapter implements AIProviderAdapter {
     };
   }
 
-  async testConnection(
-    credential: AICredentialDecrypted,
-    modelName?: string
-  ): Promise<{ success: boolean; latencyMs: number; error?: string }> {
-    const startTime = Date.now();
+  async testConnection(credential:AICredentialDecrypted,modelName?:string):Promise<{success:boolean;latencyMs:number;error?:string}> {
+    const start=Date.now();
     try {
-      const model = modelName || this.defaultModel;
-
-      const res = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${credential.apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'user', content: 'Ping' }],
-          max_tokens: 5,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-
-      const latencyMs = Date.now() - startTime;
-
-      if (!res.ok) {
-        let errMsg = `HTTP ${res.status}`;
-        try {
-          const errData = (await res.json()) as GroqChatResponse;
-          if (errData.error?.message) errMsg = errData.error.message;
-        } catch {
-          // ignore
-        }
-        return { success: false, latencyMs, error: errMsg };
-      }
-
-      return { success: true, latencyMs };
-    } catch (err) {
-      return {
-        success: false,
-        latencyMs: Date.now() - startTime,
-        error: err instanceof Error ? err.message : String(err),
-      };
+      await this.chatCompletion([{role:'user',content:'Reply with OK.'}],{model:modelName,maxTokens:96,signal:AbortSignal.timeout(15000)},credential);
+      return {success:true,latencyMs:Date.now()-start};
+    } catch (error) {
+      const message=error instanceof Error?error.message:'';
+      return {success:false,latencyMs:Date.now()-start,error:/^(HTTP \d{3}:|Invalid model|Invalid Gemini model|Groq returned an empty)/.test(message)?message:'Provider connection failed or timed out; check network and model access'};
     }
   }
 }

@@ -5,11 +5,12 @@ import { PLAN, CATEGORY_META, type DayPlan, type Task } from '@/lib/placement-pr
 
 interface Props {
   onSelectTopicForWarRoom?: (topicName: string) => void;
+  onProgress?: (completed:number)=>void;
 }
 
 type DurationSprint = 7 | 15 | 30 | 60;
 
-export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
+export default function StudyPlanView({ onSelectTopicForWarRoom, onProgress }: Props) {
   const [selectedDuration, setSelectedDuration] = useState<DurationSprint>(60);
   const [selectedPhase, setSelectedPhase] = useState<'ALL' | 'Phase 1' | 'Phase 2' | 'Phase 3'>('ALL');
   const [selectedDayNumber, setSelectedDayNumber] = useState<number>(1);
@@ -34,6 +35,7 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
     else next.delete(taskId);
 
     setCompletedTaskIds(next);
+    onProgress?.(PLAN.flatMap(d=>d.tasks).filter(t=>next.has(t.id)).length);
     try {
       localStorage.setItem('placement_study_plan_completed_tasks', JSON.stringify([...next]));
       // Try syncing with API in the background if logged in
@@ -70,35 +72,35 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
   return (
     <div className="space-y-6 pt-2">
       {/* Top Header & Progress */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div className="bg-background border border-border rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+              <span className="text-xs font-mono font-bold text-warning bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
                 ADAPTIVE ROADMAP
               </span>
-              <span className="text-xs text-slate-400">Institutional Curriculum</span>
+              <span className="text-xs text-content-muted">Institutional Curriculum</span>
             </div>
-            <h2 className="text-xl font-bold text-white mb-1">
+            <h2 className="text-xl font-bold text-content-primary mb-1">
               Finance & Analytics Placement Curriculum
             </h2>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-content-muted">
               Targeting IIM / top-tier PGDM 15+ LPA roles in Investment Banking, Equity Research, and Corporate Finance.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-slate-950 border border-slate-800 px-4 py-2.5 rounded-xl">
+          <div className="flex items-center gap-4 bg-background border border-border px-4 py-2.5 rounded-xl">
             <div>
-              <span className="text-[10px] text-slate-500 uppercase font-semibold block">Sprint Progress</span>
-              <span className="text-lg font-black text-amber-400 font-mono">
-                {completedCount} <span className="text-xs text-slate-400 font-normal">/ {totalTasks} tasks ({progressPercent}%)</span>
+              <span className="text-[10px] text-content-muted uppercase font-semibold block">Sprint Progress</span>
+              <span className="text-lg font-black text-warning font-mono">
+                {completedCount} <span className="text-xs text-content-muted font-normal">/ {totalTasks} tasks ({progressPercent}%)</span>
               </span>
             </div>
           </div>
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+        <div className="w-full bg-background h-2.5 rounded-full overflow-hidden border border-border">
           <div
             className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300"
             style={{ width: `${Math.max(2, progressPercent)}%` }}
@@ -109,7 +111,7 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
       {/* Duration Selector Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-400 font-semibold mr-1">Sprint Horizon:</span>
+          <span className="text-xs text-content-muted font-semibold mr-1">Sprint Horizon:</span>
           {([
             { days: 7, label: '7-Day Sprint' },
             { days: 15, label: '15-Day Fast-Track' },
@@ -124,8 +126,8 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
               }}
               className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition ${
                 selectedDuration === sprint.days
-                  ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-primary text-primary-foreground font-bold'
+                  : 'bg-background border border-border text-content-muted hover:text-content-primary'
               }`}
             >
               {sprint.label}
@@ -147,8 +149,8 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
                 onClick={() => setSelectedPhase(tab.id as any)}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition ${
                   selectedPhase === tab.id
-                    ? 'bg-slate-800 text-amber-400 border border-amber-500/30'
-                    : 'bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-white'
+                    ? 'bg-surface-muted text-warning border border-amber-500/30'
+                    : 'bg-background border border-border text-content-muted hover:text-content-primary'
                 }`}
               >
                 {tab.label}
@@ -160,10 +162,10 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left 4 cols: Days Selector */}
-        <div className="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 max-h-[600px] overflow-y-auto">
-          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2 flex justify-between items-center">
+        <div className="lg:col-span-4 bg-background border border-border rounded-2xl p-4 space-y-2 max-h-[600px] overflow-y-auto">
+          <div className="text-xs font-semibold text-content-muted uppercase tracking-wider mb-2 px-2 flex justify-between items-center">
             <span>Select Day ({filteredDays.length} Days)</span>
-            <span className="font-mono text-amber-400 text-[11px]">{selectedDuration}D Plan</span>
+            <span className="font-mono text-warning text-[11px]">{selectedDuration}D Plan</span>
           </div>
           {filteredDays.map((dp) => {
             const isSelected = dp.day === selectedDayNumber;
@@ -176,18 +178,18 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
                 onClick={() => setSelectedDayNumber(dp.day)}
                 className={`w-full text-left p-3 rounded-xl transition flex items-center justify-between border ${
                   isSelected
-                    ? 'bg-amber-500/10 border-amber-500 text-white'
-                    : 'bg-slate-950/40 border-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-950'
+                    ? 'bg-amber-500/10 border-amber-500 text-content-primary'
+                    : 'bg-background border-border text-content-muted hover:text-content-primary hover:bg-background'
                 }`}
               >
                 <div className="min-w-0 pr-2">
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-bold font-mono ${isSelected ? 'text-amber-400' : 'text-slate-300'}`}>
+                    <span className={`text-xs font-bold font-mono ${isSelected ? 'text-warning' : 'text-content-secondary'}`}>
                       Day {dp.day}
                     </span>
-                    <span className="text-[10px] text-slate-500">Week {dp.week}</span>
+                    <span className="text-[10px] text-content-muted">Week {dp.week}</span>
                   </div>
-                  <div className="text-xs font-medium text-slate-300 truncate mt-0.5">
+                  <div className="text-xs font-medium text-content-secondary truncate mt-0.5">
                     {dp.focus}
                   </div>
                 </div>
@@ -201,22 +203,22 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
         </div>
 
         {/* Right 8 cols: Day Tasks & Details */}
-        <div className="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div className="lg:col-span-8 bg-background border border-border rounded-2xl p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded">
+                <span className="text-xs font-mono font-bold text-warning bg-amber-400/10 px-2 py-0.5 rounded">
                   DAY {currentDayPlan.day} OF {selectedDuration}
                 </span>
-                <span className="text-xs text-slate-400">{currentDayPlan.phase}</span>
+                <span className="text-xs text-content-muted">{currentDayPlan.phase}</span>
               </div>
-              <h3 className="text-lg font-bold text-white">{currentDayPlan.focus}</h3>
+              <h3 className="text-lg font-bold text-content-primary">{currentDayPlan.focus}</h3>
             </div>
 
             {onSelectTopicForWarRoom && (
               <button
                 onClick={() => onSelectTopicForWarRoom(currentDayPlan.focus)}
-                className="text-xs font-semibold px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold hover:opacity-90 transition shadow-md"
+                className="text-xs font-semibold px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition shadow-md"
               >
                 Practice in War Room →
               </button>
@@ -225,14 +227,14 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
 
           {/* Tasks List */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-content-muted uppercase tracking-wider">
               Today&apos;s Curriculum Checklist ({currentDayPlan.tasks.length} Modules):
             </h4>
 
             {currentDayPlan.tasks.map((task: Task) => {
               const isDone = completedTaskIds.has(task.id);
               const meta = CATEGORY_META[task.category] || {
-                color: 'text-amber-400',
+                color: 'text-warning',
                 bg: 'bg-amber-500/10',
                 icon: '📌',
               };
@@ -243,8 +245,8 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
                   onClick={() => toggleTask(task.id)}
                   className={`p-4 rounded-xl border transition cursor-pointer flex items-start gap-3.5 ${
                     isDone
-                      ? 'bg-slate-950/30 border-slate-800/50 opacity-60'
-                      : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                      ? 'bg-background border-border opacity-60'
+                      : 'bg-background border-border hover:border-border'
                   }`}
                 >
                   <input
@@ -256,23 +258,23 @@ export default function StudyPlanView({ onSelectTopicForWarRoom }: Props) {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-xs font-bold text-white leading-snug">
+                      <span className="text-xs font-bold text-content-primary leading-snug">
                         {task.title}
                       </span>
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${meta.bg} ${meta.color}`}>
                         {meta.icon} {task.category}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500">
+                      <span className="text-[10px] font-mono text-content-muted">
                         ⏱ {task.minutes} min
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 leading-relaxed mb-2">
+                    <p className="text-xs text-content-secondary leading-relaxed mb-2">
                       {task.detail}
                     </p>
 
                     {task.resource && (
-                      <div className="text-[11px] text-amber-400/90 font-mono">
+                      <div className="text-[11px] text-warning font-mono">
                         Source: {task.resource}
                       </div>
                     )}

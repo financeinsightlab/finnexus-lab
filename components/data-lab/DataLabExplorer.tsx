@@ -7,7 +7,7 @@ import type { DataLabProject } from '@/types';
 import { Search, SlidersHorizontal, X, ArrowUpRight, Clock, FolderOpen } from 'lucide-react';
 
 const SECTOR_COLORS: Record<string, string> = {
-  'Venture Capital': 'text-violet-700 dark:text-cinema-violet',
+  'Venture Capital': 'text-accent-violet',
   'Quick Commerce': 'text-teal-700 dark:text-cinema-cyan',
   'Electric Vehicles': 'text-emerald-700 dark:text-cinema-aurora',
   'Fintech': 'text-amber-700 dark:text-cinema-amber',
@@ -133,7 +133,7 @@ export default function DataLabExplorer({ projects }: { projects: DataLabProject
               </span>
             )}
             {sector !== 'All' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-600/30 bg-violet-500/10 px-3 py-1 text-xs text-violet-700 dark:border-cinema-violet/30 dark:text-cinema-violet">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-600/30 bg-violet-500/10 px-3 py-1 text-xs text-accent-violet dark:border-accent-violet/30">
                 Sector: {sector}
 
                 <button onClick={() => setSector('All')} className="hover:opacity-70"><X className="h-3 w-3" /></button>

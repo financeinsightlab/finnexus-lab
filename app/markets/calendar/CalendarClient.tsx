@@ -18,7 +18,7 @@ export default function CalendarClient() {
   return (
     <div className="space-y-4 font-sans text-neutral-200">
       {/* Filters Bar */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {/* Country Filter */}
           <div className="flex items-center gap-1.5 text-xs font-mono">
@@ -26,7 +26,7 @@ export default function CalendarClient() {
             <select
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1 text-white focus:outline-none focus:border-cyan-500"
+              className="bg-surface-muted border border-neutral-800 rounded px-2.5 py-1 text-white focus:outline-none focus:border-cyan-500"
             >
               <option value="ALL">All Jurisdictions</option>
               <option value="IN">India (IN)</option>
@@ -44,7 +44,7 @@ export default function CalendarClient() {
             <select
               value={selectedImportance}
               onChange={(e) => setSelectedImportance(e.target.value)}
-              className="bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1 text-white focus:outline-none focus:border-cyan-500"
+              className="bg-surface-muted border border-neutral-800 rounded px-2.5 py-1 text-white focus:outline-none focus:border-cyan-500"
             >
               <option value="ALL">All Impact Levels</option>
               <option value="HIGH">High Impact Only (★★★)</option>
@@ -60,11 +60,11 @@ export default function CalendarClient() {
       </div>
 
       {/* Events Table */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse font-mono">
             <thead>
-              <tr className="bg-[#080d1a] border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-neutral-400 uppercase text-[11px]">
                 <th className="py-2.5 px-3">Date / Time (IST)</th>
                 <th className="py-2.5 px-3">Country</th>
                 <th className="py-2.5 px-3">Impact</th>

@@ -7,6 +7,8 @@ export const SUBJECTS = [
   'Research Inquiry',
   'Financial Modelling',
   'Data Analytics Project',
+  'Cash & Profit Intelligence',
+  'E-commerce Profit Intelligence',
   'Partnership / Collaboration',
   'Enterprise / Team Plan',
   'Support',
@@ -15,6 +17,8 @@ export const SUBJECTS = [
 
 const BUDGETS = [
   'Not sure yet',
+  'Under ₹2,500',
+  '₹2,500 – ₹10,000',
   'Under ₹25,000',
   '₹25,000 – ₹1,00,000',
   '₹1,00,000 – ₹5,00,000',

@@ -32,6 +32,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ promotions: [], promotion: null }, { headers: { 'Cache-Control': 'private, no-store' } });
     }
 
+    if(searchParams.get('layout')==='1'){
+      const [top,bottom]=await Promise.all([
+        getEligiblePromotions({pathname:path,slot:'PAGE_TOP',tags,limit:1}),
+        getEligiblePromotions({pathname:path,slot:'PAGE_BOTTOM',tags,limit:1}),
+      ]);
+      return NextResponse.json({top:top.promotions.map(p=>toPromotionDTO(p,'PAGE_TOP')),bottom:bottom.promotions.map(p=>toPromotionDTO(p,'PAGE_BOTTOM'))},{headers});
+    }
     const { promotions } = await getEligiblePromotions({ pathname: path, slot, tags, limit: 3 });
     const dtos = promotions.map((promotion) => toPromotionDTO(promotion, slot));
     return NextResponse.json({ promotions: dtos, promotion: dtos[0] ?? null }, { headers });

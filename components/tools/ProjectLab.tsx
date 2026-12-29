@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Download, RotateCcw } from 'lucide-react'
+import ExportButton from '@/components/business-solutions/ExportButton'
 import { cases, projectCSV, projectExample, projectModel, type CaseKey } from '@/lib/finance/project'
 import ProjectChart, { Cases, amount, percent } from './ProjectChart'
 import s from './ProjectLab.module.css'
@@ -83,7 +84,7 @@ export default function ProjectLab() {
           <h3>Annual net cash flows</h3>
           <p>Enter a negative value for a net cost. Include any resale proceeds in year 5.</p>
           <div className={s.flows}>{[2, 3, 4, 5, 6].map(field)}</div>
-          <p className={s.local}>Your inputs stay in this tab. Download the results before leaving.</p>
+          <p className={s.local}>Your inputs stay in this tab. Results are viewable free; official CSV downloads require Pro.</p>
         </section>
         <section className={s.results} aria-label="Scenario results">
           <Cases value={scenario} select={select} />
@@ -116,7 +117,7 @@ export default function ProjectLab() {
         <section className={s.section}>
           <div className={s.heading}>
             <h2>{current.label} cash flows</h2>
-            <button type="button" className={s.export} onClick={exportCSV}><Download size={16} aria-hidden /> Download CSV</button>
+            <ExportButton className={s.export} onExport={exportCSV}><Download size={16} aria-hidden /> Download CSV</ExportButton>
           </div>
           <div className={s.sheet} role="region" aria-label="Cash flow schedule in lakh rupees" tabIndex={0}>
             <table>

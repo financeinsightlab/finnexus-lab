@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { QUICK_ACTIONS } from '@/lib/navigation';
+import { useModalAccessibility } from '@/components/ui/useModalAccessibility';
 
 
 interface SearchHit {
@@ -151,6 +152,8 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
         }
     };
 
+    useModalAccessibility(open, dialogRef, onClose, { initialFocusRef: inputRef });
+
     if (!open) return null;
 
     return (
@@ -225,7 +228,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                 </form>
 
                 {/* Results */}
-                <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain" data-lenis-prevent>
+                <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y" role="region" aria-label="Search results" tabIndex={0} data-lenis-prevent>
                     {error ? (
                         <p className="px-4 py-12 text-center text-sm text-error">{error}</p>
                     ) : query.trim().length < 2 ? (

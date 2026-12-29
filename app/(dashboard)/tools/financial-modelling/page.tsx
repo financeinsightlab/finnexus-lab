@@ -5,7 +5,7 @@ import ProjectLab from '@/components/tools/ProjectLab'
 import s from '@/components/tools/ProjectLab.module.css'
 
 const title = 'Financial Modelling Lab | NPV, IRR & Discounted Payback'
-const description = 'Build a five-year cash flow model, compare three project scenarios and export the results. Explore DCF valuation, WACC, financial statements and modelling lessons.'
+const description = 'Build a five-year cash flow model, compare three project scenarios and unlock official CSV export with Pro. Explore DCF valuation, WACC, financial statements and modelling lessons.'
 export const metadata: Metadata = {
   title: { absolute: title + ' | Kunwar Analytics' }, description,
   alternates: { canonical: '/tools/financial-modelling' },
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 }
 
 const resources = [
+  ['Business data', 'Connect CSV and Excel reports', '/business-solutions/data-workbench'],
   ['Cost of capital', 'Estimate WACC', '/tools/wacc-calculator'],
   ['Company valuation', 'Open the DCF model', '/tools/dcf-valuation-model'],
   ['Financial statements · Pro', 'Build a three-statement model', '/tools/3-statement-model'],

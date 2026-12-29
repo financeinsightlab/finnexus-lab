@@ -25,10 +25,8 @@ export default function MarketsOverviewPage() {
           </h1>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>SYSTEM: NORMAL</span>
-          <span>•</span>
-          <span>LATENCY: 18ms</span>
+          <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>ILLUSTRATIVE DATA · LIVE FEED NOT AVAILABLE</span>
         </div>
       </div>
 

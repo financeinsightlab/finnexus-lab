@@ -30,6 +30,22 @@ import CpmCalc from '@/components/calculators/CpmCalc';
 import RatioAnalyzerCalc from '@/components/calculators/RatioAnalyzerCalc';
 import AutonomousWorkforceCalc from '@/components/calculators/AutonomousWorkforceCalc';
 
+const toolSearchTitles: Record<string,string> = {
+  'dcf-valuation-model':'DCF Valuation Calculator | Discounted Cash Flow Model',
+  'cca-valuation':'Comparable Company Analysis | Valuation Multiples Calculator',
+  'ratio-analyzer':'Financial Ratio Analysis Calculator | Liquidity, ROE & DuPont',
+  'wacc-calculator':'WACC Calculator | Weighted Average Cost of Capital',
+  'market-sizing-framework':'TAM SAM SOM Market Sizing Calculator',
+  '3-statement-model':'Three Statement Financial Model | P&L, Balance Sheet & Cash Flow',
+};
+const answerGuides:Record<string,{question:string;answer:string;link?:{label:string;href:string}}>= {
+ 'dcf-valuation-model':{question:'How does a DCF valuation calculator work?',answer:'A discounted cash flow (DCF) valuation estimates present value from projected free cash flows. Discount each forecast cash flow and terminal value at the assumed cost of capital; the equity bridge then accounts for cash and debt. Results depend on assumptions and are not market price predictions.',link:{label:'Weighted average cost of capital',href:'/tools/wacc-calculator'}},
+ 'cca-valuation':{question:'What is comparable company analysis?',answer:'Comparable company analysis estimates relative valuation by comparing relevant peer multiples such as P/E and EV/EBITDA. Choose comparable companies, use consistent definitions and time periods, and verify that earnings and enterprise value are measured on the same basis. A multiple is not an independent guarantee of fair value.',link:{label:'Compare with a DCF valuation',href:'/tools/dcf-valuation-model'}},
+ 'ratio-analyzer':{question:'How do I calculate financial ratios?',answer:'Financial ratios compare related items in income statements and balance sheets to assess liquidity, profitability, leverage and efficiency. For example, current ratio = current assets ÷ current liabilities, and net profit margin = net profit ÷ revenue. Verify consistent periods and definitions before comparing companies.',link:{label:'Financial terms glossary',href:'/finance-terms'}},
+ 'wacc-calculator':{question:'What does WACC stand for and how is it calculated?',answer:'WACC is the weighted average cost of capital: equity weight × cost of equity + debt weight × after-tax cost of debt. Use market-value weights when available and clearly state tax, risk-free rate and equity risk premium assumptions.',link:{label:'Use WACC in a DCF valuation',href:'/tools/dcf-valuation-model'}},
+ 'market-sizing-framework':{question:'What are TAM, SAM and SOM?',answer:'Total addressable market is the full relevant market opportunity; serviceable available market is the portion your offering can serve; serviceable obtainable market is the portion you can plausibly capture. Compare top-down market estimates with a bottom-up customer and revenue plan.'},
+};
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -37,8 +53,8 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const tool = getTool(slug);
-  if (!tool) return {};
-  const title = `${tool.title.replace(/ — .*$/, '')} | Kunwar Analytics`.slice(0, 70);
+  if (!tool) return {title:'Tool not found',robots:{index:false,follow:true}};
+  const title = `${toolSearchTitles[slug] ?? tool.title.replace(/ — .*$/, '')} | Kunwar Analytics`;
   return {
     title: { absolute: title },
     description: tool.desc.slice(0, 158),
@@ -232,6 +248,7 @@ export default async function CalculatorPage({ params }: PageProps) {
 
       {/* Promotion slot: CALCULATOR_RESULT — directly under the calculator */}
       <PromotionSlot slot="CALCULATOR_RESULT" path={`/tools/${slug}`} tags={tool?.category ? [tool.category] : []} />
+      {tool && <section className="wrap max-w-7xl mx-auto py-6" aria-labelledby="tool-guide-heading"><div className="rounded-2xl border border-border bg-surface p-5 sm:p-6"><h2 id="tool-guide-heading" className="text-xl font-bold text-content-primary">{answerGuides[slug]?.question ?? 'What this calculator helps you analyze'}</h2><p className="mt-2 max-w-3xl text-sm leading-relaxed text-content-secondary">{answerGuides[slug]?.answer ?? tool.desc}</p><ul className="mt-3 grid gap-2 text-sm text-content-secondary sm:grid-cols-2">{tool.includes.map(item=><li key={item} className="rounded-lg bg-surface-muted px-3 py-2">{item}</li>)}</ul>{answerGuides[slug]?.link && <Link className="mt-4 inline-block text-sm font-semibold text-brand hover:underline" href={answerGuides[slug].link.href}>{answerGuides[slug].link.label} →</Link>}<p className="mt-3 text-xs text-content-muted">Inputs and assumptions determine the results. Educational calculations are not personalized financial or investment advice.</p></div></section>}
       {tool && <RelatedFinanceTerms categories={tool.category ? [tool.category] : []} keywords={[slug, tool.title]} title="Related finance terms" limit={4} />}
       <PromotionSlot slot="CONTENT_BOTTOM" path={`/tools/${slug}`} tags={tool?.category ? [tool.category] : []} />
       <RelatedContentSection sourceType="TOOL" sourceSlug={slug} />

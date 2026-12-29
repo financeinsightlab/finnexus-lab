@@ -395,7 +395,7 @@ export default function EditClient({ post }: { post: Post & { author: { name: st
         {sidebarOpen && (
           <>
           <button type="button" aria-label="Close settings panel" className="xl:hidden absolute inset-0 z-40 bg-background/40" onClick={() => setSidebarOpen(false)} />
-          <aside id="cms-settings-panel" aria-label="Content settings" className="absolute inset-y-0 left-16 z-50 w-[min(20rem,calc(100vw-4rem))] bg-surface border-r border-border p-5 sm:p-8 overflow-y-auto no-scrollbar shrink-0 transition-all duration-300 xl:relative xl:inset-auto xl:left-auto xl:z-auto xl:w-80">
+          <aside id="cms-settings-panel" aria-label="Content settings" tabIndex={0} data-lenis-prevent className="absolute inset-y-0 left-16 z-50 w-[min(20rem,calc(100vw-4rem))] bg-surface border-r border-border p-5 sm:p-8 min-h-0 ui-scroll-region overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y shrink-0 transition-all duration-300 xl:relative xl:inset-auto xl:left-auto xl:z-auto xl:w-80">
             <button onClick={() => setSidebarOpen(false)} aria-label="Close content settings" className="absolute top-4 right-4 p-2 bg-surface-muted text-content-secondary hover:text-content-primary rounded-lg">
               <X className="w-4 h-4"/>
             </button>
@@ -868,7 +868,7 @@ export default function EditClient({ post }: { post: Post & { author: { name: st
                     </div>
                   </div>
                   
-                  <div className="p-4 sm:p-8 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  <div className="p-4 sm:p-8 min-h-0 ui-scroll-region overflow-y-auto overscroll-y-contain touch-pan-y grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {[
                       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
                       "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
@@ -922,7 +922,7 @@ export default function EditClient({ post }: { post: Post & { author: { name: st
         )}
 
         {/* MAIN VISUAL CANVAS / EDITOR SURFACE */}
-        <main className="flex-1 flex flex-col overflow-y-auto bg-surface relative scroll-smooth no-scrollbar">
+        <main className="min-h-0 flex-1 flex flex-col ui-scroll-region overflow-y-auto bg-surface relative">
           <div className="max-w-4xl mx-auto w-full px-3 sm:px-6 md:px-12 py-8 md:py-16 space-y-8 md:space-y-12">
             {/* Contextual Top-Bar Tip */}
             <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
@@ -1003,7 +1003,7 @@ export default function EditClient({ post }: { post: Post & { author: { name: st
               </button>
             </div>
             
-            <div className="p-4 sm:p-8 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="p-4 sm:p-8 min-h-0 ui-scroll-region overflow-y-auto overscroll-y-contain touch-pan-y grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {contentTemplates.map(template => (
                 <button
                   type="button"

@@ -283,7 +283,7 @@ DuPont Breakdown:
         </div>
         <button
           onClick={copySummary}
-          className="text-xs font-bold px-4 py-1.5 rounded-lg bg-brand text-brand-contrast hover:opacity-90 transition-opacity flex items-center gap-1.5"
+          className="text-xs font-bold px-4 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover transition-opacity flex items-center gap-1.5"
         >
           {copied ? '✓ Copied Report!' : '📋 Copy 18-Ratio Summary'}
         </button>

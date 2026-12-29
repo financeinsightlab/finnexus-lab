@@ -13,6 +13,7 @@ import PageTracker from "@/components/analytics/PageTracker";
 import { Suspense } from "react";
 import JsonLd, { organizationSchema, websiteSchema } from "@/components/seo/JsonLd";
 import ClientShell from "@/components/ui/ClientShell";
+import UniversalPromotionFrame from '@/components/promotions/UniversalPromotionFrame';
 import ServiceWorkerRegistrar from "@/components/pwa/ServiceWorkerRegistrar";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 
@@ -48,25 +49,7 @@ export const metadata: Metadata = {
     template: '%s | Kunwar Analytics'
   },
   description:
-    'Financial intelligence platform: institutional-grade research, market insights, PGDM finance & analytics courses with 73 full lectures, and financial modelling tools.',
-  keywords: [
-    'financial analysis',
-    'market research',
-    'business analytics',
-    'investment analysis',
-    'financial intelligence',
-    'data science',
-    'economics',
-    'research methods',
-    'india quick commerce',
-    'fintech analysis',
-    'financial modeling',
-    'DCF valuation',
-    'portfolio management',
-    'quantitative research',
-    'study material finance',
-    'business analytics portfolio',
-  ],
+    'Financial intelligence, business reporting, financial modelling tools, India market research and structured finance and business analytics learning.',
   authors: [{ name: 'Kunwar Analytics' }],
   creator: 'Kunwar Analytics',
   publisher: 'Kunwar Analytics',
@@ -171,7 +154,7 @@ export default function RootLayout({
                 </Suspense>
                 <PageTracker />
                 <a className="skip-link" href="#main-content">Skip to main content</a>
-                <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 outline-none">{children}</main>
+                <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 outline-none"><UniversalPromotionFrame>{children}</UniversalPromotionFrame></main>
                 <Footer />
                 <ServiceWorkerRegistrar />
               </ClientShell>

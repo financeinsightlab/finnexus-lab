@@ -172,7 +172,7 @@ export default function EconomyPage() {
           {indiaMacro.map((item) => (
             <div
               key={item.name}
-              className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-col justify-between"
+              className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between text-xs font-mono text-neutral-400">
@@ -218,7 +218,7 @@ export default function EconomyPage() {
           {globalMacro.map((item) => (
             <div
               key={item.name}
-              className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-col justify-between"
+              className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between text-xs font-mono text-neutral-400">

@@ -49,8 +49,8 @@ function Toast({ message, type }: { message: string; type: "success" | "error" }
   return (
     <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border text-sm font-bold animate-in slide-in-from-bottom-4 duration-300 ${
       type === "success"
-        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-        : "bg-red-500/10 border-red-500/30 text-red-400"
+        ? "bg-emerald-500/10 border-emerald-500/30 text-success"
+        : "bg-red-500/10 border-red-500/30 text-error"
     }`}>
       {type === "success" ? <Check className="w-4 h-4" /> : <RefreshCw className="w-4 h-4 animate-spin" />}
       {message}
@@ -112,7 +112,7 @@ function FeaturedPostsTab({ allPosts, featuredResearchIds, featuredInsightIds, o
     <div className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h3 className="text-base font-bold text-white">{label}</h3>
+          <h3 className="text-base font-bold text-content-primary">{label}</h3>
           <p className="text-xs text-content-muted mt-1">{description}</p>
           <p className="text-[10px] text-brand mt-1">{selected.length}/{max} selected</p>
         </div>
@@ -161,12 +161,12 @@ function FeaturedPostsTab({ allPosts, featuredResearchIds, featuredInsightIds, o
               onClick={() => toggle(selected, setSelected, post.id, max)}
               className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all border ${
                 isSelected
-                  ? "bg-brand/10 border-brand/30 text-white"
+                  ? "bg-brand/10 border-brand/30 text-content-primary"
                   : "bg-surface-muted border-border-subtle text-content-secondary hover:bg-accent hover:text-content-primary"
               } ${!isSelected && selected.length >= max ? "opacity-30 cursor-not-allowed" : ""}`}
             >
               <div className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-md border flex items-center justify-center transition-all ${isSelected ? "bg-primary border-brand" : "border-slate-600"}`}>
-                {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
+                {isSelected && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold truncate leading-snug">{post.title}</p>
@@ -187,8 +187,8 @@ function FeaturedPostsTab({ allPosts, featuredResearchIds, featuredInsightIds, o
   return (
     <div className="space-y-6">
       <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex items-start gap-3">
-        <Star className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
-        <p className="text-xs text-amber-300">
+        <Star className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" />
+        <p className="text-xs text-warning">
           Select up to <strong>3 posts</strong> per section to feature on the homepage. Use the arrows to reorder them. Changes apply immediately when you save.
         </p>
       </div>
@@ -251,7 +251,7 @@ function HeroStatsTab({ initialStats, onSave }: {
       <div className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-base font-bold text-white">Hero Stat Cards</h3>
+            <h3 className="text-base font-bold text-content-primary">Hero Stat Cards</h3>
             <p className="text-xs text-content-muted mt-1">The 4 numbers shown at the bottom of the hero section</p>
           </div>
           <div className="flex gap-2">
@@ -268,7 +268,7 @@ function HeroStatsTab({ initialStats, onSave }: {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {stats.filter(s => s.enabled).map(stat => (
             <div key={stat.id + '-preview'} className="bg-surface border border-border rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-white">{stat.title}</p>
+              <p className="text-2xl font-bold text-content-primary">{stat.title}</p>
               <p className="text-xs text-content-secondary mt-1">{stat.subtitle}</p>
             </div>
           ))}
@@ -282,7 +282,7 @@ function HeroStatsTab({ initialStats, onSave }: {
               <input
                 value={stat.title}
                 onChange={e => update(stat.id, "title", e.target.value)}
-                className="flex-1 bg-transparent text-white text-sm font-bold focus:outline-none border-b border-transparent focus:border-brand transition-all"
+                className="flex-1 bg-transparent text-content-primary text-sm font-bold focus:outline-none border-b border-transparent focus:border-brand transition-all"
                 placeholder="Value (e.g. 10+)"
               />
               <input
@@ -336,7 +336,7 @@ function TrackersTab({ initialTrackers, onSave }: {
       <div className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-base font-bold text-white">Sector Intelligence Trackers</h3>
+            <h3 className="text-base font-bold text-content-primary">Sector Intelligence Trackers</h3>
             <p className="text-xs text-content-muted mt-1">The tracker cards shown on the homepage</p>
           </div>
           <div className="flex gap-2">
@@ -366,7 +366,7 @@ function TrackersTab({ initialTrackers, onSave }: {
                 <input
                   value={tracker.title}
                   onChange={e => update(tracker.id, "title", e.target.value)}
-                  className="w-full bg-transparent text-white text-sm font-bold focus:outline-none border-b border-transparent focus:border-brand transition-all"
+                  className="w-full bg-transparent text-content-primary text-sm font-bold focus:outline-none border-b border-transparent focus:border-brand transition-all"
                   placeholder="Sector name"
                 />
               </div>
@@ -389,7 +389,7 @@ function TrackersTab({ initialTrackers, onSave }: {
               <div className="col-span-1 flex items-center gap-1">
                 <button
                   onClick={() => update(tracker.id, "enabled", !tracker.enabled)}
-                  className={`p-1.5 rounded-lg transition-all ${tracker.enabled ? "text-emerald-400 bg-emerald-500/10" : "text-content-muted bg-surface-muted"}`}
+                  className={`p-1.5 rounded-lg transition-all ${tracker.enabled ? "text-success bg-emerald-500/10" : "text-content-muted bg-surface-muted"}`}
                 >
                   {tracker.enabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                 </button>
@@ -440,8 +440,8 @@ function SectionsTab({ sectionConfigs, onToggle }: {
   return (
     <div className="space-y-4">
       <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex items-start gap-3">
-        <Settings2 className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
-        <p className="text-xs text-amber-300">
+        <Settings2 className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" />
+        <p className="text-xs text-warning">
           Toggle sections on/off to control what appears on your homepage. Changes are applied immediately.
         </p>
       </div>
@@ -452,7 +452,7 @@ function SectionsTab({ sectionConfigs, onToggle }: {
           return (
             <div key={section.key} className="bg-surface border border-border rounded-2xl p-5 flex items-center justify-between gap-4 shadow-xl">
               <div>
-                <p className="text-sm font-bold text-white">{section.label}</p>
+                <p className="text-sm font-bold text-content-primary">{section.label}</p>
                 <p className="text-xs text-content-muted mt-0.5">{section.description}</p>
               </div>
               <button
@@ -461,7 +461,7 @@ function SectionsTab({ sectionConfigs, onToggle }: {
                 className={`relative flex-shrink-0 w-12 h-6 rounded-full transition-all duration-300 ${enabled ? "bg-primary" : "bg-surface-muted"}`}
               >
                 {isSaving
-                  ? <Loader2 className="w-3.5 h-3.5 absolute inset-0 m-auto animate-spin text-white" />
+                  ? <Loader2 className="w-3.5 h-3.5 absolute inset-0 m-auto animate-spin text-primary-foreground" />
                   : <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-all duration-300 ${enabled ? "left-6" : "left-0.5"}`} />
                 }
               </button>
@@ -516,12 +516,12 @@ export default function SettingsClient(props: Props) {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="relative overflow-hidden bg-brand-navy rounded-3xl p-8 md:p-10 shadow-xl border border-border-subtle">
+      <div className="relative overflow-hidden bg-surface rounded-2xl p-6 md:p-7 shadow-sm border border-border">
         <HeroBackground />
         <div className="relative z-10">
-          <span className="section-label text-teal-400">Platform Control</span>
-          <h1 className="text-4xl font-extrabold text-white mt-2 leading-tight">Settings</h1>
-          <p className="text-slate-300 mt-2 max-w-xl">
+          <span className="section-label text-brand">Platform Control</span>
+          <h1 className="text-3xl font-bold text-content-primary mt-2 leading-tight">Settings</h1>
+          <p className="text-content-secondary mt-2 max-w-xl">
             Control your homepage content, featured posts, stats, and section visibility.
           </p>
         </div>
