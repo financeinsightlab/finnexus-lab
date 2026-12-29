@@ -9,6 +9,7 @@ const workflows:Workflow[]=[
  {title:'Budget variance',purpose:'Compare actuals with budget and investigate category variances.',roles:['budget']},
  {title:'Driver-based financial scenarios',purpose:'Project P&L and cash under a shared opening position and explicit assumptions.',roles:['plan_opening','plan_drivers']},
  {title:'Returns, RTO and recovery claims',purpose:'Review dated supplied refund and recovery amounts, overdue cases and return shipping cost. No automated claim filing.',roles:['returns_claims']},
+ {title:'Intercompany reciprocal reconciliation',purpose:'Review paired group entity balances and source FX for possible elimination; no automatic posting.',roles:['intercompany']},
  {title:'Marketplace profitability',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
  {title:'Three-way payout reconciliation',purpose:'Match expected balances to actual signed settlement lines and optionally bank transfers.',roles:['expected_settlement','settlement_transactions'],optional:['bank_payout']},
  {title:'Campaign attribution',purpose:'Allocate order revenue using supplied campaign weights; compare independent spend.',roles:['orders','attribution','marketing_spend']},
