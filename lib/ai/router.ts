@@ -2,6 +2,7 @@
 
 import 'server-only';
 import { prisma } from '@/lib/prisma';
+import { readProviderPool } from './provider-pool';
 import type { AITaskId, AITaskRouteConfig, AIProviderId } from './types';
 
 function preferredCredential(config:unknown):string|undefined {
@@ -87,6 +88,7 @@ export class AIRouter {
           primaryProvider: dbRoute.primaryProvider as AIProviderId,
           primaryModel: dbRoute.primaryModel,
           preferredCredentialId: preferredCredential(dbRoute.config),
+          providerPool: readProviderPool(dbRoute.config),
           fallbackProvider: (dbRoute.fallbackProvider as AIProviderId) || null,
           fallbackModel: dbRoute.fallbackModel || null,
           enabled: dbRoute.enabled,
@@ -112,6 +114,7 @@ export class AIRouter {
           primaryProvider: r.primaryProvider as AIProviderId,
           primaryModel: r.primaryModel,
           preferredCredentialId: preferredCredential(r.config),
+          providerPool: readProviderPool(r.config),
           fallbackProvider: (r.fallbackProvider as AIProviderId) || null,
           fallbackModel: r.fallbackModel || null,
           enabled: r.enabled,
@@ -133,6 +136,9 @@ export class AIRouter {
   ): Promise<AITaskRouteConfig> {
     const defaultRoute = DEFAULT_ROUTES[taskKey] || DEFAULT_ROUTES['ask-kunwar'];
 
+    const previous = updates.providerPool !== undefined ? await prisma.aITaskRoute.findUnique({where:{taskKey},select:{config:true}}) : null;
+    const oldConfig=previous?.config;
+    const poolConfig=updates.providerPool===undefined?undefined:{...(oldConfig&&typeof oldConfig==='object'&&!Array.isArray(oldConfig)?oldConfig:{}),providerPool:updates.providerPool.map(p=>({provider:p.provider,model:p.model,requestsPerMinute:p.requestsPerMinute,requestsPerDay:p.requestsPerDay}))};
     const upserted = await prisma.aITaskRoute.upsert({
       where: { taskKey },
       create: {
@@ -146,6 +152,7 @@ export class AIRouter {
         enabled: updates.enabled !== undefined ? updates.enabled : defaultRoute.enabled,
         temperature: updates.temperature ?? defaultRoute.temperature,
         maxTokens: updates.maxTokens ?? defaultRoute.maxTokens,
+        ...(poolConfig ? {config:poolConfig} : {}),
       },
       update: {
         ...(updates.primaryProvider ? { primaryProvider: updates.primaryProvider } : {}),
@@ -155,6 +162,7 @@ export class AIRouter {
         ...(updates.enabled !== undefined ? { enabled: updates.enabled } : {}),
         ...(updates.temperature !== undefined ? { temperature: updates.temperature } : {}),
         ...(updates.maxTokens !== undefined ? { maxTokens: updates.maxTokens } : {}),
+        ...(poolConfig ? {config:poolConfig} : {}),
       },
     });
 
@@ -165,6 +173,7 @@ export class AIRouter {
       primaryProvider: upserted.primaryProvider as AIProviderId,
       primaryModel: upserted.primaryModel,
       preferredCredentialId: preferredCredential(upserted.config),
+      providerPool: readProviderPool(upserted.config),
       fallbackProvider: (upserted.fallbackProvider as AIProviderId) || null,
       fallbackModel: upserted.fallbackModel || null,
       enabled: upserted.enabled,

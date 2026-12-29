@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { aiProviderRegistry } from './provider-registry';
 import { aiCredentialManager } from './credential-manager';
 import { aiRouter } from './router';
+import { rankAvailableProviders, type AIProviderPoolEntry, type PoolUsage } from './provider-pool';
 import type {
   AITaskId,
   AIChatMessage,
@@ -83,6 +84,10 @@ class CentralAIGateway {
       temperature: options.temperature ?? route.temperature,
       maxTokens: options.maxTokens ?? route.maxTokens,
     };
+
+    if (route.providerPool?.length) {
+      return this.chatWithApprovedPool(task,messages,mergedOptions,route.providerPool);
+    }
 
     let primaryError: unknown = null;
     let primaryCredentialId: string | undefined;
@@ -191,6 +196,79 @@ class CentralAIGateway {
     });
 
     throw new AIGatewayError(finalErrMessage, 'ALL_PROVIDERS_FAILED', primaryError);
+  }
+
+  /**
+   * Explicitly selected providers only. Reserve a provider-wide usage slot before
+   * sending a request. Serializable DB transaction prevents two simultaneous
+   * pool dispatches from exceeding the same local cap. Provider quotas still
+   * govern actual account/project/token access; never rotate keys to evade them.
+   */
+  private async chatWithApprovedPool(task:AITaskId,messages:AIChatMessage[],options:AICompletionOptions,pool:AIProviderPoolEntry[]):Promise<AICompletionResponse>{
+    const excluded=new Set<AIProviderId>();
+    let lastError:unknown;
+    for(let attempt=0;attempt<2&&!options.signal?.aborted;attempt++){
+      let reservation:{id:string;entry:AIProviderPoolEntry}|null=null;
+      for(let retry=0;retry<2&&!reservation;retry++){
+        try{
+          reservation=await prisma.$transaction(async tx=>{
+            const now=new Date(),minute=new Date(now.getTime()-60_000),day=new Date(now);
+            day.setUTCHours(0,0,0,0);
+            const candidates=pool.filter(p=>!excluded.has(p.provider));
+            const usage:PoolUsage[]=[];
+            for(const entry of candidates){
+              const provider=await tx.aIProviderConfig.findUnique({where:{provider:entry.provider},select:{enabled:true,credentials:{where:{enabled:true,status:{in:['ACTIVE','RATE_LIMITED']},lastTestedAt:{not:null},OR:[{cooldownUntil:null},{cooldownUntil:{lte:now}}]},select:{id:true},take:1}}});
+              if(!provider?.enabled||!provider.credentials.length){excluded.add(entry.provider);continue;}
+              const minuteCount=await tx.aIUsageLog.count({where:{provider:entry.provider,createdAt:{gte:minute}}});
+              const dayCount=await tx.aIUsageLog.count({where:{provider:entry.provider,createdAt:{gte:day}}});
+              const previous=await tx.aIUsageLog.findFirst({where:{provider:entry.provider},orderBy:{createdAt:'desc'},select:{createdAt:true}});
+              const limited=await tx.aIUsageLog.findFirst({where:{provider:entry.provider,errorCategory:'RATE_LIMIT',createdAt:{gte:minute}},orderBy:{createdAt:'desc'},select:{createdAt:true}});
+              usage.push({provider:entry.provider,minuteCount,dayCount,lastUsedAt:previous?.createdAt.getTime()??0,cooldownUntil:limited?limited.createdAt.getTime()+60_000:undefined});
+            }
+            const entry=rankAvailableProviders(candidates.filter(p=>!excluded.has(p.provider)),usage,now.getTime())[0];
+            if(!entry)return null;
+            const slot=await tx.aIUsageLog.create({data:{task,provider:entry.provider,model:entry.model,status:'IN_FLIGHT',latencyMs:0,fallbackUsed:attempt>0},select:{id:true}});
+            return {id:slot.id,entry};
+          },{isolationLevel:'Serializable'});
+          if(!reservation)break;
+        }catch(error){
+          // A concurrent reservation conflict may be retried once, but database failure fails closed.
+          if(retry===1)throw new AIGatewayError('Provider pool usage could not be reserved. Try again later.','RATE_LIMIT',error);
+        }
+      }
+      if(!reservation)break;
+      const {id,entry}=reservation;
+      excluded.add(entry.provider);
+      const adapter=aiProviderRegistry.get(entry.provider);
+      const cred=await aiCredentialManager.selectCredential(entry.provider,undefined,true);
+      // Pool dispatch requires an explicitly enabled, tested DB credential, never an environment bootstrap.
+      if(!adapter||!cred||cred.id.startsWith('env-')){
+        await prisma.aIUsageLog.update({where:{id},data:{status:'ERROR',errorCategory:'NO_CREDENTIALS',errorMessage:'No enabled tested credential'}});
+        continue;
+      }
+      if(options.signal?.aborted){
+        await prisma.aIUsageLog.update({where:{id},data:{status:'ERROR',errorCategory:'TIMEOUT',errorMessage:'Request cancelled before dispatch'}});
+        break;
+      }
+      let result:AICompletionResponse;
+      try{
+        result=await adapter.chatCompletion(messages,{...options,model:entry.model},cred);
+      }catch(error){
+        const message=(error instanceof Error?error.message:String(error)).replaceAll(cred.apiKey,'[redacted]');
+        lastError=new Error(message);
+        await aiCredentialManager.recordUsage(cred.id,false,message);
+        const errorCategory=/429|rate limit|quota/i.test(message)?'RATE_LIMIT':'PROVIDER_FAILURE';
+        await prisma.aIUsageLog.update({where:{id},data:{credentialId:cred.id,status:'ERROR',errorCategory,errorMessage:message.slice(0,200)}}).catch(()=>undefined);
+        if(!isEligibleForFallback(lastError))break;
+        continue;
+      }
+      // Never dispatch a second inference because post-success telemetry failed.
+      result.fallbackUsed=attempt>0;
+      await aiCredentialManager.recordUsage(cred.id,true);
+      await prisma.aIUsageLog.update({where:{id},data:{credentialId:cred.id,status:'SUCCESS',latencyMs:result.latencyMs,promptTokens:result.usage?.promptTokens,completionTokens:result.usage?.completionTokens,totalTokens:result.usage?.totalTokens,fallbackUsed:attempt>0}}).catch(()=>undefined);
+      return result;
+    }
+    throw new AIGatewayError('Configured AI providers are unavailable or at their local quota. Try later.','ALL_PROVIDERS_FAILED',lastError);
   }
 
   /**

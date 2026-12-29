@@ -63,13 +63,16 @@ export function inventoryReport(source:string){
   }).sort((a,b)=>b.shortfall-a.shortfall);
   return {rows,totalValue:rows.reduce((s,r)=>s+r.stockValue,0),shortages:rows.filter(r=>r.shortfall>0).length,noSales:rows.filter(r=>r.sold===0).length};
 }
-export function customerReport(source:string){
-  const seen=new Set<string>();const rows=table(source,CUSTOMER_COLUMNS,'Customers').map(r=>{
+function validatedCustomerOrders(source:string){
+  const seen=new Set<string>();return table(source,CUSTOMER_COLUMNS,'Customers').map(r=>{
     const id=need(r.order_id,'Order ID');duplicate(seen,id);
     const net=parseMoney(r.net_sales,'Net sales'),contribution=parseMoney(r.contribution,'Contribution',true);
     if(contribution>net)throw new InputError(id+': contribution exceeds supplied net sales.');
     return {id,customer:need(r.customer_id,'Customer ID'),date:date(r.date,'Order date'),net,contribution,acquisition:parseMoney(r.acquisition_cost,'Acquisition cost')};
   }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+export function customerReport(source:string){
+  const rows=validatedCustomerOrders(source);
   const groups=new Map<string,{customer:string;first:string;last:string;orders:number;net:number;contribution:number;acquisition:number}>();
   for(const r of rows){const g=groups.get(r.customer)??{customer:r.customer,first:r.date,last:r.date,orders:0,net:0,contribution:0,acquisition:0};g.last=r.date;g.orders++;g.net+=r.net;g.contribution+=r.contribution;g.acquisition+=r.acquisition;groups.set(r.customer,g);}
   const customers=[...groups.values()].sort((a,b)=>b.contribution-a.contribution);
@@ -77,6 +80,41 @@ export function customerReport(source:string){
   for(const g of customers){const m=g.first.slice(0,7),c=cohorts.get(m)??{month:m,customers:0,repeat:0,net:0,contribution:0,acquisition:0};c.customers++;if(g.orders>1)c.repeat++;c.net+=g.net;c.contribution+=g.contribution;c.acquisition+=g.acquisition;cohorts.set(m,c);}
   const totalNet=customers.reduce((s,r)=>s+r.net,0),totalContribution=customers.reduce((s,r)=>s+r.contribution,0),repeat=customers.filter(r=>r.orders>1).length;
   return {customers,cohorts:[...cohorts.values()].sort((a,b)=>a.month.localeCompare(b.month)),totalNet,totalContribution,repeat};
+}
+
+// Observed acquisition cohorts, retention and payback. The supplied dataset may
+// not contain first-ever customer orders; this never extrapolates lifetime value.
+export function customerRetentionReport(source:string,asOf:string){
+  date(asOf,'As-of date');
+  const rows=validatedCustomerOrders(source).filter(r=>r.date<=asOf);
+  const monthNumber=(s:string)=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1;
+  const endMonth=monthNumber(asOf);
+  const groups=new Map<string,typeof rows>();
+  for(const row of rows){const list=groups.get(row.customer)??[];list.push(row);groups.set(row.customer,list);}
+  const customers=[...groups].map(([id,list])=>{
+    const first=list[0].date,last=list.at(-1)!.date;
+    const net=list.reduce((a,r)=>a+r.net,0),contribution=list.reduce((a,r)=>a+r.contribution,0),acquisition=list.reduce((a,r)=>a+r.acquisition,0);
+    const recencyDays=Math.round((Date.parse(asOf)-Date.parse(last))/86400000);
+    const segment=recencyDays<=30?(list.length>1?'Active repeat':'Recent first-time'):recencyDays<=90?'Needs re-engagement':'Dormant';
+    const monthly=new Map<number,number>();
+    for(const row of list){const m=monthNumber(row.date);monthly.set(m,(monthly.get(m)??0)+row.contribution);}
+    // Use cumulative contribution less the actual reported acquisition cost.
+    // "Payback" means nonnegative accumulated amount after all reported acquisition costs to date, not guaranteed future recovery.
+    let cumulative=-acquisition,paybackMonths:number|null=null;
+    if(acquisition>0){for(const [m,value] of monthly){cumulative+=value;if(paybackMonths===null&&cumulative>=0)paybackMonths=m-monthNumber(first);}}
+    return {id,first,last,recencyDays,orders:list.length,net,contribution,acquisition,segment,paybackMonths,activeMonths:new Set(list.map(r=>monthNumber(r.date)))};
+  });
+  const cohorts=new Map<string,typeof customers>();
+  for(const c of customers){const key=c.first.slice(0,7);const list=cohorts.get(key)??[];list.push(c);cohorts.set(key,list);}
+  const retention=[...cohorts].sort(([a],[b])=>a.localeCompare(b)).flatMap(([key,list])=>{
+    const firstMonth=monthNumber(key),maxAge=Math.min(23,endMonth-firstMonth);
+    return Array.from({length:maxAge+1},(_,age)=>{
+      const active=list.filter(c=>c.activeMonths.has(firstMonth+age)).length;
+      return {cohort:key,monthAge:age,customers:list.length,active,percent:100*active/list.length,partial:firstMonth+age===endMonth&&new Date(Date.parse(asOf)+86400000).toISOString().slice(0,7)===asOf.slice(0,7)};
+    });
+  });
+  const purchased=customers.filter(c=>c.acquisition>0);
+  return {customers:customers.map(c=>({id:c.id,first:c.first,last:c.last,recencyDays:c.recencyDays,orders:c.orders,net:c.net,contribution:c.contribution,acquisition:c.acquisition,segment:c.segment,paybackMonths:c.paybackMonths})),retention,observedNet:customers.reduce((a,c)=>a+c.net,0),observedContribution:customers.reduce((a,c)=>a+c.contribution,0),acquiredWithCost:purchased.length,averageReportedCAC:purchased.length?purchased.reduce((a,c)=>a+c.acquisition,0)/purchased.length:null,paybackObserved:purchased.filter(c=>c.paybackMonths!==null).length};
 }
 export type PricingInputs={price:string;unitCost:string;shipping:string;adCost:string;other:string;feePct:string;targetPct:string};
 export function priceScenario(inputs:PricingInputs){

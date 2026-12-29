@@ -1,6 +1,7 @@
 // lib/ai/types.ts — Central AI Gateway Types and Contracts
 
 import type { AIProviderId } from './provider-catalog';
+import type { AIProviderPoolEntry } from './provider-pool';
 export type { AIProviderId } from './provider-catalog';
 
 export type AITaskId =
@@ -72,6 +73,8 @@ export interface AITaskRouteConfig {
   description?: string;
   primaryProvider: AIProviderId;
   preferredCredentialId?: string;
+  /** Explicit admin-approved provider/model pool. Empty retains fixed primary/fallback routing. */
+  providerPool?: AIProviderPoolEntry[];
   primaryModel: string;
   fallbackProvider?: AIProviderId | null;
   fallbackModel?: string | null;

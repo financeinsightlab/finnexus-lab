@@ -109,7 +109,7 @@ function parseNumberedItems(block: string) {
   const parsed: ParsedQuizItem[] = [];
   let current: ParsedQuizItem | null = null;
 
-  for (const line of block.split('\n')) {
+  for (const line of block.split(/\r?\n/)) {
     const match = NUMBERED_START.exec(line);
     if (match) {
       if (current) parsed.push(current);
@@ -126,7 +126,7 @@ function parseNumberedItems(block: string) {
 }
 
 function quizSections(markdown: string) {
-  const lines = markdown.split('\n');
+  const lines = markdown.split(/\r?\n/);
   const quizIndex = lines.findIndex((line) => /^##\s*❓\s*Quiz\b/i.test(line.trim()));
   if (quizIndex < 0) return null;
 
@@ -157,7 +157,7 @@ function quizSections(markdown: string) {
 }
 
 function extractChoices(question: string) {
-  const lines = question.split('\n');
+  const lines = question.split(/\r?\n/);
   const choices: Choice[] = [];
   const promptLines: string[] = [];
   let current: Choice | null = null;

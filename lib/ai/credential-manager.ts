@@ -160,12 +160,12 @@ class AICredentialManager {
   /**
    * Intelligent credential selection for active inference
    */
-  async selectCredential(providerId: AIProviderId, preferredCredentialId?:string): Promise<AICredentialDecrypted | null> {
+  async selectCredential(providerId: AIProviderId, preferredCredentialId?:string, testedDatabaseOnly=false): Promise<AICredentialDecrypted | null> {
     const config = await prisma.aIProviderConfig.findUnique({
       where: { provider: providerId },
       include: {
         credentials: {
-          where: { enabled: true, status: { notIn: ['FAILED','DISABLED','DEGRADED'] } },
+          where: { enabled: true, status: { notIn: ['FAILED','DISABLED','DEGRADED'] }, ...(testedDatabaseOnly?{lastTestedAt:{not:null}}:{}) },
           orderBy: [
             { priority: 'asc' },
             { totalErrors: 'asc' },
@@ -219,6 +219,8 @@ class AICredentialManager {
         }
       }
     }
+
+    if(testedDatabaseOnly)return null;
 
     // Fallback: Check environment variable bootstrap if DB has no active credentials
     const envKey = config?.enabled === false ? undefined : providerId === 'gemini' ? process.env.GEMINI_API_KEY : providerId === 'groq' ? process.env.GROQ_API_KEY : undefined;

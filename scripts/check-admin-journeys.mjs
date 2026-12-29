@@ -164,7 +164,7 @@ try {
   // Tiptap uses immediatelyRender:false; its real editable element proves the CMS client has hydrated.
   await page.locator('.tiptap.ProseMirror[contenteditable="true"]').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Open content settings'}).click();
-  await page.getByRole('button',{name:'Close content settings'}).waitFor({state:'visible'});
+  await page.locator('button[aria-controls="cms-settings-panel"][aria-expanded="true"]').waitFor({state:'visible'});
   const settings=page.locator('#cms-settings-panel');
   await settings.waitFor({state:'visible'});
   await page.waitForFunction(()=>{const e=document.querySelector('#cms-settings-panel');if(!e)return false;const b=e.getBoundingClientRect();return e.scrollHeight>e.clientHeight&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));});

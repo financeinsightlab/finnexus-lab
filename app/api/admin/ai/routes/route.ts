@@ -5,6 +5,7 @@ import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { aiRouter } from '@/lib/ai/router';
 import { prisma } from '@/lib/prisma';
 import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
+import { validateProviderPool } from '@/lib/ai/provider-pool';
 import type { AITaskId } from '@/lib/ai/types';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { taskKey, primaryProvider, primaryModel, fallbackProvider, fallbackModel, temperature, maxTokens, enabled } = body;
+    const providerPool=body.providerPool===undefined?undefined:validateProviderPool(body.providerPool);
+    if(providerPool===null) return NextResponse.json({error:'Select distinct approved providers with a model and positive minute/day request caps.'},{status:400});
 
     if (!['ask-kunwar','company-intelligence','placement','research','learning'].includes(taskKey) || !isAIProviderId(primaryProvider) || !isSafeModelName(primaryModel) || (fallbackProvider && (!isAIProviderId(fallbackProvider) || fallbackProvider === primaryProvider || !isSafeModelName(fallbackModel))) || (typeof temperature !== 'number' || temperature < 0 || temperature > 2) || !Number.isInteger(maxTokens) || maxTokens < 32 || maxTokens > 8192 || typeof enabled !== 'boolean') {
       return NextResponse.json({ error: 'Select valid provider/model pairs, a different fallback provider, and valid request limits.' }, { status: 400 });
@@ -46,6 +49,7 @@ export async function POST(req: NextRequest) {
       temperature,
       maxTokens,
       enabled,
+      ...(providerPool!==undefined?{providerPool}:{}),
     });
 
     await prisma.aIAdminAuditLog.create({
@@ -54,7 +58,7 @@ export async function POST(req: NextRequest) {
         action: 'UPDATE_ROUTE',
         entityType: 'ROUTE',
         entityId: taskKey,
-        details: { primaryProvider, primaryModel, fallbackProvider, fallbackModel },
+        details: { primaryProvider, primaryModel, fallbackProvider: fallbackProvider??null, fallbackModel: fallbackModel??null, ...(providerPool!==undefined?{providerPool:providerPool.map(p=>({provider:p.provider,model:p.model,requestsPerMinute:p.requestsPerMinute,requestsPerDay:p.requestsPerDay}))}: {}) },
       },
     });
 

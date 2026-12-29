@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { AI_PROVIDER_IDS, AI_PROVIDER_CATALOG, type AIProviderId } from '@/lib/ai/provider-catalog';
+import type { AIProviderPoolEntry } from '@/lib/ai/provider-pool';
 import {
   Cpu,
   ShieldCheck,
@@ -86,6 +87,7 @@ interface RouteItem {
   primaryModel: string;
   fallbackProvider?: AIProviderId | null;
   fallbackModel?: string | null;
+  providerPool?: AIProviderPoolEntry[];
   enabled: boolean;
   temperature: number;
   maxTokens: number;
@@ -889,6 +891,19 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                   </div>
                 </div>
 
+                <fieldset className="rounded-xl border border-border/60 p-4 space-y-3">
+                  <legend className="px-2 text-sm font-bold text-content-primary">Balanced provider pool (optional)</legend>
+                  <p className="text-xs text-content-secondary">Select only providers and models you authorize for this task, with verified account/model access and a free-tier or explicitly approved budget. Requests rotate among eligible providers by recent usage; one provider is tried at a time, with a bounded fallback. Leave all unchecked for the fixed primary/fallback above. Provider account, project, and token quotas still apply; adding more keys does not bypass them. Do not select an unauthorized or billed provider.</p>
+                  {AI_PROVIDER_IDS.map(provider=>{
+                    const pool=route.providerPool??[], selected=pool.find(p=>p.provider===provider);
+                    const updatePool=(next:AIProviderPoolEntry[])=>setRoutes(prev=>prev.map(r=>r.taskKey===route.taskKey?{...r,providerPool:next}:r));
+                    const patch=(change:Partial<AIProviderPoolEntry>)=>updatePool(pool.map(p=>p.provider===provider?{...p,...change}:p));
+                    return <div key={provider} className="rounded-lg border border-border/50 p-3 space-y-2">
+                      <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={Boolean(selected)} onChange={e=>updatePool(e.target.checked?[...pool,{provider,model:AI_PROVIDER_CATALOG[provider].defaultModel,requestsPerMinute:2,requestsPerDay:20}]:pool.filter(p=>p.provider!==provider))}/>{AI_PROVIDER_CATALOG[provider].name}</label>
+                      {selected&&<div className="grid gap-2 sm:grid-cols-3 text-xs"><label>Approved model<input className="mt-1 w-full rounded border border-border bg-secondary p-2" value={selected.model} onChange={e=>patch({model:e.target.value})}/></label><label>Requests / minute cap<input type="number" min={1} max={60} className="mt-1 w-full rounded border border-border bg-secondary p-2" value={selected.requestsPerMinute} onChange={e=>patch({requestsPerMinute:Number(e.target.value)})}/></label><label>Requests / UTC day cap<input type="number" min={1} max={10000} className="mt-1 w-full rounded border border-border bg-secondary p-2" value={selected.requestsPerDay} onChange={e=>patch({requestsPerDay:Number(e.target.value)})}/></label></div>}
+                    </div>;
+                  })}
+                </fieldset>
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={() => handleSaveRoute(route)}
