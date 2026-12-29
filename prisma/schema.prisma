@@ -70,6 +70,8 @@ model User {
   businessDashboardLayouts BusinessDashboardLayout[]
   businessReportSchedules BusinessReportSchedule[]
   businessReportNotes BusinessReportNote[]
+  businessReportReviewsSubmitted BusinessReportReview[] @relation("ReportReviewSubmitter")
+  businessReportReviewEvents BusinessReportReviewEvent[] @relation("ReportReviewActor")
   businessDatasets BusinessDataset[]
 }
 
@@ -1630,6 +1632,8 @@ model BusinessReportSnapshot {
   reports Json
   notes BusinessReportNote[]
   scheduleAlert BusinessReportScheduleAlert?
+  review BusinessReportReview?
+  reviewEvents BusinessReportReviewEvent[]
   createdAt DateTime @default(now())
   @@index([ownerId, orgId, createdAt])
   @@index([orgId, createdAt])
@@ -1765,4 +1769,30 @@ model BusinessReportScheduleAlert {
  status String
  createdAt DateTime @default(now())
  @@index([scheduleId, createdAt])
+}
+
+
+model BusinessReportReview {
+ snapshotId String @id
+ snapshot BusinessReportSnapshot @relation(fields:[snapshotId],references:[id],onDelete:Cascade)
+ status String @default("DRAFT")
+ revision Int @default(0)
+ submittedById String?
+ submittedBy User? @relation("ReportReviewSubmitter",fields:[submittedById],references:[id],onDelete:SetNull)
+ updatedAt DateTime @updatedAt
+}
+
+model BusinessReportReviewEvent {
+ id String @id @default(cuid())
+ snapshotId String
+ snapshot BusinessReportSnapshot @relation(fields:[snapshotId],references:[id],onDelete:Cascade)
+ revision Int
+ actorId String?
+ actor User? @relation("ReportReviewActor",fields:[actorId],references:[id],onDelete:SetNull)
+ actorRole String
+ action String
+ status String
+ reason String?
+ createdAt DateTime @default(now())
+ @@unique([snapshotId,revision])
 }

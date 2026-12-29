@@ -325,6 +325,18 @@ try {
   const deniedNote=await memberContext.request.get(base+'/api/business-solutions/report-notes?snapshot='+personalSummary);assert.equal(deniedNote.status(),404,'No access to personal report notes');
   const deniedWrite=await memberContext.request.post(base+'/api/business-solutions/report-notes',{headers:originHeaders,data:{snapshotId:personalSummary,kind:'COMMENT',body:'Unauthorized'}});assert.equal(deniedWrite.status(),404);
   result.checks.push('Shared review notes preserve report and personal tenant boundaries');
+  const approvalAPI=base+'/api/business-solutions/report-approval';
+  const personalApproval=await context.request.get(approvalAPI+'?snapshot='+personalSummary);assert.equal(personalApproval.status(),404,'Personal reports have no company approval workflow.');
+  const invalidRevision=await memberContext.request.post(approvalAPI,{headers:originHeaders,data:{snapshotId:teamSummary,expectedRevision:10,action:'submit'}});assert.equal(invalidRevision.status(),409);
+  async function openApproval(view){await view.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});await view.locator('[data-workbench-ready="true"]').waitFor();await view.getByRole('button',{name:'Open report history',exact:true}).click();const workspace= view.getByRole('combobox',{name:'Workspace',exact:true});await workspace.selectOption(org.id);const panel=view.getByRole('region',{name:'Company report approval workflow'});await panel.getByLabel('Company report for approval').selectOption(teamSummary);return panel;}
+  const memberApproval=await openApproval(memberPage);await memberApproval.getByRole('button',{name:'Submit for review'}).click();await memberApproval.getByText('Current review: Submitted for review',{exact:true}).waitFor();
+  const deniedApproval=await memberContext.request.post(approvalAPI,{headers:originHeaders,data:{snapshotId:teamSummary,expectedRevision:1,action:'approve'}});assert.equal(deniedApproval.status(),403,'Member cannot approve own or any report.');
+  const ownerApproval=await openApproval(page);await ownerApproval.getByLabel('Review reason or note (required for changes)').fill('Fixture source period review');await ownerApproval.getByRole('button',{name:'Request changes'}).click();await ownerApproval.getByText('Current review: Changes requested',{exact:true}).waitFor();
+  await memberApproval.getByRole('button',{name:'Refresh review status'}).click();await memberApproval.getByRole('button',{name:'Submit for review'}).click();await memberApproval.getByText('Current review: Submitted for review',{exact:true}).waitFor();
+  await ownerApproval.getByRole('button',{name:'Refresh review status'}).click();await ownerApproval.getByRole('button',{name:'Approve company report'}).click();await ownerApproval.getByText('Current review: Approved',{exact:true}).waitFor();
+  const reviewState=await prisma.businessReportReview.findUnique({where:{snapshotId:teamSummary}});assert.equal(reviewState.status,'APPROVED');assert.equal(reviewState.revision,4);assert.equal(await prisma.businessReportReviewEvent.count({where:{snapshotId:teamSummary}}),4);
+  const currentSnapshot=await prisma.businessReportSnapshot.findUnique({where:{id:teamSummary}});assert.deepEqual(currentSnapshot.reports,reportSummary.reports);
+  result.checks.push('Company report member submission, separate owner change request and approval, stale action rejected, private audit history and source summary unchanged');console.log('COMPANY_REPORT_APPROVAL_FIXTURE_OK');
   const scoped=await memberContext.request.get(base+'/api/business-solutions/report-history?org='+org.id);
   assert.equal(scoped.status(),200);
   assert.equal((await scoped.json()).snapshots.length,1,'Workspace member sees organization aggregate only.');
