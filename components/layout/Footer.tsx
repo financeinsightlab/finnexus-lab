@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import FloatingElement from '@/components/ui/FloatingElement';
 import {
   Building2,
   Shield,
@@ -8,7 +7,7 @@ import {
   Share2,
   MessageCircle,
   Video,
-  ChevronRight,
+  ChevronDown,
   CheckCircle,
 } from 'lucide-react';
 import { NAV_CLUSTERS } from '@/lib/navigation';
@@ -57,16 +56,16 @@ export default function Footer() {
       <div className="relative z-10">
         <div className="border-y border-border-subtle bg-gradient-to-r from-cinema-glow-blue/10 to-cinema-violet/10">
           <div className="wrap flex flex-col items-center justify-between gap-3 py-5 text-center md:flex-row md:text-left">
-            <span className="text-sm font-semibold">Finance research, analysis, and learning resources</span>
+            <span className="text-sm font-semibold">Business intelligence, research, and learning</span>
             <span className="text-xs text-content-secondary">Paid access is manually reviewed; see current terms before paying.</span>
           </div>
         </div>
 
-        <div className="wrap py-16">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="wrap py-10 md:py-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <div className="space-y-6">
-                <FloatingElement>
+                <>
                   <div className="flex items-center space-x-2">
                     <Building2 className="h-8 w-8 text-brand-teal" />
                     <div>
@@ -74,14 +73,13 @@ export default function Footer() {
                         <span className="text-brand-teal">Kunwar</span>
                         <span className="text-brand-gold">Analytics</span>
                       </Link>
-                      <p className="mt-1 text-xs uppercase tracking-widest text-content-muted">FINANCE RESEARCH &amp; LEARNING</p>
+                      <p className="mt-1 text-xs uppercase tracking-widest text-content-muted">FINANCIAL &amp; BUSINESS INTELLIGENCE</p>
                     </div>
                   </div>
-                </FloatingElement>
+                </>
 
                 <p className="leading-relaxed text-content-secondary">
-                  Explore public research, sector pages, prediction outcomes, study material, and
-                  interactive finance tools. Site content is general information, not personalized
+                  Business analytics, financial modelling, public research, market insights and learning tools in one place. Site content is general information, not personalized
                   investment advice.
                 </p>
 
@@ -119,90 +117,31 @@ export default function Footer() {
             </div>
 
             <div className="lg:col-span-8">
-              <div className="grid grid-cols-2 gap-8 md:grid-cols-3 xl:grid-cols-4">
-                <div>
-                  <h3 className="mb-6 flex items-center gap-2 text-sm uppercase tracking-widest text-content-muted">
-                    <Building2 className="h-4 w-4" /> ENQUIRY TOPICS
-                  </h3>
-                  <ul className="space-y-3">
-                    {enquiryTopics.map((item) => (
-                      <li key={item.name}>
-                        <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
-                          <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                          {item.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-8 border-t border-border pt-6">
-                    <h3 className="mb-4 flex items-center gap-2 text-xs uppercase tracking-widest text-content-muted">
-                      <span>⚖️</span> TRUST &amp; TRANSPARENCY
-                    </h3>
-                    <ul className="space-y-2.5">
-                      {transparencyTopics.map((item) => (
-                        <li key={item.name}>
-                          <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-xs text-content-secondary transition-colors hover:text-content-primary">
-                            <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                            {item.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FooterGroup title="Business & enquiries" icon={<Building2 className="h-4 w-4" />}>
+                  <FooterLinks items={enquiryTopics} />
+                </FooterGroup>
                 {exploreClusters.map((cluster) => (
-                  <div key={cluster.id}>
-                    <h3 className="mb-6 flex items-center gap-2 text-sm uppercase tracking-widest text-content-muted">
-                      <span className="text-base leading-none">{cluster.icon}</span>
-                      {cluster.label}
-                    </h3>
-                    <ul className="space-y-3">
-                      {cluster.items.map((item) => (
-                        <li key={`${cluster.id}-${item.href}`}>
-                          <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
-                            <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <FooterGroup key={cluster.id} title={cluster.label} icon={<span aria-hidden="true">{cluster.icon}</span>}>
+                    <FooterLinks items={cluster.items.map((item) => ({ name: item.label, href: item.href }))} />
+                  </FooterGroup>
                 ))}
-
-                <div>
-                  <h3 className="mb-6 flex items-center gap-2 text-sm uppercase tracking-widest text-content-muted">
-                    <Shield className="h-4 w-4" /> POLICIES
-                  </h3>
-                  <ul className="space-y-3">
-                    {policies.map((item) => (
-                      <li key={item.name}>
-                        <Link href={item.href} prefetch={false} className="group flex items-center gap-2 text-sm text-content-secondary transition-colors hover:text-content-primary">
-                          <ChevronRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                          {item.name}
-                        </Link>
-                      </li>
-                    ))}
+                <FooterGroup title="Trust & transparency" icon={<Shield className="h-4 w-4" />}>
+                  <FooterLinks items={transparencyTopics} />
+                </FooterGroup>
+                <FooterGroup title="Policies" icon={<Shield className="h-4 w-4" />}>
+                  <FooterLinks items={policies} />
+                </FooterGroup>
+                <FooterGroup title="Paid access & payment" icon={<CheckCircle className="h-4 w-4" />}>
+                  <ul className="space-y-2 text-sm text-content-secondary">
+                    {currentAvailability.map((item) => <li key={item}>{item}</li>)}
                   </ul>
-
-                  <div className="mt-8 border-t border-border pt-8">
-                    <h4 className="mb-4 text-xs uppercase tracking-widest text-content-muted">CURRENT PAID-ACCESS PROCESS</h4>
-                    <ul className="space-y-2">
-                      {currentAvailability.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-content-muted">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                </FooterGroup>
               </div>
             </div>
           </div>
 
-          <div className="mt-16 border-t border-border pt-10">
+          <div className="mt-8 border-t border-border pt-6">
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
               <div className="text-sm text-content-muted">© {currentYear} Kunwar Analytics. For enquiries: <a className="underline hover:text-content-primary" href="mailto:kunwaranalytics@gmail.com">kunwaranalytics@gmail.com</a></div>
               <div className="flex items-center gap-2 text-xs text-content-muted">
@@ -217,5 +156,29 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterGroup({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <details className="group self-start rounded-xl border border-border-subtle bg-surface/70">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-content-primary [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 text-brand">{icon}</span>
+        <span className="min-w-0 flex-1">{title}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-content-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="border-t border-border-subtle px-4 py-3">{children}</div>
+    </details>
+  );
+}
+function FooterLinks({ items }: { items: { name: string; href: string }[] }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((item) => (
+        <li key={item.href}>
+          <Link href={item.href} prefetch={false} className="block rounded text-sm leading-relaxed text-content-secondary hover:text-brand hover:underline">{item.name}</Link>
+        </li>
+      ))}
+    </ul>
   );
 }
