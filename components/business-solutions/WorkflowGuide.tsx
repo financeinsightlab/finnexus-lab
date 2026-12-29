@@ -15,6 +15,7 @@ const workflows:Workflow[]=[
  {title:'Walk-forward forecast diagnostics',purpose:'Compare simple historical baselines using past-only observations and held-out error metrics.',roles:['forecast_history']},
  {title:'Receipt-date inventory lot aging',purpose:'Review explicit dated remaining stock lots, age bands and cost value without guessing FIFO.',roles:['inventory_aging']},
  {title:'Supplied peer benchmark comparison',purpose:'Compare anonymized comparable own/peer metrics with median and direction-aware percentile, no fabricated industry averages.',roles:['peer_benchmark']},
+ {title:'Planned versus actual order contribution',purpose:'Compare supplied order economics for matching channel, order ID, SKU and date. Review seven distinct contribution effects and source gaps.',roles:['orders','order_cost_plan']},
  {title:'GST source reconciliation',purpose:'Compare prepared expected and reported document amounts by exact period, document ID and type; review component differences without calculating tax rates or filing.',roles:['gst_expected','gst_reported']},
  {title:'Tally / accounting trial balance export review',purpose:'Prepare a flat ledger-wise closing balance file using the template, then compare debit and credit totals and review explicitly declared unusual sides.',roles:['trial_balance']},
  {title:'Marketplace profitability',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
