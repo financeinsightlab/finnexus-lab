@@ -95,7 +95,7 @@ export default function CollapsibleSidebar({
 
   // Sidebar width classes
   const sidebarWidth = isCollapsed ? "w-16" : "w-64"
-  const contentMargin = isCollapsed ? "lg:ml-16" : "lg:ml-64"
+  
 
   return (
     <>
@@ -121,9 +121,9 @@ export default function CollapsibleSidebar({
           ${isCollapsed ? 'sidebar-collapsed' : 'sidebar-expanded'}
         `}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Header with Toggle Button */}
-          <div className="px-6 py-8 flex items-center justify-between">
+          <div className={`shrink-0 flex items-center justify-between ${isCollapsed ? "px-3 py-5" : "px-5 py-5"}`}>
             <div className={`overflow-hidden transition-all duration-300 ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
               <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand mb-1 whitespace-nowrap">
                 Admin Portal
@@ -147,7 +147,7 @@ export default function CollapsibleSidebar({
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 space-y-1">
+          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections">
             {menuItems.map((item) => {
               const isLocked = item.adminOnly && userRole !== "ADMIN"
               
@@ -156,15 +156,15 @@ export default function CollapsibleSidebar({
                   <div 
                     key={item.href}
                     className={`
-                      flex items-center gap-3 px-4 py-3 rounded-xl 
+                      flex items-center gap-3 px-3 py-2.5 rounded-lg 
                       transition-all relative overflow-hidden group
-                      opacity-40 cursor-not-allowed bg-transparent
-                      ${isCollapsed ? 'justify-center' : ''}
+                      cursor-not-allowed bg-transparent
+                      ${isCollapsed ? 'justify-center !px-1 gap-0' : ''}
                     `}
                     title={isCollapsed ? `${item.label} (Locked)` : "LOCKED"}
                   >
                     <div className="absolute inset-y-2 left-0 w-1 bg-slate-600 rounded-full scale-y-0 transition-transform duration-200"></div>
-                    <item.icon className="w-5 h-5 opacity-50 flex-shrink-0 text-content-muted" />
+                    <item.icon className="w-5 h-5 flex-shrink-0 text-content-muted" />
                     
                     <span className={`
                       text-sm font-medium transition-all duration-300 text-content-muted
@@ -185,16 +185,16 @@ export default function CollapsibleSidebar({
                 key={item.href}
                 href={item.href} 
                 className={`
-                  flex items-center gap-3 px-4 py-3 rounded-xl 
+                  flex items-center gap-3 px-3 py-2.5 rounded-lg 
                   hover:bg-accent transition-all
                   text-content-muted hover:text-content-primary
                   group relative overflow-hidden
-                  ${isCollapsed ? 'justify-center' : ''}
+                  ${isCollapsed ? 'justify-center !px-1 gap-0' : ''}
                 `}
                 title={isCollapsed ? item.label : undefined}
               >
                 <div className="absolute inset-y-2 left-0 w-1 bg-primary rounded-full scale-y-0 group-hover:scale-y-100 transition-transform duration-200"></div>
-                <item.icon className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                <item.icon className="w-5 h-5 flex-shrink-0" />
                 
                 {/* Label - hidden when collapsed */}
                 <span className={`
@@ -214,11 +214,11 @@ export default function CollapsibleSidebar({
           </nav>
 
           {/* User Profile / Exit Control */}
-          <div className="p-4 border-t border-border-subtle">
+          <div className="shrink-0 p-2 border-t border-border-subtle bg-surface">
             <div className={`
-              flex items-center gap-3 px-4 py-4 mb-2 
+              flex items-center gap-3 px-2 py-3 mb-2 
               bg-surface-muted rounded-2xl border border-border-subtle
-              ${isCollapsed ? 'justify-center' : ''}
+              ${isCollapsed ? 'justify-center !px-1 gap-0' : ''}
             `}>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-primary-foreground shadow-lg flex-shrink-0">
                 {userInitial}
@@ -237,10 +237,10 @@ export default function CollapsibleSidebar({
             <Link 
               href="/"
               className={`
-                flex items-center gap-3 px-4 py-3 rounded-xl 
+                flex items-center gap-3 px-3 py-2.5 rounded-lg 
                 hover:bg-red-500/10 text-content-muted hover:text-error
                 transition-all font-medium text-sm group
-                ${isCollapsed ? 'justify-center' : ''}
+                ${isCollapsed ? 'justify-center !px-1 gap-0' : ''}
               `}
               title={isCollapsed ? "Back to Site" : undefined}
             >
@@ -277,7 +277,7 @@ export default function CollapsibleSidebar({
         ref={mobileSidebarRef}
         id="admin-mobile-sidebar"
         className={`
-          lg:hidden fixed top-16 bottom-0 left-0 w-64
+          lg:hidden fixed top-16 bottom-0 left-0 w-64 max-w-[85vw]
           bg-surface border-r border-border-subtle z-40
           transform transition-transform duration-300 ease-in-out
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -290,9 +290,9 @@ export default function CollapsibleSidebar({
         inert={!isMobileOpen}
         tabIndex={-1}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Mobile Header */}
-          <div className="flex items-center justify-between px-6 py-6">
+          <div className="shrink-0 flex items-center justify-between px-5 py-5">
             <div>
               <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand mb-1">
                 Admin Portal
@@ -310,16 +310,16 @@ export default function CollapsibleSidebar({
           </div>
 
           {/* Mobile Navigation */}
-          <nav className="flex-1 px-4 space-y-1">
+          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections">
             {menuItems.filter((item) => !item.adminOnly || userRole === "ADMIN").map((item) => (
               <Link 
                 key={item.href}
                 href={item.href} 
-                className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-accent transition-all text-content-muted hover:text-content-primary group relative overflow-hidden"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent transition-all text-content-muted hover:text-content-primary group relative overflow-hidden"
                 onClick={toggleMobileSidebar}
               >
                 <div className="absolute inset-y-2 left-0 w-1 bg-primary rounded-full scale-y-0 group-hover:scale-y-100 transition-transform duration-200"></div>
-                <item.icon className="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" />
+                <item.icon className="w-5 h-5 shrink-0" />
                 <span className="text-sm font-medium">{item.label}</span>
                 <ChevronRight className="ml-auto w-4 h-4 opacity-20 group-hover:opacity-60 transition-opacity" />
               </Link>
@@ -327,8 +327,8 @@ export default function CollapsibleSidebar({
           </nav>
 
           {/* Mobile User Profile */}
-          <div className="p-4 border-t border-border-subtle">
-            <div className="flex items-center gap-3 px-4 py-4 mb-2 bg-surface-muted rounded-2xl border border-border-subtle">
+          <div className="shrink-0 p-2 border-t border-border-subtle bg-surface">
+            <div className="flex items-center gap-3 px-2 py-3 mb-2 bg-surface-muted rounded-2xl border border-border-subtle">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-primary-foreground shadow-lg">
                 {userInitial}
               </div>
@@ -340,7 +340,7 @@ export default function CollapsibleSidebar({
             
             <Link 
               href="/"
-              className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 text-content-muted hover:text-error transition-all font-medium text-sm group"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-500/10 text-content-muted hover:text-error transition-all font-medium text-sm group"
               onClick={toggleMobileSidebar}
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
