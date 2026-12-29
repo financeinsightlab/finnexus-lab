@@ -147,7 +147,7 @@ export default function CollapsibleSidebar({
           </div>
 
           {/* Navigation */}
-          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ui-scroll-region px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections" data-lenis-prevent>
+          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ui-scroll-region px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections" tabIndex={0} data-lenis-prevent>
             {menuItems.map((item) => {
               const isLocked = item.adminOnly && userRole !== "ADMIN"
               
@@ -310,7 +310,7 @@ export default function CollapsibleSidebar({
           </div>
 
           {/* Mobile Navigation */}
-          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ui-scroll-region px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections" data-lenis-prevent>
+          <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ui-scroll-region px-2 pb-3 space-y-1 [scrollbar-width:thin]" aria-label="Admin sections" tabIndex={0} data-lenis-prevent>
             {menuItems.filter((item) => !item.adminOnly || userRole === "ADMIN").map((item) => (
               <Link 
                 key={item.href}

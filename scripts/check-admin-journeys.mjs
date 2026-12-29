@@ -43,7 +43,7 @@ try {
   for(let i=0;i<120;i++){try{const res=await fetch(base+'/auth/signin',{signal:AbortSignal.timeout(10000)});await res.body?.cancel();if(res.ok){ready=true;break}}catch{/* booting */}await wait(500);}
   assert.ok(ready,'Admin fixture app did not start');
   browser=await chromium.launch({headless:true});
-  const context=await browser.newContext({viewport:{width:1280,height:510},colorScheme:'light',reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width:1280,height:510},colorScheme:'light',reducedMotion:'no-preference'});
   await context.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort()});
   const page=await context.newPage();page.setDefaultTimeout(30000);
   const anon=await context.request.get(base+'/api/admin/ai/credentials');
@@ -80,7 +80,10 @@ try {
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.wheel(0,600);
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('nav[aria-label="Admin sections"]')).some(e=>e.getBoundingClientRect().width>0&&e.scrollTop>0));
-  result.checks.push('Authenticated desktop navigation scrolls'); console.log('ADMIN_FIXTURE_STEP desktop nav scroll passed');
+  const down=await desktopNav.evaluate(e=>e.scrollTop);
+  await page.mouse.wheel(0,-600);
+  await page.waitForFunction(previous=>Array.from(document.querySelectorAll('nav[aria-label="Admin sections"]')).some(e=>e.getBoundingClientRect().width>0&&e.scrollTop<previous),down);
+  result.checks.push('Authenticated desktop navigation scrolls both directions'); console.log('ADMIN_FIXTURE_STEP desktop nav scroll passed');
   // Test the actual theme toggle rather than spoofing the DOM.
   const dark=page.getByRole('button',{name:'Switch to dark mode'});
   if(await dark.count()){await dark.click();await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));}
@@ -94,13 +97,16 @@ try {
   const mobileBox=await mobileNav.boundingBox();
   await page.mouse.move(mobileBox.x+mobileBox.width/2,mobileBox.y+mobileBox.height/2); await page.mouse.wheel(0,500);
   await page.waitForFunction(()=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop>0);
-  result.checks.push('Authenticated mobile menu scrolls'); console.log('ADMIN_FIXTURE_STEP mobile nav scroll passed');
+  const mobileDown=await mobileNav.evaluate(e=>e.scrollTop);
+  await page.mouse.wheel(0,-700);
+  await page.waitForFunction(previous=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop<previous,mobileDown);
+  result.checks.push('Authenticated mobile menu scrolls both directions'); console.log('ADMIN_FIXTURE_STEP mobile nav scroll passed');
   await page.screenshot({path:join(output,'admin-mobile-sidebar-dark.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Close sidebar'}).click();
   await page.setViewportSize({width:1280,height:760});
   // Verify admin UI controls and storage without a network provider call.
   await page.goto(base+'/admin/ai',{waitUntil:'domcontentloaded'});
-  await page.getByText('AI Control Center',{exact:true}).last().waitFor({state:'visible'});
+  await page.getByRole('heading',{name:/AI Control Center/}).waitFor({state:'visible'});
   await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
   const key='fixture-not-a-real-provider-key-'+randomBytes(10).toString('hex');
   const added=await context.request.post(base+'/api/admin/ai/credentials',{data:{providerId:'openai',label:'Synthetic browser key',apiKey:key}});

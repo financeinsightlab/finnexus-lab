@@ -55,7 +55,7 @@ export default function DashboardSidebar() {
       animate={{ width: collapsed ? 80 : 272 }}
 className="hidden md:flex min-h-0 flex-col h-[calc(100dvh-4rem)] sticky top-16 overflow-hidden bg-surface border-r border-border-subtle z-40 transition-all duration-300"
     >
-      <nav className="ui-scroll-region min-h-0 flex-1 overflow-y-auto py-6 px-3 custom-scrollbar" data-lenis-prevent aria-label="Dashboard navigation">
+      <nav className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y py-6 px-3 custom-scrollbar" tabIndex={0} data-lenis-prevent aria-label="Dashboard navigation">
 
         {/* Dashboard (always first) */}
         <div className="mb-4">

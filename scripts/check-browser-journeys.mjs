@@ -110,6 +110,56 @@ try {
     await context.close();
   }));
   await writeFile(join(output,'report.json'),JSON.stringify(results,null,2));
+  // Normal-motion regression: overlays must scroll independently with real input.
+  for (const mobile of [false,true]) {
+    const context=await browser.newContext({viewport:mobile?{width:390,height:540}:{width:1280,height:460},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference',colorScheme:mobile?'dark':'light'});
+    await context.route('**/*',r=>{const u=r.request().url();return u.startsWith(base+'/')||u.startsWith('data:')||u.startsWith('blob:')?r.continue():r.abort()});
+    const page=await context.newPage();page.setDefaultTimeout(15000);
+    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+    const checkScroll=async(region,label)=>{
+      await region.waitFor({state:'visible'});
+      await region.evaluate(e=>{e.scrollTop=0});
+      assert.ok(await region.evaluate(e=>e.scrollHeight>e.clientHeight),label+' must overflow in a short viewport');
+      const box=await region.boundingBox();
+      const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height/2);
+      if(mobile){
+        const cdp=await context.newCDPSession(page);
+        const swipe=async(direction)=>{
+          const distance=Math.min(Math.floor(box.height*.35),110);
+          await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:y+direction*distance}]});
+          for(let i=1;i<=8;i++){
+            await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(y+direction*distance-2*direction*distance*i/8)}]});
+            await wait(40);
+          }
+          await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(400);
+        };
+        await swipe(1);const down=await region.evaluate(e=>e.scrollTop);assert.ok(down>0,label+' touch scroll down');
+        await swipe(-1);assert.ok(await region.evaluate(e=>e.scrollTop)<down,label+' touch scroll up');
+        await cdp.detach();
+      }else{
+        await page.mouse.move(x,y);await page.mouse.wheel(0,450);await wait(350);
+        const down=await region.evaluate(e=>e.scrollTop);assert.ok(down>0,label+' wheel scroll down');
+        await page.mouse.wheel(0,-500);await wait(350);assert.ok(await region.evaluate(e=>e.scrollTop)<down,label+' wheel scroll up');
+      }
+      console.log('SCROLL_PANEL_OK '+label);
+    };
+    if(mobile){
+      await page.getByRole('button',{name:'Open menu'}).click();
+      await wait(350);
+      const nav=page.getByRole('region',{name:'Mobile navigation links'});
+      await checkScroll(nav,'Mobile navigation touch');
+      await page.getByText('Search anything…',{exact:true}).click();
+    }else{
+      await page.getByRole('button',{name:'Search (Ctrl+K)'}).click();
+    }
+    const search=page.getByRole('region',{name:'Search results'});
+    await checkScroll(search,mobile?'Mobile search touch':'Desktop search wheel');
+    assert.equal(await page.locator('body').getAttribute('data-scroll-locked'),'true');
+    await page.getByRole('button',{name:'Close search'}).click();
+    await page.waitForFunction(()=>!document.body.hasAttribute('data-scroll-locked'));
+    await context.close();
+  }
+
   const broken=results.filter(r=>r.error||r.status!==200||!r.h1);
   console.log('BROWSER_AUDIT_SUMMARY '+JSON.stringify({checks:results.length,broken:broken.length,overflow:results.filter(r=>r.overflow>2).map(({case:c,path,overflow})=>({case:c,path,overflow})),contrast:results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast})=>({case:c,path,lowContrast}))}));
   assert.deepEqual(broken,[],'Public browser journeys must render successfully');

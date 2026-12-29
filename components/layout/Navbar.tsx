@@ -224,7 +224,7 @@ export default function Navbar() {
                           : cluster.groups && cluster.groups.length === 2
                           ? 'w-[640px]'
                           : 'w-[580px]'
-                      } max-w-[94vw] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface-overlay backdrop-blur-xl p-5 shadow-2xl shadow-black/60`}
+                      } max-w-[94vw] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border border-border bg-surface-overlay backdrop-blur-xl p-5 shadow-2xl shadow-black/60`}
                       data-lenis-prevent
                     >
                       <div className="flex items-start gap-3 px-2 pb-3 mb-3 border-b border-border-subtle">
@@ -395,7 +395,7 @@ export default function Navbar() {
                           <p className="text-sm font-medium text-content-primary truncate mt-0.5">{session.user?.email}</p>
                         </div>
                       </div>
-                      <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto px-2 pb-1" data-lenis-prevent>
+                      <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y px-2 pb-1" data-lenis-prevent>
                         <Link prefetch={false}
                           href="/dashboard"
                           onClick={() => setUserOpen(false)}
@@ -514,7 +514,7 @@ export default function Navbar() {
           </div>
 
           {/* Scrollable content */}
-          <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain" role="region" aria-label="Mobile navigation links" tabIndex={0} data-lenis-prevent>
+          <div className="ui-scroll-region min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y" role="region" aria-label="Mobile navigation links" tabIndex={0} data-lenis-prevent>
 
             {/* Search */}
             <div className="p-4">
@@ -566,7 +566,7 @@ export default function Navbar() {
           </div>
 
 {/* Account and primary action remain available while the navigation list scrolls. */}
-          <div className="ui-scroll-region min-h-0 max-h-[min(42dvh,20rem)] shrink-0 overflow-y-auto overscroll-y-contain border-t border-border-subtle px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3" data-lenis-prevent>
+          <div className="ui-scroll-region min-h-0 max-h-[min(42dvh,20rem)] shrink-0 overflow-y-auto overscroll-y-contain touch-pan-y border-t border-border-subtle px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3" data-lenis-prevent>
             <div className="px-0 pb-2">
               <p className="text-[10px] text-content-muted font-semibold uppercase tracking-widest mb-3 px-1">Account</p>
               {!session ? (

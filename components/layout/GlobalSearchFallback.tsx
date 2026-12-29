@@ -168,7 +168,7 @@ export default function GlobalSearchFallback({
                 </div>
             </form>
 
-            <div className="ui-scroll-region min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain" data-lenis-prevent>
+            <div className="ui-scroll-region min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y" role="region" aria-label="Search results" tabIndex={0} data-lenis-prevent>
                 {error ? (
                     <p className="px-4 py-12 text-center text-sm text-red-600 dark:text-red-400">{error}</p>
                 ) : query.trim().length < 2 ? (
