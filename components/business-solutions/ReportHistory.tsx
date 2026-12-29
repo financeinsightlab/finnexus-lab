@@ -1,6 +1,7 @@
 'use client';
 import { useRef,useState } from 'react';
 import Link from 'next/link';
+import ReviewCalendarPanel from './ReviewCalendarPanel';
 import ReportNotesPanel from './ReportNotesPanel';
 import WorkspaceInvitePanel from './WorkspaceInvitePanel';
 import {compareNumericMetrics} from '@/lib/business-report-history';
@@ -18,6 +19,7 @@ export default function ReportHistory({reports,periodStart,snapshotDate,fictiona
  async function create(){if(busy)return;setBusy(true);setMessage('');try{const r=await fetch('/api/business-solutions/workspaces',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:team})});const data=await r.json();if(!r.ok)throw Error(data.error??'Workspace creation failed.');setTeam('');setOrg(data.workspace.id);await load(data.workspace.id);setMessage('Private company workspace created.');}catch(e){setMessage(e instanceof Error?e.message:'Workspace creation failed.');setBusy(false);}}
  const a=rows.find(x=>x.id===older),b=rows.find(x=>x.id===newer);
  return <section className="rounded-3xl border border-border-subtle bg-surface p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-brand">Recurring reporting</p><h2 className="mt-1 text-xl font-bold">Saved management reports</h2><p className="mt-2 max-w-xl text-sm text-content-secondary">Compare saved period summaries in a personal or private company workspace. Saving is optional and stores aggregate metrics only, never source rows. Authorized workspace members can see team summaries.</p></div>{!opened&&<button className={btn} onClick={()=>{setOpened(true);void load(org)}}>Open report history</button>}</div>
+ <ReviewCalendarPanel/>
  {opened&&<div className="mt-4 space-y-4">{needsLogin?<p className="text-sm">Sign in to save report summaries. <Link href="/auth/signin?callbackUrl=%2Fbusiness-solutions%2Fdata-workbench" className="font-semibold text-brand underline">Sign in</Link></p>:<><div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Workspace<select className={input+' mt-1'} value={org} disabled={busy} onChange={e=>{setOrg(e.target.value);void load(e.target.value)}}><option value="">Personal (private)</option>{workspaces.map(w=><option value={w.id} key={w.id}>{w.name}{w.canWrite?'':' (reports view-only)'}</option>)}</select></label><label className="text-xs font-semibold">Create a private company workspace<div className="mt-1 flex gap-2"><input className={input} value={team} onChange={e=>setTeam(e.target.value)} maxLength={80} placeholder="Company workspace name"/><button type="button" className={btn} disabled={busy||team.trim().length<2} onClick={create}>Create</button></div></label></div>
  {!busy&&rows.length>0&&<ReportNotesPanel key={org||'personal'} snapshots={rows}/>}
  {org&&canWrite&&<WorkspaceInvitePanel key={org} orgId={org}/>}
