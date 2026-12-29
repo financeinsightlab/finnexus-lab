@@ -4,7 +4,7 @@ import SectorHeatmapView from '@/components/markets/SectorHeatmapView';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/markets/sector-heatmap' },
-  title: 'Interactive Sector & Market Heatmap',
+  title: 'Stock Market & Sector Heatmap | Indian Equity Examples',
   description:
     'Educational snapshot. Visual market-capitalization weighted heatmap across Indian and global equities with 1D change and 1Y return gradients, sector clustering, and valuation tiles.',
 };
@@ -32,6 +32,7 @@ export default function SectorHeatmapPage() {
         </div>
       </div>
 
+      <p className="text-sm text-content-secondary max-w-3xl">A sector heatmap uses color and tile size to summarize relative stock performance and market capitalization. Explore an illustrative Indian equity and sector snapshot; it is not a live trading signal.</p>
       <SectorHeatmapView />
     </div>
   );

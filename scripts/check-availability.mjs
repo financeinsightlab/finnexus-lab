@@ -97,6 +97,10 @@ try {
   const paths = [...new Set(links)];
   assert.equal(paths.length, links.length, 'Duplicate sitemap path');
   const problems = [];
+  const seoProblems = [];
+  const titleOwners = new Map();
+  const descriptionOwners = new Map();
+  const duplicateMeta = [];
   for (const path of paths) {
     assert.ok(path.startsWith('/') && !/^\/(?:\/|api(?:\/|$)|admin(?:\/|$)|auth(?:\/|$)|account(?:\/|$)|dashboard(?:\/|$))/.test(path), 'Non-public sitemap path ' + path);
     const local = new URL(path, base);
@@ -105,6 +109,15 @@ try {
     const html = await response.text();
     const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1].replace(/\/$/, ''));
     const expected = 'https://kunwaranalytics.in' + path.replace(/\/$/, '');
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+    const description=html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1]?.trim();
+    const robots=html.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1]||'';
+    const h1=/<h1(?:\s|>)/i.test(html);
+    const jsonLd=[...html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+    const malformed=jsonLd.some(match=>{try{JSON.parse(match[1]);return false}catch{return true}});
+    if(!title||!description||!h1||/\bnoindex\b/i.test(robots)||malformed)seoProblems.push({path,title:!!title,description:!!description,h1,indexable:!robots.includes('noindex'),validJsonLd:!malformed});
+    if(title){if(titleOwners.has(title))duplicateMeta.push({type:'title',path,other:titleOwners.get(title)});else titleOwners.set(title,path);}
+    if(description){if(descriptionOwners.has(description))duplicateMeta.push({type:'description',path,other:descriptionOwners.get(description)});else descriptionOwners.set(description,path);}
     if (response.status !== 200 || html.includes('id="__next_error__"') ||
         html.includes('NEXT_REDIRECT;') || html.includes('NEXT_HTTP_ERROR_FALLBACK;404') ||
         canonical.length !== 1 || canonical[0] !== expected) {
@@ -112,6 +125,12 @@ try {
     }
   }
   console.log('Public sitemap paths checked:', paths.length, 'problems:', problems.length);
+  console.log('SEO metadata/H1/indexability issues:',seoProblems.length,JSON.stringify(seoProblems.slice(0,100)));
+  console.log('SEO duplicate titles/descriptions:',duplicateMeta.length,JSON.stringify(duplicateMeta.slice(0,100)));
+  // Missing metadata, H1s and duplicate text are tracked as an explicit audit, not silently ignored.
+  // Keep legacy templates visible while the phased repair is underway; the key release routes must pass.
+  const priorityRoutes=new Set(['/','/study/courses','/study/course','/company','/tools','/business-solutions','/business-solutions/dashboard','/business-solutions/data-workbench','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/planning','/learning-dashboard','/markets/calendar','/markets/sector-heatmap','/tools/ratio-analyzer','/tools/cca-valuation','/tools/dcf-valuation-model']);
+  assert.deepEqual(seoProblems.filter(x=>priorityRoutes.has(x.path)),[],'Priority SEO pages must have title, description, H1, indexability and valid structured data');
   assert.deepEqual(problems.slice(0, 10), [], 'Invalid sitemap pages or canonicals ' + JSON.stringify(problems.slice(0, 10)));
 } finally {
   server.kill();

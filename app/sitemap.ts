@@ -195,6 +195,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/services`, changeFrequency: 'monthly' as const, priority: 0.7 },
     { url: `${BASE}/pricing`, changeFrequency: 'monthly' as const, priority: 0.6 },
     { url: `${BASE}/enterprise`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    { url: `${BASE}/company`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${BASE}/startup-financials`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${BASE}/placement-day-war-room`, changeFrequency: 'weekly' as const, priority: 0.8 },
     { url: `${BASE}/about`, changeFrequency: 'monthly' as const, priority: 0.6 },
     { url: `${BASE}/resume`, changeFrequency: 'monthly' as const, priority: 0.6 },
     { url: `${BASE}/projects`, changeFrequency: 'monthly' as const, priority: 0.8 },
@@ -224,5 +227,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     academy.push({ url }, ...course.lessons.map(lesson => ({ url: `${url}/${lesson.slug}` })));
   }
   const all = [...statics, ...academy, ...utilityPages, ...research, ...insights, ...dataLab, ...caseStudies, ...podcasts, ...studyMaterials, ...financeTerms, ...cmsLessons, ...authorPages, ...pgdmPages, ...toolPages, ...certificatePages];
-  return Array.from(new Map(all.map(entry => [entry.url, entry])).values());
+  return Array.from(new Map(all.filter(entry => {
+    const pathname=new URL(entry.url).pathname;
+    return !/^\/(admin|auth|account|checkout|dashboard|api)(?:\/|$)/.test(pathname) && !pathname.startsWith('/certificates/issued/') && pathname !== '/authors/';
+  }).map(entry => [entry.url, entry])).values());
 }

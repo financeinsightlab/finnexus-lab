@@ -17,5 +17,4 @@ const html = course.replace(/(<audio\b[^>]*?\bpreload="none"[^>]*?\bsrc=")data:a
     fs.writeFileSync(path.join(output, name), audio)
     return `${prefix}/course-media/${name}"`
   })
-fs.writeFileSync(path.join(output, 'power-bi.html'), html.replace('</head>',
-  '<link rel="canonical" href="https://kunwaranalytics.in/study/courses"></head>'))
+fs.writeFileSync(path.join(output, 'power-bi.html'), html)

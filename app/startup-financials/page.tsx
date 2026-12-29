@@ -10,14 +10,14 @@ import StartupFinancialsClient from './StartupFinancialsClient';
 import ToolsSubNav from '@/components/hub-navigation/ToolsSubNav';
 
 export const metadata: Metadata = {
-  title: 'Startup Financial Intelligence Suite | VC Financial Models | Kunwar Analytics',
+  title: 'Startup Financial Model | Cash Runway & Unit Economics',
   description:
-    'Build VC-ready 3-statement financial models, runway projections, and unit economics in 10 minutes. Tailored for Indian startups with GST, TDS, and Ind AS benchmarks.',
+    'Build a startup financial forecast, cash runway and unit economics model from your own assumptions. Example inputs are illustrative; outputs are not investor readiness guarantees.',
   alternates: { canonical: '/startup-financials' },
   openGraph: {
     title: 'Startup Financial Intelligence Suite — Kunwar Analytics',
     description:
-      'Generate institutional 3-year startup models, runway analysis, and VC pitch readiness scores. Built for Indian founders raising funding.',
+      'Explore startup financial forecasts, cash runway and unit economics with transparent assumptions.',
     url: 'https://kunwaranalytics.in/startup-financials',
     type: 'website',
   },

@@ -7,9 +7,9 @@ import { isAdmin as checkIsAdmin } from '@/lib/auth-guards';
 import PlacementWarRoomClient from './PlacementWarRoomClient';
 
 export const metadata: Metadata = {
-  title: 'Placement Day War Room 2.0 | AI-Powered Finance Placement Operating System | Kunwar Analytics',
+  title: 'Finance Interview Practice & Placement Preparation',
   description:
-    "India's #1 AI-powered Finance Placement Operating System. Comprehensive diagnostic centre, AI career coach, 6-round placement day simulator, 10 technical finance workstations, adaptive study plans, and 200+ verified interview questions for Goldman Sachs India, Avendus, Kotak IB, and Big 4 TAS.",
+    "Practice finance interview questions, diagnostics, technical calculations, mock interview rounds and structured study plans. Track your actual measured progress; AI feedback depends on available providers.",
   alternates: { canonical: '/placement-day-war-room' },
   openGraph: {
     title: 'Placement Day War Room 2.0 — Kunwar Analytics',

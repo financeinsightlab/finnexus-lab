@@ -7,6 +7,12 @@
 
 ## Core sections
 
+- [Business dashboard](https://kunwaranalytics.in/business-solutions/dashboard) — connected financial reporting and planning workflow
+- [Connected Data Workbench](https://kunwaranalytics.in/business-solutions/data-workbench) — local CSV/Excel import and compatible reports; missing inputs are shown, eligible paid access for official exports
+- [Business Solutions](https://kunwaranalytics.in/business-solutions) — cash, profitability, collections and commercial intelligence
+- [Learning dashboard](https://kunwaranalytics.in/learning-dashboard) — learning stages and sign-in progress
+- [Business planning](https://kunwaranalytics.in/business-solutions/planning) — budgets, payables, inventory, customer economics and pricing scenarios
+
 - [Study paths](https://kunwaranalytics.in/study/course) — course outlines and individual lessons
 - [Power BI lab](https://kunwaranalytics.in/study/courses) — guided practice with audio
 - [Market examples](https://kunwaranalytics.in/markets) — illustrative quotes and charts for learning
@@ -21,7 +27,7 @@
 - [Data Lab](https://kunwaranalytics.in/data-lab) — interactive dashboards and downloadable datasets
 - [Tools](https://kunwaranalytics.in/tools) — Free and Pro financial modelling and analytics tools
 - [Study material](https://kunwaranalytics.in/study) — structured notes, courses and placement prep
-- [Trackers](https://kunwaranalytics.in/tracker) — live Indian sector metrics (quick commerce, fintech, EV)
+- [Trackers](https://kunwaranalytics.in/tracker) — dated Indian sector snapshots (quick commerce, fintech, EV)
 - [About](https://kunwaranalytics.in/about) · [Contact](https://kunwaranalytics.in/contact) · [Services](https://kunwaranalytics.in/services) · [Pricing](https://kunwaranalytics.in/pricing)
 
 ## Key topics

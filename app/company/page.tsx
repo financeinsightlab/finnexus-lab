@@ -3,12 +3,12 @@ import CompanySearchClient from './CompanySearchClient';
 import ToolsSubNav from '@/components/hub-navigation/ToolsSubNav';
 
 export const metadata: Metadata = {
-  title: 'India Company Intelligence Hub | Kunwar Analytics',
-  description: 'Search any NSE/BSE listed company. Get AI-powered financial analysis, health scores, DCF models, and peer comparisons. The Bloomberg Terminal for Indian investors — at ₹999/month.',
+  title: 'Indian Company Financial Analysis & Valuation',
+  description: 'Explore Indian company financial analysis, financial ratios, DCF valuation and peer-comparison methods. Financial data and AI outputs depend on verified source availability.',
   alternates: { canonical: '/company' },
   openGraph: {
-    title: 'India Company Intelligence Hub — Kunwar Analytics',
-    description: 'AI-powered financial analysis for every NSE/BSE listed company. Health scores, investment thesis, DCF models, peer comparisons.',
+    title: 'Indian Company Financial Analysis & Valuation — Kunwar Analytics',
+    description: 'Learn company financial analysis, financial ratios, discounted cash flow and comparable-company valuation. Verify data availability and assumptions.',
     url: 'https://kunwaranalytics.in/company',
     type: 'website',
   },
@@ -23,8 +23,8 @@ export default function CompanySearchPage() {
           { label: 'Tools', href: '/tools' },
           { label: 'Company Intelligence', href: '/company' },
         ]}
-        title="India Company Intelligence Platform"
-        subtitle="Search any NSE/BSE listed firm for institutional health scores, DCF sensitivity, and AI thesis generation."
+        title="Indian Company Financial Analysis & Valuation"
+        subtitle="Explore financial statements, ratios and valuation methods. Company-specific data and AI analysis depend on verified observations."
         badge="COMPANY INTELLIGENCE"
       />
       <CompanySearchClient />

@@ -29,9 +29,19 @@ export function renderCourse() {
   }
 
   let htmlContent = fs.readFileSync(htmlPath, 'utf-8')
+  // This established public URL is a standalone HTML course, so Next metadata
+  // does not run here. Keep one canonical and useful, accurate search snippets.
+  const courseTitle = 'Free Skill Academy: Power BI, Excel, SQL & Finance | Kunwar Analytics';
+  const courseDescription = 'Learn Power BI, Excel, SQL, finance and business analytics through structured lessons, examples and practice. Browse courses, choose a track and study at your own pace.';
+  htmlContent = htmlContent.replace(/<title[^>]*>[\s\S]*?<\/title>/i,`<title>${courseTitle}</title>`)
+    .replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi,'')
+    .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,'');
+  const courseSchema = {'@context':'https://schema.org','@type':'WebPage',name:courseTitle,description:courseDescription,url:'https://kunwaranalytics.in/study/courses',isPartOf:{'@type':'WebSite',name:'Kunwar Analytics',url:'https://kunwaranalytics.in'}};
+  const courseMeta = `<meta name="description" content="${courseDescription}"><link rel="canonical" href="https://kunwaranalytics.in/study/courses"><meta property="og:title" content="${courseTitle}"><meta property="og:description" content="${courseDescription}"><meta property="og:type" content="website"><meta property="og:url" content="https://kunwaranalytics.in/study/courses"><meta property="og:image" content="https://kunwaranalytics.in/og/default.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${courseTitle}"><meta name="twitter:description" content="${courseDescription}"><script type="application/ld+json">${JSON.stringify(courseSchema)}</script>`;
+  htmlContent = htmlContent.replace('</head>',courseMeta+'</head>');
 
-  // 1. Inject a styled "← Study Hub" button into the header for easy navigation back to the main site
-  const backBtnHtml = `<a href="/study" class="hbtn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;font-weight:700;margin-right:2px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;transition:0.2s;white-space:nowrap;" title="Return to Study Hub" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--line)'">← Study Hub</a>`
+  // 1. Inject a styled "← Learning Dashboard" button into the header for easy navigation back to the main site
+  const backBtnHtml = `<a href="/learning-dashboard" class="hbtn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;font-weight:700;margin-right:2px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;transition:0.2s;white-space:nowrap;" title="Return to Learning Dashboard" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--line)'">← Study Hub</a>`
 
   if (htmlContent.includes('<div class="brand">')) {
     htmlContent = htmlContent.replace('<div class="brand">', `${backBtnHtml}\n <div class="brand">`)

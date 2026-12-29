@@ -85,6 +85,11 @@ const nextConfig: NextConfig = {
   // Aggressive caching headers for static assets — serve from edge/browser cache
   async headers() {
     return [
+      ...['/admin/:path*','/auth/:path*','/login','/account/:path*','/checkout/:path*','/dashboard/:path*','/certificates/issued/:path*'].map(source => ({source,headers:[{key:'X-Robots-Tag',value:'noindex, nofollow, noarchive'}]})),
+      {
+        source: '/course-media/power-bi.html',
+        headers: [{ key: 'Link', value: '<https://kunwaranalytics.in/study/courses>; rel="canonical"' }],
+      },
       {
         source: '/course-media/:name.mp3',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

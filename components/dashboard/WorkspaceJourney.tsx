@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd';
 export type WorkspaceStage = { label:string; description:string; icon:LucideIcon; links:{label:string;href:string;description?:string}[] };
-export function WorkspaceJourney({title,eyebrow,description,action,secondary,stages,children}:{ title:string;eyebrow:string;description:string;action:{label:string;href:string};secondary:{label:string;href:string};stages:WorkspaceStage[];children?:ReactNode }){
+export function WorkspaceJourney({title,eyebrow,description,action,secondary,stages,children,path}:{ path:string;title:string;eyebrow:string;description:string;action:{label:string;href:string};secondary:{label:string;href:string};stages:WorkspaceStage[];children?:ReactNode }){
  return <main className="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-8 xl:px-12">
+    <JsonLd data={[{'@context':'https://schema.org','@type':'WebPage',name:eyebrow,description,url:`https://kunwaranalytics.in${path}`,isPartOf:{'@type':'WebSite',name:'Kunwar Analytics',url:'https://kunwaranalytics.in'}},breadcrumbSchema([{name:'Home',url:'https://kunwaranalytics.in/'},{name:eyebrow,url:`https://kunwaranalytics.in${path}`}])]} />
     <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-content-muted"><Link href="/" className="hover:text-brand">Home</Link><ChevronRight size={14} aria-hidden/><span className="font-semibold text-content-primary">{eyebrow}</span></nav>
     <section aria-labelledby="workspace-title" className="relative overflow-hidden rounded-3xl border border-brand/25 bg-surface px-6 py-7 sm:p-10">
      <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand/10 blur-3xl" aria-hidden/>
