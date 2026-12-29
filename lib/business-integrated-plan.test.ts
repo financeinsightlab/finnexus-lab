@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';import {PLAN_OPENING_COLUMNS,PLAN_DRIVER_COLUMNS} from './business-rolling-plan';import {integratedPlanBalance,PLAN_BALANCE_OPENING_COLUMNS,PLAN_FINANCING_SPLIT_COLUMNS} from './business-integrated-plan';import {calculateConnected} from './business-data-workbench';import {snapshotInput} from './business-report-history';
+const opening=PLAN_OPENING_COLUMNS.join(',')+'\n2026-12,1000,100,50,25';
+const drivers=PLAN_DRIVER_COLUMNS.join(',')+'\nbase,2027-01,100,10,4000,100,50,20,10,2500,31,0,0,40,100\nbase,2027-02,100,10,4000,100,50,20,10,2500,0,0,0,0,0';
+const bs=PLAN_BALANCE_OPENING_COLUMNS.join(',')+'\n2026-12,500,250,1375';
+const funding=PLAN_FINANCING_SPLIT_COLUMNS.join(',')+'\nbase,2027-01,60,40\nbase,2027-02,0,0';
+describe('linked monthly management balance plan',()=>{
+ it('reconciles opening position and every forecast assets/liabilities/equity, rolls net result and financing',()=>{const r=integratedPlanBalance(opening,drivers,bs,funding);expect(r.scenarios[0].months[0]).toMatchObject({cash:52000,ar:100000,ppe:52000,debt:31000,equity:173000,difference:0,assets:204000,liabEquity:204000});expect(r.scenarios[0].months[1].difference).toBe(0);});
+ it('rejects unbalanced opening data and inconsistent financing instead of plugging equity',()=>{expect(()=>integratedPlanBalance(opening,drivers,bs.replace('1375','1374'),funding)).toThrow('Opening assets');expect(()=>integratedPlanBalance(opening,drivers,bs,funding.replace('60,40','60,30'))).toThrow('must equal net financing');});
+ it('publishes linked report with allowed aggregate-only private summary',()=>{const r=calculateConnected({plan_opening:opening,plan_drivers:drivers,plan_balance_opening:bs,plan_financing_split:funding},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);expect(r.reports.map(x=>x.id)).toContain('integrated-plan');expect(snapshotInput.safeParse({label:'Integrated plan',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:r.reports.map(x=>({id:x.id,title:x.title,metrics:x.metrics}))}).success).toBe(true);});
+});
