@@ -121,29 +121,29 @@ export default function FinanceLabView() {
   const ccc = dso + dio - dpo;
 
   return (
-    <div className="space-y-6 pt-2 font-sans text-neutral-200">
+    <div className="space-y-6 pt-2 font-sans text-content-primary">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
+          <div className="flex items-center gap-2 text-xs font-mono text-brand">
             <span>OPERATING SYSTEM</span>
             <span>/</span>
             <span>TECHNICAL LAB</span>
           </div>
-          <h2 className="text-xl font-bold text-white tracking-tight mt-0.5">
+          <h2 className="text-xl font-bold text-content-primary tracking-tight mt-0.5">
             Finance Technical Modelling Workstations
           </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <p className="text-xs text-content-muted mt-0.5">
             10 interactive workstations combining exact financial calculations with Indian benchmark nuances.
           </p>
         </div>
-        <div className="text-xs font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded">
+        <div className="text-xs font-mono text-success bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded">
           ✓ REAL-TIME FORMULA ENGINE ACTIVE
         </div>
       </div>
 
       {/* Lab Module Selector Tabs */}
-      <div className="flex flex-wrap gap-1.5 pb-2 border-b border-neutral-800 overflow-x-auto scrollbar-none font-mono text-xs">
+      <div className="flex flex-wrap gap-1.5 pb-2 border-b border-border overflow-x-auto scrollbar-none font-mono text-xs">
         {[
           { id: 'dcf', label: '1. DCF Model', icon: '📈' },
           { id: 'wacc', label: '2. WACC & CAPM', icon: '⚖️' },
@@ -161,8 +161,8 @@ export default function FinanceLabView() {
             onClick={() => setActiveLab(tab.id as LabTab)}
             className={`px-3 py-2 rounded transition-all whitespace-nowrap flex items-center gap-1.5 border ${
               activeLab === tab.id
-                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 font-bold shadow-sm'
-                : 'bg-[#0e1626] border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700'
+                ? 'bg-cyan-500/20 text-brand border-cyan-500/50 font-bold shadow-sm'
+                : 'bg-surface border-border text-content-muted hover:text-content-primary hover:border-border'
             }`}
           >
             <span>{tab.icon}</span>
@@ -174,8 +174,8 @@ export default function FinanceLabView() {
       {/* ── WORKSTATION 1: DCF VALUATION MODEL ── */}
       {activeLab === 'dcf' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4">
-            <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-lg p-5 space-y-4">
+            <h3 className="text-xs font-mono font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               DCF Drivers & Cash Flow Projections (₹ Crores)
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono">
@@ -186,13 +186,13 @@ export default function FinanceLabView() {
                 { yr: 'Yr 4', v: fcf4, set: setFcf4 },
                 { yr: 'Yr 5', v: fcf5, set: setFcf5 },
               ].map((item) => (
-                <div key={item.yr} className="bg-[#080d1a] border border-neutral-800 p-2 rounded">
-                  <span className="text-[10px] text-neutral-400 block">{item.yr} UFCF</span>
+                <div key={item.yr} className="bg-surface-muted border border-border p-2 rounded">
+                  <span className="text-[10px] text-content-muted block">{item.yr} UFCF</span>
                   <input
                     type="number"
                     value={item.v}
                     onChange={(e) => item.set(parseFloat(e.target.value) || 0)}
-                    className="w-full bg-transparent text-white font-bold text-xs focus:outline-none mt-1"
+                    className="w-full bg-transparent text-content-primary font-bold text-xs focus:outline-none mt-1"
                   />
                 </div>
               ))}
@@ -200,78 +200,78 @@ export default function FinanceLabView() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono pt-2">
               <div>
-                <label className="text-neutral-400 block mb-1">Discount Rate (WACC %)</label>
+                <label className="text-content-muted block mb-1">Discount Rate (WACC %)</label>
                 <input
                   type="number"
                   step="0.1"
                   value={wacc}
                   onChange={(e) => setWacc(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Perpetual Growth Rate (g %)</label>
+                <label className="text-content-muted block mb-1">Perpetual Growth Rate (g %)</label>
                 <input
                   type="number"
                   step="0.1"
                   value={termGrowth}
                   onChange={(e) => setTermGrowth(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Net Debt (₹ Cr)</label>
+                <label className="text-content-muted block mb-1">Net Debt (₹ Cr)</label>
                 <input
                   type="number"
                   value={netDebt}
                   onChange={(e) => setNetDebt(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Diluted Shares (Cr)</label>
+                <label className="text-content-muted block mb-1">Diluted Shares (Cr)</label>
                 <input
                   type="number"
                   step="0.1"
                   value={shares}
                   onChange={(e) => setShares(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3 font-mono text-xs">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-lg p-5 space-y-3 font-mono text-xs">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Implied Valuation Output
             </h3>
             <div className="space-y-2">
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">PV of 5-Yr Cash Flows</span>
-                <span className="text-white font-bold">₹{Math.round(sumPvFcff)} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">PV of 5-Yr Cash Flows</span>
+                <span className="text-content-primary font-bold">₹{Math.round(sumPvFcff)} Cr</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">PV of Terminal Value</span>
-                <span className="text-white font-bold">₹{Math.round(pvTv)} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">PV of Terminal Value</span>
+                <span className="text-content-primary font-bold">₹{Math.round(pvTv)} Cr</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Enterprise Value (EV)</span>
-                <span className="text-cyan-400 font-bold">₹{Math.round(enterpriseValue)} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Enterprise Value (EV)</span>
+                <span className="text-brand font-bold">₹{Math.round(enterpriseValue)} Cr</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Equity Value (EV − Net Debt)</span>
-                <span className="text-emerald-400 font-bold">₹{Math.round(equityValue)} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Equity Value (EV − Net Debt)</span>
+                <span className="text-success font-bold">₹{Math.round(equityValue)} Cr</span>
               </div>
             </div>
 
             <div className="p-4 rounded bg-cyan-950/40 border border-cyan-500/40 text-center mt-3">
-              <span className="text-[11px] text-cyan-300 font-semibold uppercase block mb-1">
+              <span className="text-[11px] text-brand font-semibold uppercase block mb-1">
                 Implied Fair Value Per Share
               </span>
-              <div className="text-3xl font-extrabold text-white">
+              <div className="text-3xl font-extrabold text-content-primary">
                 ₹{targetPrice.toFixed(2)}
               </div>
-              <span className="text-[10px] text-neutral-400 mt-1 block">
+              <span className="text-[10px] text-content-muted mt-1 block">
                 Gordon Growth TV accounts for {Math.round((pvTv / (enterpriseValue || 1)) * 100)}% of total EV
               </span>
             </div>
@@ -282,104 +282,104 @@ export default function FinanceLabView() {
       {/* ── WORKSTATION 2: WACC & CAPM INDIA ── */}
       {activeLab === 'wacc' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4">
-            <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-lg p-5 space-y-4">
+            <h3 className="text-xs font-mono font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Cost of Capital Parameters (India Benchmarks)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
               <div>
-                <label className="text-neutral-400 block mb-1">Risk-Free Rate (Rf % — India 10Y G-Sec)</label>
+                <label className="text-content-muted block mb-1">Risk-Free Rate (Rf % — India 10Y G-Sec)</label>
                 <input
                   type="number"
                   step="0.01"
                   value={rf}
                   onChange={(e) => setRf(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white font-bold"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary font-bold"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Equity Beta (β)</label>
+                <label className="text-content-muted block mb-1">Equity Beta (β)</label>
                 <input
                   type="number"
                   step="0.05"
                   value={beta}
                   onChange={(e) => setBeta(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Expected Market Return (Rm %)</label>
+                <label className="text-content-muted block mb-1">Expected Market Return (Rm %)</label>
                 <input
                   type="number"
                   step="0.1"
                   value={rm}
                   onChange={(e) => setRm(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Pre-Tax Cost of Debt (Kd %)</label>
+                <label className="text-content-muted block mb-1">Pre-Tax Cost of Debt (Kd %)</label>
                 <input
                   type="number"
                   step="0.1"
                   value={kd}
                   onChange={(e) => setKd(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Corporate Tax Rate (%)</label>
+                <label className="text-content-muted block mb-1">Corporate Tax Rate (%)</label>
                 <input
                   type="number"
                   step="0.01"
                   value={taxRate}
                   onChange={(e) => setTaxRate(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Equity Weight (E/V %)</label>
+                <label className="text-content-muted block mb-1">Equity Weight (E/V %)</label>
                 <input
                   type="number"
                   value={weightEquity}
                   onChange={(e) => setWeightEquity(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3 font-mono text-xs">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-lg p-5 space-y-3 font-mono text-xs">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               WACC Build-up Breakdown
             </h3>
             <div className="space-y-2">
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Equity Risk Premium (Rm − Rf)</span>
-                <span className="text-white font-bold">{mrp.toFixed(2)}%</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Equity Risk Premium (Rm − Rf)</span>
+                <span className="text-content-primary font-bold">{mrp.toFixed(2)}%</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Cost of Equity (Ke via CAPM)</span>
-                <span className="text-cyan-400 font-bold">{costOfEquity.toFixed(2)}%</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Cost of Equity (Ke via CAPM)</span>
+                <span className="text-brand font-bold">{costOfEquity.toFixed(2)}%</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">After-Tax Cost of Debt [Kd × (1−T)]</span>
-                <span className="text-emerald-400 font-bold">{afterTaxCostOfDebt.toFixed(2)}%</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">After-Tax Cost of Debt [Kd × (1−T)]</span>
+                <span className="text-success font-bold">{afterTaxCostOfDebt.toFixed(2)}%</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Capital Structure Weight (D / V)</span>
-                <span className="text-neutral-300 font-bold">{weightDebt}%</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Capital Structure Weight (D / V)</span>
+                <span className="text-content-secondary font-bold">{weightDebt}%</span>
               </div>
             </div>
 
             <div className="p-4 rounded bg-emerald-950/40 border border-emerald-500/40 text-center mt-3">
-              <span className="text-[11px] text-emerald-300 font-semibold uppercase block mb-1">
+              <span className="text-[11px] text-success font-semibold uppercase block mb-1">
                 Calculated Weighted Average Cost of Capital (WACC)
               </span>
-              <div className="text-3xl font-extrabold text-white">
+              <div className="text-3xl font-extrabold text-content-primary">
                 {calculatedWacc.toFixed(2)}%
               </div>
-              <span className="text-[10px] text-neutral-400 mt-1 block">
+              <span className="text-[10px] text-content-muted mt-1 block">
                 Typical Indian corporate WACC range: 11.5% to 14.0%
               </span>
             </div>
@@ -389,12 +389,12 @@ export default function FinanceLabView() {
 
       {/* ── WORKSTATION 3: THREE-STATEMENT LINKAGES ── */}
       {activeLab === 'three-statement' && (
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between border-b border-neutral-800 pb-3 gap-2">
-            <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+        <div className="bg-surface border border-border rounded-lg p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between border-b border-border pb-3 gap-2">
+            <h3 className="text-xs font-mono font-bold text-content-primary uppercase tracking-wider">
               Interactive Multi-Statement Flow Scenarios
             </h3>
-            <div className="flex bg-[#080d1a] border border-neutral-800 rounded p-0.5 text-xs font-mono">
+            <div className="flex bg-surface-muted border border-border rounded p-0.5 text-xs font-mono">
               {[
                 { id: 'depr', label: '₹10 Cr Depreciation' },
                 { id: 'capex', label: '₹50 Cr Debt-Financed CapEx' },
@@ -406,8 +406,8 @@ export default function FinanceLabView() {
                   onClick={() => setSelectedScenario(sc.id as any)}
                   className={`px-3 py-1 rounded transition-colors ${
                     selectedScenario === sc.id
-                      ? 'bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40'
-                      : 'text-neutral-400 hover:text-white'
+                      ? 'bg-cyan-500/20 text-brand font-bold border border-cyan-500/40'
+                      : 'text-content-muted hover:text-content-primary'
                   }`}
                 >
                   {sc.label}
@@ -418,21 +418,21 @@ export default function FinanceLabView() {
 
           {selectedScenario === 'depr' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-rose-400 uppercase text-[11px] block">1. Income Statement</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-error uppercase text-[11px] block">1. Income Statement</span>
+                <p className="text-content-secondary font-sans text-xs">
                   Operating expenses increase by ₹10 Cr. EBIT decreases by ₹10 Cr. At 25% tax, PAT decreases by <strong>₹7.5 Cr</strong>.
                 </p>
               </div>
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-cyan-400 uppercase text-[11px] block">2. Cash Flow Statement</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-brand uppercase text-[11px] block">2. Cash Flow Statement</span>
+                <p className="text-content-secondary font-sans text-xs">
                   Net Income starts -₹7.5 Cr. Add back non-cash Depreciation (+₹10 Cr). Cash Flow from Operations increases by <strong>+₹2.5 Cr</strong> (the tax shield).
                 </p>
               </div>
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-emerald-400 uppercase text-[11px] block">3. Balance Sheet</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-success uppercase text-[11px] block">3. Balance Sheet</span>
+                <p className="text-content-secondary font-sans text-xs">
                   Cash is up by +₹2.5 Cr. PP&E is down by -₹10 Cr (Net Assets: -₹7.5 Cr). Retained earnings down by -₹7.5 Cr. Both sides balance!
                 </p>
               </div>
@@ -441,21 +441,21 @@ export default function FinanceLabView() {
 
           {selectedScenario === 'capex' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-rose-400 uppercase text-[11px] block">1. Income Statement</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-error uppercase text-[11px] block">1. Income Statement</span>
+                <p className="text-content-secondary font-sans text-xs">
                   No immediate change in Year 0. CapEx is capitalized on the Balance Sheet; Depreciation will begin in Year 1.
                 </p>
               </div>
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-cyan-400 uppercase text-[11px] block">2. Cash Flow Statement</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-brand uppercase text-[11px] block">2. Cash Flow Statement</span>
+                <p className="text-content-secondary font-sans text-xs">
                   CFI shows -₹50 Cr outflow for CapEx. CFF shows +₹50 Cr inflow from Debt Issuance. Net Cash change is <strong>₹0 Cr</strong>.
                 </p>
               </div>
-              <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded-lg space-y-2">
-                <span className="font-bold text-emerald-400 uppercase text-[11px] block">3. Balance Sheet</span>
-                <p className="text-neutral-300 font-sans text-xs">
+              <div className="bg-surface-muted border border-border p-4 rounded-lg space-y-2">
+                <span className="font-bold text-success uppercase text-[11px] block">3. Balance Sheet</span>
+                <p className="text-content-secondary font-sans text-xs">
                   PP&E increases by +₹50 Cr. Long-Term Debt increases by +₹50 Cr. Both Assets and Liabilities increase symmetrically.
                 </p>
               </div>
@@ -466,31 +466,31 @@ export default function FinanceLabView() {
 
       {/* ── WORKSTATION 4: RATIO & DUPONT LAB ── */}
       {activeLab === 'ratios' && (
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4">
-          <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+        <div className="bg-surface border border-border rounded-lg p-5 space-y-4">
+          <h3 className="text-xs font-mono font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
             3-Stage DuPont ROE Decomposition Engine
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono">
-            <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded">
-              <span className="text-[11px] text-neutral-400 block">1. Net Profit Margin</span>
-              <div className="text-2xl font-bold text-amber-400 mt-1">14.5%</div>
-              <span className="text-[10px] text-neutral-500 block mt-1">Profitability: PAT / Revenue</span>
+            <div className="bg-surface-muted border border-border p-4 rounded">
+              <span className="text-[11px] text-content-muted block">1. Net Profit Margin</span>
+              <div className="text-2xl font-bold text-warning mt-1">14.5%</div>
+              <span className="text-[10px] text-content-muted block mt-1">Profitability: PAT / Revenue</span>
             </div>
-            <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded">
-              <span className="text-[11px] text-neutral-400 block">2. Total Asset Turnover</span>
-              <div className="text-2xl font-bold text-cyan-400 mt-1">1.25x</div>
-              <span className="text-[10px] text-neutral-500 block mt-1">Efficiency: Revenue / Assets</span>
+            <div className="bg-surface-muted border border-border p-4 rounded">
+              <span className="text-[11px] text-content-muted block">2. Total Asset Turnover</span>
+              <div className="text-2xl font-bold text-brand mt-1">1.25x</div>
+              <span className="text-[10px] text-content-muted block mt-1">Efficiency: Revenue / Assets</span>
             </div>
-            <div className="bg-[#080d1a] border border-neutral-800 p-4 rounded">
-              <span className="text-[11px] text-neutral-400 block">3. Equity Multiplier (Leverage)</span>
+            <div className="bg-surface-muted border border-border p-4 rounded">
+              <span className="text-[11px] text-content-muted block">3. Equity Multiplier (Leverage)</span>
               <div className="text-2xl font-bold text-indigo-400 mt-1">1.60x</div>
-              <span className="text-[10px] text-neutral-500 block mt-1">Gearing: Assets / Equity</span>
+              <span className="text-[10px] text-content-muted block mt-1">Gearing: Assets / Equity</span>
             </div>
           </div>
           <div className="p-4 bg-cyan-950/40 border border-cyan-500/40 rounded text-center font-mono">
-            <span className="text-xs text-cyan-300 font-semibold block uppercase">Implied Return on Equity (ROE)</span>
-            <div className="text-3xl font-extrabold text-white mt-1">29.0%</div>
-            <span className="text-[11px] text-neutral-400 mt-1 block">
+            <span className="text-xs text-brand font-semibold block uppercase">Implied Return on Equity (ROE)</span>
+            <div className="text-3xl font-extrabold text-content-primary mt-1">29.0%</div>
+            <span className="text-[11px] text-content-muted mt-1 block">
               14.5% Net Margin × 1.25 Turnover × 1.60 Equity Multiplier = 29.0% ROE
             </span>
           </div>
@@ -500,81 +500,81 @@ export default function FinanceLabView() {
       {/* ── WORKSTATION 5: CREDIT & DSCR LAB ── */}
       {activeLab === 'credit' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono text-xs">
-          <div className="lg:col-span-7 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Credit Cash Flow & Debt Service Inputs (₹ Cr)
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-neutral-400 block mb-1">EBITDA</label>
+                <label className="text-content-muted block mb-1">EBITDA</label>
                 <input
                   type="number"
                   value={ebitda}
                   onChange={(e) => setEbitda(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Direct Taxes Paid</label>
+                <label className="text-content-muted block mb-1">Direct Taxes Paid</label>
                 <input
                   type="number"
                   value={taxPaid}
                   onChange={(e) => setTaxPaid(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Annual Principal Repayment</label>
+                <label className="text-content-muted block mb-1">Annual Principal Repayment</label>
                 <input
                   type="number"
                   value={principal}
                   onChange={(e) => setPrincipal(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Interest Expense</label>
+                <label className="text-content-muted block mb-1">Interest Expense</label>
                 <input
                   type="number"
                   value={interest}
                   onChange={(e) => setInterest(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Bank Covenant Underwriting
             </h3>
             <div className="space-y-2">
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Net Operating Cash</span>
-                <span className="text-white font-bold">₹{netOperatingCash} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Net Operating Cash</span>
+                <span className="text-content-primary font-bold">₹{netOperatingCash} Cr</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Total Debt Service</span>
-                <span className="text-white font-bold">₹{totalDebtService} Cr</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Total Debt Service</span>
+                <span className="text-content-primary font-bold">₹{totalDebtService} Cr</span>
               </div>
-              <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-                <span className="text-neutral-400">Interest Coverage (ICR)</span>
-                <span className="text-cyan-400 font-bold">{icr}x</span>
+              <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+                <span className="text-content-muted">Interest Coverage (ICR)</span>
+                <span className="text-brand font-bold">{icr}x</span>
               </div>
             </div>
 
             <div className="p-4 rounded bg-emerald-950/40 border border-emerald-500/40 text-center">
-              <span className="text-[11px] text-emerald-300 font-semibold uppercase block mb-1">
+              <span className="text-[11px] text-success font-semibold uppercase block mb-1">
                 Debt Service Coverage Ratio (DSCR)
               </span>
-              <div className="text-3xl font-extrabold text-white">{dscr}x</div>
+              <div className="text-3xl font-extrabold text-content-primary">{dscr}x</div>
               <span
                 className={`text-[10px] font-bold mt-1.5 inline-block px-2.5 py-0.5 rounded ${
                   dscr >= 1.5
-                    ? 'bg-emerald-500/20 text-emerald-300'
+                    ? 'bg-emerald-500/20 text-success'
                     : dscr >= 1.25
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : 'bg-rose-500/20 text-rose-300'
+                    ? 'bg-amber-500/20 text-warning'
+                    : 'bg-rose-500/20 text-error'
                 }`}
               >
                 {dscr >= 1.5 ? '✓ APPROVED: High Lending Cushion' : dscr >= 1.25 ? '⚠ CONDITIONAL: Tight Debt Service' : '✕ REJECTED: High Default Risk'}
@@ -587,53 +587,53 @@ export default function FinanceLabView() {
       {/* ── WORKSTATION 6: CCA COMPARABLE MULTIPLES ── */}
       {activeLab === 'cca' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono text-xs">
-          <div className="lg:col-span-7 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Comparable Companies Valuation Inputs
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-neutral-400 block mb-1">Target EBITDA (₹ Cr)</label>
+                <label className="text-content-muted block mb-1">Target EBITDA (₹ Cr)</label>
                 <input
                   type="number"
                   value={targetEbitda}
                   onChange={(e) => setTargetEbitda(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Peer Median EV/EBITDA</label>
+                <label className="text-content-muted block mb-1">Peer Median EV/EBITDA</label>
                 <input
                   type="number"
                   step="0.1"
                   value={peerMultiple}
                   onChange={(e) => setPeerMultiple(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Target Net Debt (₹ Cr)</label>
+                <label className="text-content-muted block mb-1">Target Net Debt (₹ Cr)</label>
                 <input
                   type="number"
                   value={targetNetDebt}
                   onChange={(e) => setTargetNetDebt(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Relative Valuation Output
             </h3>
-            <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-              <span className="text-neutral-400">Implied Enterprise Value</span>
-              <span className="text-cyan-400 font-bold">₹{Math.round(impliedEv)} Cr</span>
+            <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+              <span className="text-content-muted">Implied Enterprise Value</span>
+              <span className="text-brand font-bold">₹{Math.round(impliedEv)} Cr</span>
             </div>
             <div className="p-4 bg-cyan-950/40 border border-cyan-500/40 rounded text-center">
-              <span className="text-[11px] text-cyan-300 font-semibold block uppercase">Implied Equity Value</span>
-              <div className="text-3xl font-extrabold text-white mt-1">₹{Math.round(impliedEquityVal)} Cr</div>
+              <span className="text-[11px] text-brand font-semibold block uppercase">Implied Equity Value</span>
+              <div className="text-3xl font-extrabold text-content-primary mt-1">₹{Math.round(impliedEquityVal)} Cr</div>
             </div>
           </div>
         </div>
@@ -642,90 +642,90 @@ export default function FinanceLabView() {
       {/* ── WORKSTATION 7: LBO DEBT WATERFALL & IRR ── */}
       {activeLab === 'lbo' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono text-xs">
-          <div className="lg:col-span-7 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Sponsor Buyout & Exit Assumptions
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-neutral-400 block mb-1">Entry EBITDA (₹ Cr)</label>
+                <label className="text-content-muted block mb-1">Entry EBITDA (₹ Cr)</label>
                 <input
                   type="number"
                   value={entryEbitda}
                   onChange={(e) => setEntryEbitda(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Entry EV Multiple</label>
+                <label className="text-content-muted block mb-1">Entry EV Multiple</label>
                 <input
                   type="number"
                   step="0.5"
                   value={entryMultiple}
                   onChange={(e) => setEntryMultiple(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Debt Financing %</label>
+                <label className="text-content-muted block mb-1">Debt Financing %</label>
                 <input
                   type="number"
                   value={leverageDebtPct}
                   onChange={(e) => setLeverageDebtPct(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Exit EBITDA (₹ Cr)</label>
+                <label className="text-content-muted block mb-1">Exit EBITDA (₹ Cr)</label>
                 <input
                   type="number"
                   value={exitEbitda}
                   onChange={(e) => setExitEbitda(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Exit Multiple</label>
+                <label className="text-content-muted block mb-1">Exit Multiple</label>
                 <input
                   type="number"
                   step="0.5"
                   value={exitMultiple}
                   onChange={(e) => setExitMultiple(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
               <div>
-                <label className="text-neutral-400 block mb-1">Holding Period (Years)</label>
+                <label className="text-content-muted block mb-1">Holding Period (Years)</label>
                 <input
                   type="number"
                   value={holdingYears}
                   onChange={(e) => setHoldingYears(parseFloat(e.target.value) || 5)}
-                  className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                  className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
                 />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-3">
-            <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-lg p-5 space-y-3">
+            <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
               Sponsor Returns (MoIC & IRR)
             </h3>
-            <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-              <span className="text-neutral-400">Sponsor Equity Invested</span>
-              <span className="text-white font-bold">₹{Math.round(sponsorSunkEquity)} Cr</span>
+            <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+              <span className="text-content-muted">Sponsor Equity Invested</span>
+              <span className="text-content-primary font-bold">₹{Math.round(sponsorSunkEquity)} Cr</span>
             </div>
-            <div className="p-2.5 bg-[#080d1a] rounded border border-neutral-800 flex justify-between">
-              <span className="text-neutral-400">Sponsor Exit Equity</span>
-              <span className="text-white font-bold">₹{Math.round(sponsorExitEquity)} Cr</span>
+            <div className="p-2.5 bg-surface-muted rounded border border-border flex justify-between">
+              <span className="text-content-muted">Sponsor Exit Equity</span>
+              <span className="text-content-primary font-bold">₹{Math.round(sponsorExitEquity)} Cr</span>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <div className="p-3 bg-cyan-950/40 border border-cyan-500/40 rounded text-center">
-                <span className="text-[10px] text-cyan-300 uppercase block">Multiple on Invested Capital</span>
-                <div className="text-2xl font-black text-white mt-1">{moic}x</div>
+                <span className="text-[10px] text-brand uppercase block">Multiple on Invested Capital</span>
+                <div className="text-2xl font-black text-content-primary mt-1">{moic}x</div>
               </div>
               <div className="p-3 bg-emerald-950/40 border border-emerald-500/40 rounded text-center">
-                <span className="text-[10px] text-emerald-300 uppercase block">Internal Rate of Return</span>
-                <div className="text-2xl font-black text-emerald-400 mt-1">{irr}%</div>
+                <span className="text-[10px] text-success uppercase block">Internal Rate of Return</span>
+                <div className="text-2xl font-black text-success mt-1">{irr}%</div>
               </div>
             </div>
           </div>
@@ -734,61 +734,61 @@ export default function FinanceLabView() {
 
       {/* ── WORKSTATION 8: EV BRIDGE ── */}
       {activeLab === 'ev-bridge' && (
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4 font-mono text-xs">
-          <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+        <div className="bg-surface border border-border rounded-lg p-5 space-y-4 font-mono text-xs">
+          <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
             Enterprise Value to Equity Value Bridge Calculator
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
-              <label className="text-neutral-400 block mb-1">Market Cap (+)</label>
+              <label className="text-content-muted block mb-1">Market Cap (+)</label>
               <input
                 type="number"
                 value={bridgeMktCap}
                 onChange={(e) => setBridgeMktCap(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Total Debt (+)</label>
+              <label className="text-content-muted block mb-1">Total Debt (+)</label>
               <input
                 type="number"
                 value={bridgeDebt}
                 onChange={(e) => setBridgeDebt(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Cash & Equiv (−)</label>
+              <label className="text-content-muted block mb-1">Cash & Equiv (−)</label>
               <input
                 type="number"
                 value={bridgeCash}
                 onChange={(e) => setBridgeCash(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Minority Interest (+)</label>
+              <label className="text-content-muted block mb-1">Minority Interest (+)</label>
               <input
                 type="number"
                 value={bridgeMinority}
                 onChange={(e) => setBridgeMinority(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Associates/JV (−)</label>
+              <label className="text-content-muted block mb-1">Associates/JV (−)</label>
               <input
                 type="number"
                 value={bridgeAssociates}
                 onChange={(e) => setBridgeAssociates(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
           </div>
           <div className="p-4 bg-cyan-950/40 border border-cyan-500/40 rounded text-center">
-            <span className="text-[11px] text-cyan-300 font-semibold block uppercase">Enterprise Value (EV)</span>
-            <div className="text-3xl font-extrabold text-white mt-1">₹{computedEv} Cr</div>
-            <span className="text-[10px] text-neutral-400 block mt-1">
+            <span className="text-[11px] text-brand font-semibold block uppercase">Enterprise Value (EV)</span>
+            <div className="text-3xl font-extrabold text-content-primary mt-1">₹{computedEv} Cr</div>
+            <span className="text-[10px] text-content-muted block mt-1">
               Formula: Market Cap + Total Debt − Cash + Minority Interest − Equity in Affiliates
             </span>
           </div>
@@ -797,43 +797,43 @@ export default function FinanceLabView() {
 
       {/* ── WORKSTATION 9: WORKING CAPITAL & CCC ── */}
       {activeLab === 'nwc' && (
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4 font-mono text-xs">
-          <h3 className="font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+        <div className="bg-surface border border-border rounded-lg p-5 space-y-4 font-mono text-xs">
+          <h3 className="font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
             Cash Conversion Cycle (CCC) & Operating Working Capital
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-neutral-400 block mb-1">Days Sales Outstanding (DSO)</label>
+              <label className="text-content-muted block mb-1">Days Sales Outstanding (DSO)</label>
               <input
                 type="number"
                 value={dso}
                 onChange={(e) => setDso(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Days Inventory Outstanding (DIO)</label>
+              <label className="text-content-muted block mb-1">Days Inventory Outstanding (DIO)</label>
               <input
                 type="number"
                 value={dio}
                 onChange={(e) => setDio(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
             <div>
-              <label className="text-neutral-400 block mb-1">Days Payables Outstanding (DPO)</label>
+              <label className="text-content-muted block mb-1">Days Payables Outstanding (DPO)</label>
               <input
                 type="number"
                 value={dpo}
                 onChange={(e) => setDpo(parseFloat(e.target.value) || 0)}
-                className="w-full bg-[#080d1a] border border-neutral-800 rounded p-2 text-white"
+                className="w-full bg-surface-muted border border-border rounded p-2 text-content-primary"
               />
             </div>
           </div>
           <div className="p-4 bg-emerald-950/40 border border-emerald-500/40 rounded text-center">
-            <span className="text-[11px] text-emerald-300 font-semibold block uppercase">Cash Conversion Cycle</span>
-            <div className="text-3xl font-extrabold text-white mt-1">{ccc} Days</div>
-            <span className="text-[10px] text-neutral-400 block mt-1">
+            <span className="text-[11px] text-success font-semibold block uppercase">Cash Conversion Cycle</span>
+            <div className="text-3xl font-extrabold text-content-primary mt-1">{ccc} Days</div>
+            <span className="text-[10px] text-content-muted block mt-1">
               DSO ({dso}d) + DIO ({dio}d) − DPO ({dpo}d) = {ccc} days working capital liquidity gap
             </span>
           </div>
@@ -842,8 +842,8 @@ export default function FinanceLabView() {
 
       {/* ── WORKSTATION 10: EXCEL FUNCTIONS ── */}
       {activeLab === 'excel' && (
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-5 space-y-4">
-          <h3 className="text-xs font-mono font-bold text-white uppercase tracking-wider border-b border-neutral-800 pb-2">
+        <div className="bg-surface border border-border rounded-lg p-5 space-y-4">
+          <h3 className="text-xs font-mono font-bold text-content-primary uppercase tracking-wider border-b border-border pb-2">
             Institutional Excel Financial Functions & Auditing Keybindings
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
@@ -855,9 +855,9 @@ export default function FinanceLabView() {
               { func: '=PMT(rate, nper, pv)', desc: 'Calculates constant installment loan amortization for bank debt service.' },
               { func: 'Ctrl + [ / F5 + Enter', desc: 'Directly trace precedent cells across sheets, speeding up model error auditing by 10x.' },
             ].map((item, idx) => (
-              <div key={idx} className="p-3 rounded bg-[#080d1a] border border-neutral-800">
-                <span className="text-cyan-400 font-bold block mb-1">{item.func}</span>
-                <p className="text-neutral-400 font-sans text-xs">{item.desc}</p>
+              <div key={idx} className="p-3 rounded bg-surface-muted border border-border">
+                <span className="text-brand font-bold block mb-1">{item.func}</span>
+                <p className="text-content-muted font-sans text-xs">{item.desc}</p>
               </div>
             ))}
           </div>

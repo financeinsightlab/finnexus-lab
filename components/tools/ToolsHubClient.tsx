@@ -125,14 +125,14 @@ export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: Reac
                   onClick={() => setSelectedCat(category)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
                     isActive
-                      ? 'bg-teal-600 text-white font-semibold shadow-xs'
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                       : 'bg-card text-muted-foreground hover:text-foreground hover:bg-muted border border-border'
                   }`}
                 >
                   <span>{category}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
+                      isActive ? 'bg-primary-foreground/10 text-primary-foreground' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {count}
@@ -161,7 +161,7 @@ export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: Reac
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center px-4 py-2 text-sm font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 shadow-xs transition-colors"
+              className="inline-flex items-center px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover shadow-xs transition-colors"
             >
               Clear filters and view all models
             </button>
@@ -193,8 +193,8 @@ export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: Reac
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border shadow-xs ${
                           tool.gated
-                            ? 'bg-amber-500/90 text-white border-amber-400/50 backdrop-blur-xs'
-                            : 'bg-emerald-600/90 text-white border-emerald-400/50 backdrop-blur-xs'
+                            ? 'bg-warning-muted text-warning border-warning/40 backdrop-blur-xs'
+                            : 'bg-success-muted text-success border-success/40 backdrop-blur-xs'
                         }`}
                       >
                         {tool.gated ? 'Pro' : tool.slug === 'dcf-valuation-model' ? 'Free core' : 'Free'}

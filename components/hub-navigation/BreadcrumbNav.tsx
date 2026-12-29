@@ -37,7 +37,7 @@ export default function BreadcrumbNav({ items, className = '' }: BreadcrumbNavPr
             const isLast = index === items.length - 1;
             return (
               <li key={index} className="flex items-center gap-1.5">
-                {index > 0 && <span className="text-content-muted/60 select-none">/</span>}
+                {index > 0 && <span className="text-content-muted select-none">/</span>}
                 {item.href && !isLast ? (
                   <Link prefetch={false}
                     href={item.href}

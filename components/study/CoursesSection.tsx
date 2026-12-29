@@ -27,7 +27,7 @@ const COURSES = [
     accent: '20,184,166',          // teal
     accentClass: 'teal',
     borderHover: 'hover:border-teal-500/50',
-    badge: 'bg-teal-500/15 text-teal-400 border-teal-500/25',
+    badge: 'bg-surface text-brand border-brand/25',
     badgeLabel: '60-Day Plan',
     tagline: 'FREE · STRUCTURED · CAREER-READY',
     title: 'Placement Preparation Tracker',
@@ -51,7 +51,7 @@ const COURSES = [
     accent: '245,158,11',          // amber
     accentClass: 'amber',
     borderHover: 'hover:border-amber-500/50',
-    badge: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
+    badge: 'bg-surface text-warning border-warning/25',
     badgeLabel: '54 Tracks',
     tagline: 'FREE · ZERO → EXPERT · 383 LESSONS',
     title: 'Skill Academy — Zero → Expert',
@@ -75,7 +75,7 @@ const COURSES = [
     accent: '139,92,246',          // violet
     accentClass: 'violet',
     borderHover: 'hover:border-violet-500/50',
-    badge: 'bg-violet-500/15 text-violet-400 border-violet-500/25',
+    badge: 'bg-surface text-accent-violet border-accent-violet/25',
     badgeLabel: '15 Levels',
     tagline: 'FREE · SIGNALPATH · 100+ LESSONS',
     title: 'Analyst Complete Course',
@@ -108,12 +108,12 @@ function CourseCard({ course, index }: { course: (typeof COURSES)[0]; index: num
       const rect = card.getBoundingClientRect()
       const x = e.clientX - rect.left
       const y = e.clientY - rect.top
-      const rotY =  ((x / rect.width)  - 0.5) * 14
-      const rotX = -((y / rect.height) - 0.5) * 10
+      const rotY =  ((x / rect.width)  - 0.5) * 5
+      const rotX = -((y / rect.height) - 0.5) * 4
       cancelAnimationFrame(rafRef.current)
       rafRef.current = requestAnimationFrame(() => {
         if (!cardRef.current) return
-        cardRef.current.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`
+        cardRef.current.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.005)`
         cardRef.current.style.boxShadow = `0 30px 70px rgba(${course.accent},0.25), 0 0 0 1px rgba(${course.accent},0.3)`
       })
     },
@@ -142,7 +142,7 @@ function CourseCard({ course, index }: { course: (typeof COURSES)[0]; index: num
       }}
     >
       {/* ── Image Banner ── */}
-      <div className="relative w-full h-44 overflow-hidden">
+      <div className="relative w-full h-36 sm:h-40 overflow-hidden">
         <Image
           src={course.image}
           alt={course.title}
@@ -159,7 +159,7 @@ function CourseCard({ course, index }: { course: (typeof COURSES)[0]; index: num
         />
         {/* Top-left tagline */}
         <div className="absolute top-3 left-3">
-          <span className="text-[9px] font-black uppercase tracking-widest text-white/50 bg-black/40 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
+          <span className="text-[9px] font-black uppercase tracking-widest !text-[#ffffff] bg-[#111827]/95 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10">
             {course.tagline}
           </span>
         </div>
@@ -184,7 +184,7 @@ function CourseCard({ course, index }: { course: (typeof COURSES)[0]; index: num
       {/* ── Card Body ── */}
       <div className="p-5" style={{ transform: 'translateZ(20px)' }}>
         {/* Subtitle */}
-        <p className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: `rgb(${course.accent})` }}>
+        <p className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: course.accentClass === 'amber' ? 'hsl(var(--warning))' : course.accentClass === 'violet' ? 'hsl(var(--accent-violet))' : 'hsl(var(--brand))' }}>
           {course.subtitle}
         </p>
 

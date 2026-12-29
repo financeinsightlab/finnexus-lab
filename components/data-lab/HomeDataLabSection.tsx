@@ -56,7 +56,7 @@ export default function HomeDataLabSection() {
                     className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2.5 py-1 text-[11px] font-medium text-emerald-300 backdrop-blur dark:text-cinema-aurora">
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#111827]/95 px-2.5 py-1 text-[11px] font-medium !text-[#ffffff] backdrop-blur">
                     <FlaskConical className="h-3 w-3" /> Data Lab
                   </span>
                 </div>

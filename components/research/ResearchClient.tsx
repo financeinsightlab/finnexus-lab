@@ -191,7 +191,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Link
                     href={`/research/${featuredReport.slug}`}
-                    className="px-5 py-2.5 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover transition-colors shadow-sm inline-flex items-center gap-1.5"
                   >
                     Read Full Report <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -325,7 +325,7 @@ export default function ResearchClient({ posts }: ResearchClientProps) {
                   <span>{s}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                      active ? 'bg-primary-foreground/25 text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      active ? 'bg-primary-foreground/10 text-primary-foreground' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {count}

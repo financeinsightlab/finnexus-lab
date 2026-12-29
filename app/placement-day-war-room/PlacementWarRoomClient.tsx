@@ -328,36 +328,36 @@ export default function PlacementWarRoomClient({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
+    <div className="min-h-screen bg-background text-content-primary font-sans">
       {/* ── TOP NAV HEADER ── */}
-      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40">
+      <header className="border-b border-border bg-background backdrop-blur sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
-              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center font-black text-slate-950 text-sm shadow">
+              <span className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center font-black text-primary-foreground text-sm shadow">
                 KA
               </span>
-              <span className="font-bold text-sm tracking-tight text-white group-hover:text-amber-400 transition hidden sm:inline">
+              <span className="font-bold text-sm tracking-tight text-content-primary group-hover:text-warning transition hidden sm:inline">
                 Kunwar Analytics
               </span>
             </Link>
-            <span className="text-slate-600">/</span>
-            <span className="font-semibold text-xs sm:text-sm text-amber-400">
+            <span className="text-content-muted">/</span>
+            <span className="font-semibold text-xs sm:text-sm text-warning">
               Placement Day War Room 2.0
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-muted border border-border text-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-slate-300 font-medium hidden md:inline">Institutional OS · Unlimited Access</span>
-              <span className="text-amber-400 font-mono font-bold">∞</span>
+              <span className="text-content-secondary font-medium hidden md:inline">Institutional OS · Unlimited Access</span>
+              <span className="text-warning font-mono font-bold">∞</span>
             </div>
 
             {isAdmin && (
               <Link
                 href="/admin"
-                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition hidden sm:inline"
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-warning border border-amber-500/30 hover:bg-amber-500/20 transition hidden sm:inline"
               >
                 Admin
               </Link>
@@ -367,51 +367,51 @@ export default function PlacementWarRoomClient({
       </header>
 
       {/* ── INSTITUTIONAL TERMINAL RIBBON HEADER ── */}
-      <section className="border-b border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 px-4 sm:px-6 py-6">
+      <section className="border-b border-border bg-gradient-to-b from-surface via-surface to-surface px-4 sm:px-6 py-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-400 bg-amber-400/10 border border-amber-400/20 px-3 py-1 rounded-full mb-2">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-warning bg-amber-400/10 border border-amber-400/20 px-3 py-1 rounded-full mb-2">
                 <span>🎓 AI Finance Placement Operating System — Powered by Central AI Gateway & Institutional Evaluation</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-content-primary tracking-tight">
                 Finance Placement Operating System
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-3xl mt-1">
+              <p className="text-xs sm:text-sm text-content-muted max-w-3xl mt-1">
                 Full-funnel campus placement preparation for IIM, Goldman Sachs India, Avendus Capital, Kotak IB, and Big 4 TAS.
                 Integrated diagnostics, AI career coaching, 6-round placement day simulation, and 10 technical finance workstations.
               </p>
             </div>
 
             {/* Quick Readiness Widget */}
-            <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 self-start md:self-auto shadow-inner">
-              <div className="text-center px-3 border-r border-slate-800">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Practiced</div>
-                <div className="text-lg font-bold text-white font-mono">{sessionGradedHistory.length}</div>
+            <div className="flex items-center gap-3 bg-background border border-border rounded-2xl p-3 self-start md:self-auto shadow-inner">
+              <div className="text-center px-3 border-r border-border">
+                <div className="text-[10px] text-content-muted uppercase font-semibold">Practiced</div>
+                <div className="text-lg font-bold text-content-primary font-mono">{sessionGradedHistory.length}</div>
               </div>
-              <div className="text-center px-3 border-r border-slate-800">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Mock Avg</div>
-                <div className="text-lg font-bold text-amber-400 font-mono">
+              <div className="text-center px-3 border-r border-border">
+                <div className="text-[10px] text-content-muted uppercase font-semibold">Mock Avg</div>
+                <div className="text-lg font-bold text-warning font-mono">
                   {sessionGradedHistory.length ? avgInterviewScore() + '/10' : '—'}
                 </div>
               </div>
               <div className="text-center px-3">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Bank Size</div>
-                <div className="text-lg font-bold text-emerald-400 font-mono">{initialQuestions.length}</div>
+                <div className="text-[10px] text-content-muted uppercase font-semibold">Bank Size</div>
+                <div className="text-lg font-bold text-success font-mono">{initialQuestions.length}</div>
               </div>
             </div>
           </div>
 
           {/* ── TERMINAL TABS NAVIGATION ── */}
-          <div className="flex items-center gap-2 overflow-x-auto mt-6 pt-2 border-t border-slate-800/80 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto mt-6 pt-2 border-t border-border no-scrollbar">
             {navTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => handleNavigateToTab(tab.id)}
                 className={`text-xs font-semibold px-3.5 py-2.5 rounded-xl transition whitespace-nowrap flex items-center gap-2 ${
                   activeTab === tab.id
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/10'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800/80'
+                    ? 'bg-primary text-primary-foreground font-bold shadow-md shadow-amber-500/10'
+                    : 'bg-background text-content-muted hover:text-content-primary hover:bg-surface-muted border border-border'
                 }`}
               >
                 <span>{tab.icon}</span>
@@ -458,17 +458,17 @@ export default function PlacementWarRoomClient({
         {activeTab === 'simulator' && (
           <div className="space-y-6">
             {/* Control Bar: Role, Company, Type, Stress Toggle */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <div className="bg-background border border-border rounded-2xl p-4 sm:p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Role */}
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-semibold text-content-muted uppercase tracking-wider block mb-1">
                     Target Role:
                   </label>
                   <select
                     value={selectedRole}
                     onChange={(e) => setSelectedRole(e.target.value as InterviewRole)}
-                    className="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-background border border-border text-xs rounded-xl p-2.5 text-content-primary focus:outline-none focus:border-amber-500"
                   >
                     {Object.entries(ROLE_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>{label}</option>
@@ -478,13 +478,13 @@ export default function PlacementWarRoomClient({
 
                 {/* Company */}
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-semibold text-content-muted uppercase tracking-wider block mb-1">
                     Target Firm:
                   </label>
                   <select
                     value={selectedCompany}
                     onChange={(e) => setSelectedCompany(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-background border border-border text-xs rounded-xl p-2.5 text-content-primary focus:outline-none focus:border-amber-500"
                   >
                     {(ROLE_COMPANIES[selectedRole] || []).map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -494,13 +494,13 @@ export default function PlacementWarRoomClient({
 
                 {/* Question Type */}
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-semibold text-content-muted uppercase tracking-wider block mb-1">
                     Category:
                   </label>
                   <select
                     value={selectedType}
                     onChange={(e) => { setSelectedType(e.target.value); setActiveQuestionIndex(0); }}
-                    className="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-background border border-border text-xs rounded-xl p-2.5 text-content-primary focus:outline-none focus:border-amber-500"
                   >
                     <option value="ALL">All Categories</option>
                     <option value="TECHNICAL">Technical (DCF, WACC, Ratios)</option>
@@ -513,16 +513,16 @@ export default function PlacementWarRoomClient({
 
                 {/* Mode & Timer */}
                 <div className="flex items-end justify-between gap-2">
-                  <div className="flex-1 bg-slate-950 border border-slate-800 p-2 rounded-xl flex items-center justify-between">
-                    <span className="text-xs text-slate-400 font-medium">⏱ Elapsed</span>
-                    <span className="text-sm font-mono font-bold text-amber-400">{fmt(timerSeconds)}</span>
+                  <div className="flex-1 bg-background border border-border p-2 rounded-xl flex items-center justify-between">
+                    <span className="text-xs text-content-muted font-medium">⏱ Elapsed</span>
+                    <span className="text-sm font-mono font-bold text-warning">{fmt(timerSeconds)}</span>
                   </div>
                   <button
                     onClick={() => setStressMode(!stressMode)}
                     className={`px-3 py-2 rounded-xl text-xs font-semibold border transition ${
                       stressMode
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
-                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                        ? 'bg-rose-500/20 text-error border-rose-500/50'
+                        : 'bg-background text-content-muted border-border hover:text-content-primary'
                     }`}
                   >
                     {stressMode ? '⚡ Stress: ON' : 'Stress Mode'}
@@ -536,48 +536,48 @@ export default function PlacementWarRoomClient({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left 7 cols: Question & Answer Editor */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                    <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
+                  <div className="bg-background border border-border rounded-2xl p-6">
+                    <div className="flex items-center justify-between text-xs text-content-muted mb-3">
                       <span>Question {activeQuestionIndex + 1} of {filteredQuestions.length}</span>
                       <div className="flex items-center gap-2">
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
-                          currentQuestion.difficulty === 'KILLER' ? 'bg-rose-500/20 text-rose-400' :
-                          currentQuestion.difficulty === 'HARD' ? 'bg-orange-500/20 text-orange-400' :
-                          'bg-emerald-500/20 text-emerald-400'
+                          currentQuestion.difficulty === 'KILLER' ? 'bg-rose-500/20 text-error' :
+                          currentQuestion.difficulty === 'HARD' ? 'bg-orange-500/20 text-warning' :
+                          'bg-emerald-500/20 text-success'
                         }`}>
                           {currentQuestion.difficulty}
                         </span>
-                        <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded uppercase font-semibold">
+                        <span className="text-[10px] bg-surface-muted text-content-secondary px-2 py-0.5 rounded uppercase font-semibold">
                           {currentQuestion.type}
                         </span>
                       </div>
                     </div>
 
-                    <h2 className="text-base sm:text-lg font-semibold text-white leading-relaxed mb-4">
+                    <h2 className="text-base sm:text-lg font-semibold text-content-primary leading-relaxed mb-4">
                       {currentQuestion.question}
                     </h2>
 
                     {currentQuestion.indianContext && (
-                      <div className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-4">
+                      <div className="text-xs text-warning bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-4">
                         🇮🇳 <span className="font-semibold">India Context:</span> {currentQuestion.indianContext}
                       </div>
                     )}
 
                     {showHint && currentQuestion.hint && (
-                      <div className="text-xs text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3 mb-4">
+                      <div className="text-xs text-brand bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-3 mb-4">
                         💡 <span className="font-semibold">Hint:</span> {currentQuestion.hint}
                       </div>
                     )}
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-slate-300">
+                        <label className="text-xs font-semibold text-content-secondary">
                           Your Answer:
                         </label>
                         {!showHint && currentQuestion.hint && (
                           <button
                             onClick={() => setShowHint(true)}
-                            className="text-[11px] text-amber-400 hover:underline"
+                            className="text-[11px] text-warning hover:underline"
                           >
                             Show Hint 💡
                           </button>
@@ -590,24 +590,24 @@ export default function PlacementWarRoomClient({
                         value={userAnswer}
                         onChange={(e) => setUserAnswer(e.target.value)}
                         placeholder="State your answer clearly: mention formulas, balance sheet linkages, cash impacts, or regulatory nuances..."
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition resize-none font-sans leading-relaxed"
+                        className="w-full bg-background border border-border rounded-xl p-4 text-sm text-content-primary placeholder:text-content-muted focus:outline-none focus:border-amber-500 transition resize-none font-sans leading-relaxed"
                       />
 
                       <div className="flex items-center justify-between pt-2">
-                        <span className="text-xs text-slate-500 font-mono">
+                        <span className="text-xs text-content-muted font-mono">
                           {userAnswer.trim().split(/\s+/).filter(Boolean).length} words
                         </span>
                         <div className="flex items-center gap-3">
                           <button
                             onClick={handleNext}
-                            className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800 transition"
+                            className="px-4 py-2 rounded-xl border border-border text-content-secondary text-xs font-semibold hover:bg-surface-muted transition"
                           >
                             Skip / Next →
                           </button>
                           <button
                             onClick={handleSubmit}
                             disabled={isGrading || userAnswer.trim().length < 5}
-                            className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition shadow-lg shadow-amber-500/10"
+                            className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition shadow-lg shadow-amber-500/10"
                           >
                             {isGrading ? 'AI Evaluating...' : 'Submit Answer →'}
                           </button>
@@ -620,38 +620,38 @@ export default function PlacementWarRoomClient({
                 {/* Right 5 cols: AI Feedback & Evaluation */}
                 <div className="lg:col-span-5 space-y-4">
                   {gradedResult ? (
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <div className="bg-background border border-border rounded-2xl p-6 space-y-4">
+                      <div className="flex items-center justify-between pb-3 border-b border-border">
                         <div>
-                          <span className="text-xs text-slate-400 uppercase font-semibold">Evaluation Score</span>
-                          <div className="text-3xl font-black text-amber-400 mt-0.5">
-                            {gradedResult.score} <span className="text-sm font-normal text-slate-400">/ 10</span>
+                          <span className="text-xs text-content-muted uppercase font-semibold">Evaluation Score</span>
+                          <div className="text-3xl font-black text-warning mt-0.5">
+                            {gradedResult.score} <span className="text-sm font-normal text-content-muted">/ 10</span>
                           </div>
                         </div>
                         <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
-                          gradedResult.grade === 'EXCELLENT' ? 'bg-emerald-500/20 text-emerald-400' :
-                          gradedResult.grade === 'GOOD' ? 'bg-amber-500/20 text-amber-400' :
-                          gradedResult.grade === 'AVERAGE' ? 'bg-orange-500/20 text-orange-400' :
-                          'bg-rose-500/20 text-rose-400'
+                          gradedResult.grade === 'EXCELLENT' ? 'bg-emerald-500/20 text-success' :
+                          gradedResult.grade === 'GOOD' ? 'bg-amber-500/20 text-warning' :
+                          gradedResult.grade === 'AVERAGE' ? 'bg-orange-500/20 text-warning' :
+                          'bg-rose-500/20 text-error'
                         }`}>
                           {gradedResult.grade}
                         </span>
                       </div>
 
                       <div>
-                        <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Interviewer Feedback</h4>
-                        <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                        <h4 className="text-xs font-bold text-content-secondary uppercase tracking-wider mb-1.5">Interviewer Feedback</h4>
+                        <p className="text-xs text-content-secondary leading-relaxed bg-background p-3 rounded-xl border border-border">
                           {gradedResult.feedback}
                         </p>
                       </div>
 
                       {gradedResult.strengths.length > 0 && (
                         <div>
-                          <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5">What You Did Well</h4>
+                          <h4 className="text-xs font-bold text-success uppercase tracking-wider mb-1.5">What You Did Well</h4>
                           <ul className="space-y-1">
                             {gradedResult.strengths.map((str, idx) => (
-                              <li key={idx} className="text-xs text-slate-300 flex items-start gap-2">
-                                <span className="text-emerald-400">✓</span> {str}
+                              <li key={idx} className="text-xs text-content-secondary flex items-start gap-2">
+                                <span className="text-success">✓</span> {str}
                               </li>
                             ))}
                           </ul>
@@ -660,11 +660,11 @@ export default function PlacementWarRoomClient({
 
                       {gradedResult.missedPoints.length > 0 && (
                         <div>
-                          <h4 className="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">Points Missed</h4>
+                          <h4 className="text-xs font-bold text-error uppercase tracking-wider mb-1.5">Points Missed</h4>
                           <ul className="space-y-1">
                             {gradedResult.missedPoints.map((mp, idx) => (
-                              <li key={idx} className="text-xs text-slate-400 flex items-start gap-2">
-                                <span className="text-rose-400">•</span> {mp}
+                              <li key={idx} className="text-xs text-content-muted flex items-start gap-2">
+                                <span className="text-error">•</span> {mp}
                               </li>
                             ))}
                           </ul>
@@ -673,8 +673,8 @@ export default function PlacementWarRoomClient({
 
                       {gradedResult.betterAnswer && (
                         <div>
-                          <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5">Recommended Model Answer</h4>
-                          <p className="text-xs text-slate-300 leading-relaxed bg-cyan-950/20 border border-cyan-800/30 p-3 rounded-xl font-mono text-[11px]">
+                          <h4 className="text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Recommended Model Answer</h4>
+                          <p className="text-xs text-content-secondary leading-relaxed bg-brand-muted/50 border border-brand/25 p-3 rounded-xl font-mono text-[11px]">
                             {gradedResult.betterAnswer}
                           </p>
                         </div>
@@ -683,25 +683,25 @@ export default function PlacementWarRoomClient({
                       <div className="pt-2">
                         <button
                           onClick={handleNext}
-                          className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs uppercase tracking-wider transition"
+                          className="w-full py-2.5 rounded-xl bg-surface-muted hover:bg-surface-muted text-content-primary font-semibold text-xs uppercase tracking-wider transition"
                         >
                           Next Question →
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl mx-auto">
+                    <div className="bg-background border border-border rounded-2xl p-6 text-center space-y-4">
+                      <div className="w-12 h-12 rounded-2xl bg-surface-muted flex items-center justify-center text-2xl mx-auto">
                         🤖
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-white">Institutional AI Grader</h4>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <h4 className="text-sm font-bold text-content-primary">Institutional AI Grader</h4>
+                        <p className="text-xs text-content-muted mt-1">
                           Submit your answer on the left. The engine evaluates technical precision, financial logic, and Indian market context.
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-left text-xs space-y-1.5 text-slate-400">
-                        <div className="font-semibold text-slate-300 mb-1">Scoring Criteria:</div>
+                      <div className="p-3.5 rounded-xl bg-background border border-border text-left text-xs space-y-1.5 text-content-muted">
+                        <div className="font-semibold text-content-secondary mb-1">Scoring Criteria:</div>
                         <div>• Technical Accuracy (35%)</div>
                         <div>• Conceptual Depth & Multi-Statement Links (25%)</div>
                         <div>• Financial Reasoning & Calculation Logic (20%)</div>
@@ -713,11 +713,11 @@ export default function PlacementWarRoomClient({
                 </div>
               </div>
             ) : (
-              <div className="p-12 text-center bg-slate-900 border border-slate-800 rounded-2xl">
-                <p className="text-slate-400 text-sm">No questions found matching your filter.</p>
+              <div className="p-12 text-center bg-background border border-border rounded-2xl">
+                <p className="text-content-muted text-sm">No questions found matching your filter.</p>
                 <button
                   onClick={() => { setSelectedType('ALL'); setSelectedRole('INVESTMENT_BANKING'); }}
-                  className="mt-3 text-xs text-amber-400 font-semibold"
+                  className="mt-3 text-xs text-warning font-semibold"
                 >
                   Reset filters
                 </button>
@@ -778,8 +778,8 @@ export default function PlacementWarRoomClient({
           <div className="space-y-6 pt-2">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white mb-1">Session Performance History</h2>
-                <p className="text-sm text-slate-400">
+                <h2 className="text-xl font-bold text-content-primary mb-1">Session Performance History</h2>
+                <p className="text-sm text-content-muted">
                   Detailed review of all answers evaluated during your placement preparation session.
                 </p>
               </div>
@@ -788,43 +788,43 @@ export default function PlacementWarRoomClient({
             {sessionGradedHistory.length > 0 ? (
               <div className="space-y-3">
                 {sessionGradedHistory.map((item, idx) => (
-                  <div key={idx} className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-wrap items-start justify-between gap-4">
+                  <div key={idx} className="bg-background border border-border rounded-xl p-5 flex flex-wrap items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs text-slate-500 font-mono">#{idx + 1}</span>
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                        <span className="text-xs text-content-muted font-mono">#{idx + 1}</span>
+                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-surface-muted text-content-muted">
                           {item.q.type}
                         </span>
-                        <span className="text-xs text-slate-500">· {item.q.difficulty}</span>
+                        <span className="text-xs text-content-muted">· {item.q.difficulty}</span>
                       </div>
-                      <p className="text-sm text-slate-200 font-medium">{item.q.question}</p>
-                      <p className="text-xs text-slate-400 mt-2 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                      <p className="text-sm text-content-primary font-medium">{item.q.question}</p>
+                      <p className="text-xs text-content-muted mt-2 bg-background p-2.5 rounded-lg border border-border">
                         Feedback: {item.g.feedback}
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
                       <div className={`text-2xl font-black ${
-                        item.g.score >= 8 ? 'text-emerald-400' :
-                        item.g.score >= 6 ? 'text-amber-400' : 'text-rose-400'
+                        item.g.score >= 8 ? 'text-success' :
+                        item.g.score >= 6 ? 'text-warning' : 'text-error'
                       }`}>
                         {item.g.score}/10
                       </div>
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">{item.g.grade}</div>
+                      <div className="text-[10px] text-content-muted uppercase font-semibold">{item.g.grade}</div>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-12 text-center bg-slate-900 border border-slate-800 rounded-2xl">
+              <div className="p-12 text-center bg-background border border-border rounded-2xl">
                 <span className="text-3xl block mb-2">📊</span>
-                <p className="text-slate-300 text-sm font-semibold">No questions evaluated in this session yet.</p>
-                <p className="text-slate-500 text-xs mt-1">
+                <p className="text-content-secondary text-sm font-semibold">No questions evaluated in this session yet.</p>
+                <p className="text-content-muted text-xs mt-1">
                   Answers evaluated in this mock interview session will appear here with feedback.
                 </p>
                 <button
                   onClick={() => setActiveTab('simulator')}
-                  className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition"
+                  className="mt-4 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover transition"
                 >
                   Start Practicing →
                 </button>

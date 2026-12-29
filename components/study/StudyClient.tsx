@@ -128,24 +128,24 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-surface-muted">
       {/* ─── Header ─── */}
-      <section className="relative overflow-hidden bg-brand-navy border-b border-white/5 py-14">
+      <section className="relative overflow-hidden bg-surface border-b border-border-subtle py-9 sm:py-11">
         <div className="relative z-10 max-w-[1400px] mx-auto px-6">
           <div className="text-center mb-8">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-teal-400 bg-teal-500/10 border border-teal-500/20 px-3 py-1 rounded-full">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-brand bg-brand-muted border border-teal-500/20 px-3 py-1 rounded-full">
               Learning Hub
             </span>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-white mt-4 mb-3">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-content-primary mt-4 mb-3">
               📖 Study Material
             </h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+            <p className="text-content-muted text-lg max-w-2xl mx-auto">
               Free resources on finance, business analytics, and research methodology.
               Learn at your own pace with articles, videos, courses, and downloadable notes.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link href="#featured-learning-programs" className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-teal-400">
+              <Link href="#featured-learning-programs" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover">
                 Choose from 3 separate programs <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/study/course" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+              <Link href="/study/course" className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-5 py-3 text-sm font-bold text-content-primary transition-colors hover:bg-accent">
                 Browse all 69 individual courses <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -153,18 +153,18 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
 
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-content-muted" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search study materials..."
-              className="w-full pl-12 pr-12 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-500/50 transition-colors"
+              className="w-full pl-12 pr-12 py-3.5 bg-surface-muted border border-border rounded-xl text-content-primary placeholder:text-content-muted focus:outline-none focus:border-teal-500/50 transition-colors"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted hover:text-content-primary transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -178,13 +178,13 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
 
       {/* ─── Category Filter Chips ─── */}
 
-      <section className="border-b border-white/5 bg-[#0f1522] py-4 lg:sticky lg:top-16 lg:z-40">
+      <section className="border-b border-border-subtle bg-surface py-4 lg:sticky lg:top-16 lg:z-40">
 
         <div className="max-w-[1400px] mx-auto px-6">
           <div className="flex items-center gap-3 flex-wrap">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-surface-muted border border-border text-content-secondary hover:bg-accent transition-colors"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Filters
@@ -196,8 +196,8 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
                 onClick={() => setActiveCategory('all')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                   activeCategory === 'all'
-                    ? 'bg-teal-500/20 text-teal-400 border-teal-500/30'
-                    : 'bg-transparent text-slate-400 border-white/10 hover:bg-white/5'
+                    ? 'bg-brand-muted text-brand border-teal-500/30'
+                    : 'bg-transparent text-content-muted border-border hover:bg-surface-muted'
                 }`}
               >
                 All ({materials.length})
@@ -208,8 +208,8 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
                   onClick={() => setActiveCategory(cat.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                     activeCategory === cat.id
-                      ? 'bg-teal-500/20 text-teal-400 border-teal-500/30'
-                      : 'bg-transparent text-slate-400 border-white/10 hover:bg-white/5'
+                      ? 'bg-brand-muted text-brand border-teal-500/30'
+                      : 'bg-transparent text-content-muted border-border hover:bg-surface-muted'
                   }`}
                 >
                   {cat.icon} {cat.name} ({cat._count.materials})
@@ -222,7 +222,7 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-teal-500/50"
+                className="bg-surface-muted border border-border rounded-lg px-3 py-1.5 text-xs font-bold text-content-secondary focus:outline-none focus:border-teal-500/50"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value} className="bg-surface">
@@ -235,10 +235,10 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
 
           {/* Expandable filters */}
           {showFilters && (
-            <div className="mt-4 pt-4 border-t border-white/5 flex flex-wrap gap-6">
+            <div className="mt-4 pt-4 border-t border-border-subtle flex flex-wrap gap-6">
               {/* Type filter */}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Type</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-content-muted mb-2">Type</p>
                 <div className="flex gap-2 flex-wrap">
                   <button
                     onClick={() => setActiveType('all')}
@@ -264,12 +264,12 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
 
               {/* Difficulty filter */}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Difficulty</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-content-muted mb-2">Difficulty</p>
                 <div className="flex gap-2 flex-wrap">
                   <button
                     onClick={() => setActiveDifficulty('all')}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                      activeDifficulty === 'all' ? 'bg-amber-500/20 text-amber-400' : 'text-content-secondary hover:text-content-primary'
+                      activeDifficulty === 'all' ? 'bg-warning-muted text-warning' : 'text-content-secondary hover:text-content-primary'
                     }`}
                   >
                     All
@@ -279,7 +279,7 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
                       key={d.value}
                       onClick={() => setActiveDifficulty(d.value)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                        activeDifficulty === d.value ? 'bg-amber-500/20 text-amber-400' : 'text-content-secondary hover:text-content-primary'
+                        activeDifficulty === d.value ? 'bg-warning-muted text-warning' : 'text-content-secondary hover:text-content-primary'
                       }`}
                     >
                       {d.label}
@@ -293,7 +293,7 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
           {/* Active filter indicator */}
           {hasActiveFilters && (
             <div className="mt-3 flex items-center gap-2">
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-content-muted">
                 Showing {filtered.length} of {materials.length} materials
               </span>
               <button
@@ -311,7 +311,7 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
       <div className="max-w-[1400px] mx-auto px-6 py-12">
         {filtered.length === 0 ? (
           <div className="text-center py-24">
-            <p className="text-lg font-medium text-slate-400">
+            <p className="text-lg font-medium text-content-muted">
               {hasActiveFilters
                 ? 'No materials match your filters.'
                 : 'No study materials published yet. Check back soon!'}
@@ -319,7 +319,7 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="mt-4 px-4 py-2 bg-teal-500/20 text-teal-400 rounded-lg text-sm font-bold hover:bg-teal-500/30 transition-colors"
+                className="mt-4 px-4 py-2 bg-brand-muted text-brand rounded-lg text-sm font-bold hover:bg-teal-500/30 transition-colors"
               >
                 Clear filters
               </button>
