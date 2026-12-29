@@ -20,6 +20,7 @@ const workflows:Workflow[]=[
  {title:'Tally / accounting trial balance export review',purpose:'Prepare a flat ledger-wise closing balance file using the template, then compare debit and credit totals and review explicitly declared unusual sides.',roles:['trial_balance']},
  {title:'Marketplace profitability',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
  {title:'Three-way payout reconciliation',purpose:'Match expected balances to actual signed settlement lines and optionally bank transfers.',roles:['expected_settlement','settlement_transactions'],optional:['bank_payout']},
+ {title:'Touchpoint model comparison',purpose:'Compare first, last, linear and 7-day half-life allocation from explicit UTC events and conversions. No event tracking or causal inference.',roles:['orders','touchpoints']},
  {title:'Campaign attribution',purpose:'Allocate order revenue using supplied campaign weights; compare independent spend.',roles:['orders','attribution','marketing_spend']},
  {title:'Customer intelligence',purpose:'Understand observed repeat purchases and customer value from order records.',roles:['customers']},
  {title:'Inventory intelligence',purpose:'Review stock cover and sales velocity.',roles:['inventory']},
