@@ -75,7 +75,7 @@ export default function MarketsOverviewClient() {
               <span>Timezone:</span>
               <span className="text-white font-medium">{activeQuote.timezone}</span>
               <span>•</span>
-              <span className="text-emerald-400 font-semibold">{activeQuote.marketStatus}</span>
+              <span className="text-amber-300 font-semibold">Live status unavailable</span>
             </div>
           </div>
 
@@ -93,7 +93,7 @@ export default function MarketsOverviewClient() {
           <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg">
             <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-2">
               <h3 className="font-bold text-xs uppercase tracking-wider text-cyan-400 font-mono">
-                {selectedRegion} Market Benchmarks
+                {selectedRegion} Illustrative Benchmarks
               </h3>
               <span className="text-[11px] text-neutral-400 font-mono">{regionalQuotes.length} Indices</span>
             </div>
@@ -298,7 +298,7 @@ export default function MarketsOverviewClient() {
           <div>
             <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
-                Institutional Flow Activity (Latest Session)
+                Illustrative institutional flow activity
               </h3>
               <Link href="/markets/derivatives" className="text-xs text-cyan-400 hover:underline font-mono">
                 View Full F&O &rarr;
@@ -339,7 +339,7 @@ export default function MarketsOverviewClient() {
         <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
-              Institutional Market Wire
+              Illustrative market wire
             </h3>
             <Link href="/markets/news" className="text-xs text-cyan-400 hover:underline font-mono">
               All News &rarr;

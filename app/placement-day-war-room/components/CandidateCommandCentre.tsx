@@ -271,7 +271,7 @@ export default function CandidateCommandCentre({
             </div>
 
             <button
-              onClick={() => onNavigateToTab(overallReadiness < 70 ? 'diagnostic' : 'six-round')}
+              onClick={() => onNavigateToTab(overallReadiness===null || overallReadiness < 70 ? 'diagnostic' : 'six-round')}
               className="shrink-0 px-4 py-2 rounded bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold font-mono transition-colors shadow-md flex items-center gap-1.5"
             >
               <span>Launch Practice</span>

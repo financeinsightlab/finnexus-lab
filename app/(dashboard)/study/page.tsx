@@ -1,3 +1,4 @@
+import RelatedJourney from '@/components/home/RelatedJourney';
 // app/study/page.tsx — Study Material listing page
 
 import type { Metadata } from 'next'
@@ -65,6 +66,7 @@ export default async function StudyPage() {
         subtitle="Curated study modules, concept notes, formula cheatsheets, and academic revision tracks."
       />
       <PromotionSlot slot="CONTENT_TOP" path="/study" />
+      <RelatedJourney context="learn" />
       <StudyClient
         materials={serializedMaterials}
         categories={serializedCategories}

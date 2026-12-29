@@ -57,7 +57,7 @@ export default function ToolsHubClient({ topSlot, bottomSlot }: { topSlot?: Reac
           <div className="flex-1">
             <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-teal-200">Free project model</p>
             <h2 className="mt-1 text-lg font-semibold text-white">Compare five years of cash flows</h2>
-            <p className="mt-1 text-sm text-[#d6e7ed]">Calculate NPV, IRR and discounted payback. Export the results to CSV.</p>
+            <p className="mt-1 text-sm text-[#d6e7ed]">Calculate NPV, IRR and discounted payback. Official CSV export with Pro access.</p>
           </div>
           <ArrowUpRight className="shrink-0 text-teal-200" aria-hidden />
         </Link>

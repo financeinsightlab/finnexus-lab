@@ -1,3 +1,4 @@
+import RelatedJourney from '@/components/home/RelatedJourney';
 import type { Metadata } from 'next';
 import { getAllUnifiedResearch } from '@/lib/research-content';
 import ResearchClient from '@/components/research/ResearchClient';
@@ -39,6 +40,7 @@ export default async function ResearchPage() {
         badge="RESEARCH INTELLIGENCE"
       />
       <PromotionSlot slot="CONTENT_TOP" path="/research" />
+      <RelatedJourney context="research" />
       <ResearchClient posts={mergedPosts} />
       <PromotionSlot slot="CONTENT_BOTTOM" path="/research" />
       <RelatedContentSection sourceType="PAGE" sourceSlug="research" />

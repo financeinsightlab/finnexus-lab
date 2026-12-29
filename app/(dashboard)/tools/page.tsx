@@ -1,3 +1,4 @@
+import RelatedJourney from '@/components/home/RelatedJourney';
 import ToolsHubClient from '@/components/tools/ToolsHubClient';
 import PromotionSlot from '@/components/promotions/PromotionSlot';
 import ToolsSubNav from '@/components/hub-navigation/ToolsSubNav';
@@ -16,6 +17,7 @@ export default function ToolsPage() {
         title="Financial modelling &amp; analytics"
         subtitle="Find a calculator by name, or choose a category to narrow the list."
       />
+      <RelatedJourney context="tools" />
       <ToolsHubClient
         topSlot={<PromotionSlot slot="TOOL_SECTION" path="/tools" />}
         bottomSlot={

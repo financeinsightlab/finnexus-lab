@@ -134,9 +134,9 @@ export default function StudyClient({ materials, categories }: StudyClientProps)
             <span className="text-[11px] font-bold uppercase tracking-widest text-teal-400 bg-teal-500/10 border border-teal-500/20 px-3 py-1 rounded-full">
               Learning Hub
             </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-white mt-4 mb-3">
+            <h2 className="text-4xl md:text-5xl font-extrabold text-white mt-4 mb-3">
               📖 Study Material
-            </h1>
+            </h2>
             <p className="text-slate-400 text-lg max-w-2xl mx-auto">
               Free resources on finance, business analytics, and research methodology.
               Learn at your own pace with articles, videos, courses, and downloadable notes.

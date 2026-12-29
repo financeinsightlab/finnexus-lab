@@ -20,6 +20,7 @@ function MarketDataNotice() {
           <Link prefetch={false} href="/data-freshness">Data sources and dates</Link>
           <Link prefetch={false} href="/finance-terms">Finance terms</Link>
           <Link prefetch={false} href="/tools">Calculators</Link>
+          <Link prefetch={false} href="/business-solutions">Analyze your business data</Link>
         </nav>
       </div>
     </aside>
@@ -28,7 +29,7 @@ function MarketDataNotice() {
 
 export default function MarketsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#070b14] text-neutral-100 flex flex-col font-sans">
+    <div className="min-h-screen pt-16 bg-[#070b14] text-neutral-100 flex flex-col font-sans">
       {/* 1. Scrolling Market Ticker */}
       <TopMarketTicker />
 
@@ -39,9 +40,9 @@ export default function MarketsLayout({ children }: { children: React.ReactNode 
       <MarketNav />
 
       {/* 4. Terminal Main Viewport */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-5">
+      <div className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-5">
         {children}
-      </main>
+      </div>
 
       {/* 5. Institutional Disclaimer & Attribution Footer */}
       <footer className="w-full bg-[#05080f] border-t border-neutral-800/80 py-4 px-4 text-center text-xs font-mono text-neutral-500">

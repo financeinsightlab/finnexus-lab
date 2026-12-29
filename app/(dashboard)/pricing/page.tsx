@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Pricing & Plans — Kunwar Analytics',
     description:
-      'India’s Bloomberg Terminal at ₹999/month. AI company intelligence, automated DCF modeling, and finance interview coaching.',
+      'Explore financial models, learning resources, and connected business reports. Pro starts at ₹999/month after manual payment verification.',
     url: 'https://kunwaranalytics.in/pricing',
     type: 'website',
   },
