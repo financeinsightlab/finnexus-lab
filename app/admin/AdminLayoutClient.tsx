@@ -74,8 +74,8 @@ export default function AdminLayoutClient({
       />
 
       {/* Main Content Area - Dynamic margin based on sidebar state */}
-      <main className={`flex-1 min-w-0 ${contentMarginClass} ${isCmsEditor ? 'p-0 overflow-hidden' : 'p-6 md:p-10'} transition-all duration-300`}>
-        <div className={isCmsEditor ? 'w-full h-full min-w-0' : 'max-w-6xl mx-auto anim-fade-up'}>
+      <main className={`flex-1 min-w-0 ${contentMarginClass} ${isCmsEditor ? 'p-0 overflow-hidden' : 'px-4 pb-6 pt-16 sm:px-6 md:px-8 lg:p-10'} transition-all duration-300`}>
+        <div className={isCmsEditor ? 'w-full h-full min-w-0' : 'max-w-[1440px] mx-auto'}>
           {children}
         </div>
       </main>
