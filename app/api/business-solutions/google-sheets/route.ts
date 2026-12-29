@@ -12,9 +12,10 @@ const isConfigured=(c:ReturnType<typeof config>)=>Boolean(c.id&&c.secret&&c.key.
 const pilotError='Google Sheets is currently available to invited, verified pilot accounts only. Export your worksheet as Excel or CSV for the same local analysis.';
 async function pilot(user:Awaited<ReturnType<typeof getCurrentUser>>){
  const allowlist=process.env.GOOGLE_SHEETS_TEST_USERS;
- const check=sheetsPilotPolicy(allowlist,user?.email);
+ const publicApproved=process.env.GOOGLE_SHEETS_PUBLIC_APPROVED==='true';
+ const check=sheetsPilotPolicy(allowlist,user?.email,undefined,publicApproved);
  if(!check.pilotOnly||!user?.id||!('listed' in check)||!check.listed)return check;
- try{const account=await prisma.user.findUnique({where:{id:user.id},select:{email:true,emailVerified:true}});return sheetsPilotPolicy(allowlist,user.email,account);}
+ try{const account=await prisma.user.findUnique({where:{id:user.id},select:{email:true,emailVerified:true}});return sheetsPilotPolicy(allowlist,user.email,account,publicApproved);}
  catch{return check;}
 }
 const stateCookie='__Host-kunwar-sheet-state',accessCookie='__Host-kunwar-sheet-access';

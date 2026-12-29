@@ -38,10 +38,10 @@ export async function fetchSheetRows(token:string,sheet:string,tab:string,reques
  return csv;
 }
 
-/** Dedicated Sheets pilot restriction. Undefined means normal operation; an explicitly
+/** Dedicated Sheets pilot restriction. Public operation requires explicit reviewed enablement; an explicitly
  * configured but empty or invalid allowlist remains closed rather than exposing OAuth. */
-export function sheetsPilotPolicy(allowlist:string|undefined,sessionEmail:string|null|undefined,verifiedAccount?:{email:string|null;emailVerified:Date|null}|null){
- if(allowlist===undefined)return {pilotOnly:false,eligible:true};
+export function sheetsPilotPolicy(allowlist:string|undefined,sessionEmail:string|null|undefined,verifiedAccount?:{email:string|null;emailVerified:Date|null}|null,publicApproved=false){
+ if(allowlist===undefined)return publicApproved?{pilotOnly:false,eligible:true}:{pilotOnly:true,eligible:false,listed:false};
  const normalize=(s:string|null|undefined)=>s?.trim().toLowerCase()??'';
  const email=normalize(sessionEmail),accounts=allowlist.split(',').map(normalize).filter(x=>/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(x));
  const listed=Boolean(email&&accounts.includes(email));

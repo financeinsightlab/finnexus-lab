@@ -13,12 +13,12 @@ function request(action?:string,search='',cookie?:string){
 }
 describe('Sheets OAuth testing audience guard',()=>{
  beforeEach(()=>{
-  vi.stubEnv('GOOGLE_SHEETS_CONNECTOR_CLIENT_ID','fixture-only-client');vi.stubEnv('GOOGLE_SHEETS_CONNECTOR_CLIENT_SECRET','fixture-only-secret');vi.stubEnv('BUSINESS_CONNECTOR_SECRET','fixture-only-shared-secret-1234567');vi.stubEnv('BUSINESS_CONNECTOR_ORIGIN','https://kunwaranalytics.in');vi.stubEnv('GOOGLE_SHEETS_TEST_USERS',email);
+  vi.stubEnv('GOOGLE_SHEETS_CONNECTOR_CLIENT_ID','fixture-only-client');vi.stubEnv('GOOGLE_SHEETS_CONNECTOR_CLIENT_SECRET','fixture-only-secret');vi.stubEnv('BUSINESS_CONNECTOR_SECRET','fixture-only-shared-secret-1234567');vi.stubEnv('BUSINESS_CONNECTOR_ORIGIN','https://kunwaranalytics.in');vi.stubEnv('GOOGLE_SHEETS_TEST_USERS',email);vi.stubEnv('GOOGLE_SHEETS_PUBLIC_APPROVED',undefined);
   mocks.currentUser.mockReset();mocks.findUser.mockReset();mocks.currentUser.mockResolvedValue({id:'pilot-user',email});mocks.findUser.mockResolvedValue(verified);
  });
  afterEach(()=>vi.unstubAllEnvs());
  it('requires exact case-normalized allowed email, verified DB identity, and session/account match; empty is closed, absent is unchanged',()=>{
-  expect(sheetsPilotPolicy(undefined,undefined)).toMatchObject({pilotOnly:false,eligible:true});
+  expect(sheetsPilotPolicy(undefined,undefined)).toMatchObject({pilotOnly:true,eligible:false});expect(sheetsPilotPolicy(undefined,undefined,undefined,true)).toMatchObject({pilotOnly:false,eligible:true});
   expect(sheetsPilotPolicy('',email,verified)).toMatchObject({pilotOnly:true,eligible:false});
   expect(sheetsPilotPolicy('*,bad',email,verified).eligible).toBe(false);
   expect(sheetsPilotPolicy('OTHER@example.com, PILOT@example.com','Pilot@example.com',verified).eligible).toBe(true);
@@ -59,9 +59,9 @@ describe('Sheets OAuth testing audience guard',()=>{
   mocks.currentUser.mockResolvedValue({id:'pilot-user',email});mocks.findUser.mockRejectedValue(new Error('fixture failure'));
   expect((await POST(request('connect'))).status).toBe(403);
  });
- it('retains ordinary configured behavior when allowlist is undefined, and setup-off indication when credentials are missing',async()=>{
+ it('fails closed without pilot allowlist or explicit public approval, and shows setup-off when credentials are missing',async()=>{
   vi.stubEnv('GOOGLE_SHEETS_TEST_USERS',undefined);mocks.findUser.mockReset();
-  expect((await POST(request('connect'))).status).toBe(200);expect(mocks.findUser).not.toHaveBeenCalled();
+  expect((await POST(request('connect'))).status).toBe(403);expect(mocks.findUser).not.toHaveBeenCalled();vi.stubEnv('GOOGLE_SHEETS_PUBLIC_APPROVED','true');expect((await POST(request('connect'))).status).toBe(200);
   vi.stubEnv('GOOGLE_SHEETS_CONNECTOR_CLIENT_ID','');
   expect(await (await GET(request())).json()).toMatchObject({configured:false,pilotOnly:false,connected:false});
  });

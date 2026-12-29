@@ -1,0 +1,27 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {NextRequest} from 'next/server';
+import {sealSheetCookie} from '@/lib/business-google-sheets';
+const mocks=vi.hoisted(()=>({current:vi.fn()}));
+vi.mock('@/lib/auth-guards',()=>({getCurrentUser:mocks.current}));
+import {GET,POST} from '@/app/api/business-solutions/zoho-books/route';
+const origin='https://kunwaranalytics.in',path=origin+'/api/business-solutions/zoho-books',secret='fixture-only-shared-secret-1234567';
+const req=(action?:string,cookie?:string,from=origin,body:Record<string,string>={})=>new NextRequest(path,action?{method:'POST',headers:{origin:from,'Content-Type':'application/json',...(cookie?{cookie}:{})},body:JSON.stringify({action,...body})}:{headers:cookie?{cookie}:{}});
+const token=(userId='zoho:IN:local-member',exp=Date.now()+120000)=>'__Host-kunwar-zoho-access='+sealSheetCookie({kind:'access',userId,exp,token:'synthetic-only'},secret);
+describe('Zoho route authorization and read-only pilot boundaries',()=>{
+ beforeEach(()=>{vi.stubEnv('ZOHO_BOOKS_CONNECTOR_REGION','IN');vi.stubEnv('ZOHO_BOOKS_CONNECTOR_CLIENT_ID','fake-client');vi.stubEnv('ZOHO_BOOKS_CONNECTOR_CLIENT_SECRET','fake-secret');vi.stubEnv('BUSINESS_CONNECTOR_SECRET',secret);vi.stubEnv('BUSINESS_CONNECTOR_ORIGIN',origin);mocks.current.mockReset();mocks.current.mockResolvedValue({id:'local-member'});});
+ afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
+ it('shows setup status and restricts anonymous, wrong origin, expired, foreign user/region cookies without provider requests',async()=>{const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ expect(await (await GET(req())).json()).toEqual({configured:true,signedIn:true,connected:false,region:'IN'});
+ expect((await POST(req('organizations',token(),'https://example.invalid'))).status).toBe(403);
+ expect((await POST(req('organizations',token('zoho:IN:other')))).status).toBe(401);
+ expect((await POST(req('organizations',token('zoho:US:local-member')))).status).toBe(401);
+ expect((await POST(req('organizations',token(undefined,Date.now()-1000)))).status).toBe(401);
+ mocks.current.mockResolvedValue(null);expect((await POST(req('organizations',token()))).status).toBe(401);expect(fetcher).not.toHaveBeenCalled();
+ });
+ it('generates only a scoped provider connect URL and clears state and access on disconnect',async()=>{const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);const connect=await POST(req('connect'));expect(connect.status).toBe(200);const u=new URL((await connect.json()).url);expect(u.origin).toBe('https://accounts.zoho.in');expect(u.searchParams.get('scope')).toBe('ZohoBooks.settings.READ,ZohoBooks.invoices.READ,ZohoBooks.bills.READ');expect(connect.cookies.get('__Host-kunwar-zoho-state')?.value).toBeTruthy();const cleared=await POST(req('disconnect',token()));expect(cleared.status).toBe(200);expect(cleared.cookies.get('__Host-kunwar-zoho-access')?.maxAge).toBe(0);expect(fetcher).not.toHaveBeenCalled();});
+ it('accepts only the bound synthetic cookie for fixed read endpoints, rejects setup absence',async()=>{const fetcher=vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{const u=new URL(String(input));expect(u.origin).toBe('https://www.zohoapis.in');expect(init?.method??'GET').toBe('GET');if(u.pathname.endsWith('/organizations'))return new Response(JSON.stringify({code:0,organizations:[{organization_id:'123',name:'Synthetic org'}]}));return new Response(JSON.stringify({code:0,bills:[{bill_id:'12345',vendor_name:'Fixture vendor',date:'2026-12-01',due_date:'2026-12-15',balance:125,currency_code:'INR',status:'overdue'}],page_context:{has_more_page:false}}));});vi.stubGlobal('fetch',fetcher);
+ const orgs=await POST(req('organizations',token()));expect(orgs.status).toBe(200);expect((await orgs.json()).organizations).toEqual([{id:'123',name:'Synthetic org'}]);
+ const items=await POST(req('import',token(),origin,{org:'123',kind:'payable'}));expect(items.status).toBe(200);expect((await items.json()).csv).toContain('Fixture vendor');
+ vi.stubEnv('ZOHO_BOOKS_CONNECTOR_CLIENT_ID','');expect((await POST(req('connect'))).status).toBe(503);expect(fetcher).toHaveBeenCalledTimes(2);
+ });
+});
