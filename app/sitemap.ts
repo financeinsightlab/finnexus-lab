@@ -172,6 +172,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/business-solutions`, changeFrequency: 'monthly' as const, priority: 0.9 },
     { url: `${BASE}/business-solutions/cash-profit`, changeFrequency: 'monthly' as const, priority: 0.9 },
     { url: `${BASE}/business-solutions/ecommerce-profit`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${BASE}/business-solutions/data-workbench`, changeFrequency: 'monthly' as const, priority: 0.9 },
     { url: `${BASE}/business-solutions/planning`, changeFrequency: 'monthly' as const, priority: 0.9 },
     { url: `${BASE}/`, changeFrequency: 'weekly' as const, priority: 1.0 },
     { url: `${BASE}/research`, changeFrequency: 'weekly' as const, priority: 0.9 },

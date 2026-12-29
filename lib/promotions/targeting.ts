@@ -132,6 +132,10 @@ export function resolvePageContext(
   if (segments.length === 1 && SINGLE_PAGE_TYPES[pathname]) return build(SINGLE_PAGE_TYPES[pathname], true);
 
   switch (first) {
+    case 'business-solutions':
+      return second ? build('BUSINESS', false, content('BUSINESS', second)) : build('BUSINESS', true);
+    case 'markets':
+      return second ? build('MARKET', false, content('MARKET', second)) : build('MARKET', true);
     case 'research':
       return second ? build('RESEARCH', false, content('RESEARCH', second)) : build('RESEARCH', true);
     case 'insights':

@@ -116,6 +116,8 @@ export function normalizeRules(input: { targets: TargetRuleInput[]; placements: 
 // ─── Legacy column summaries (kept in sync for backwards compatibility) ──────
 
 const SLOT_TO_LEGACY_PLACEMENT: Record<PromotionSlot, string> = {
+  PAGE_TOP: 'PAGE_TOP',
+  PAGE_BOTTOM: 'PAGE_BOTTOM',
   HOME_HERO: 'HOME_HERO',
   HOME_SECTION: 'HOME_SECTION',
   CONTENT_TOP: 'BETWEEN_CONTENT',
@@ -206,10 +208,26 @@ export async function savePromotion(rawInput: PromotionInput): Promise<SaveResul
       const saved = id
         ? await tx.promotion.update({ where: { id }, data: extended })
         : await tx.promotion.create({ data: extended });
-      await tx.promotionTarget.deleteMany({ where: { promotionId: saved.id } });
-      await tx.promotionPlacement.deleteMany({ where: { promotionId: saved.id } });
-      if (targets.length) await tx.promotionTarget.createMany({ data: targets.map((rule) => ({ promotionId: saved.id, ...rule })) });
-      if (placements.length) await tx.promotionPlacement.createMany({ data: placements.map((rule) => ({ promotionId: saved.id, ...rule })) });
+      // Preserve identifiers and unchanged rules when editing a campaign. Only explicitly
+      // removed selections from this specific campaign are removed; other campaigns and events stay intact.
+      const priorTargets = await tx.promotionTarget.findMany({ where: { promotionId: saved.id } });
+      const priorPlacements = await tx.promotionPlacement.findMany({ where: { promotionId: saved.id } });
+      const matchingTarget = (row: typeof priorTargets[number], rule: typeof targets[number]) =>
+        row.mode === rule.mode && row.targetType === rule.targetType && row.targetValue === rule.targetValue;
+      for (const rule of targets) {
+        const prior = priorTargets.find(row => matchingTarget(row, rule));
+        if (!prior) await tx.promotionTarget.create({data:{promotionId:saved.id,...rule}});
+        else if(prior.includeDescendants !== rule.includeDescendants) await tx.promotionTarget.update({where:{id:prior.id},data:{includeDescendants:rule.includeDescendants}});
+      }
+      for (const rule of placements) {
+        const prior = priorPlacements.find(row=>row.slot===rule.slot);
+        if(!prior) await tx.promotionPlacement.create({data:{promotionId:saved.id,...rule}});
+        else if(prior.weight!==rule.weight) await tx.promotionPlacement.update({where:{id:prior.id},data:{weight:rule.weight}});
+      }
+      const removedTargetIds=priorTargets.filter(row=>!targets.some(rule=>matchingTarget(row,rule))).map(row=>row.id);
+      const removedPlacementIds=priorPlacements.filter(row=>!placements.some(rule=>rule.slot===row.slot)).map(row=>row.id);
+      if(removedTargetIds.length) await tx.promotionTarget.deleteMany({where:{promotionId:saved.id,id:{in:removedTargetIds}}});
+      if(removedPlacementIds.length) await tx.promotionPlacement.deleteMany({where:{promotionId:saved.id,id:{in:removedPlacementIds}}});
       return tx.promotion.findUniqueOrThrow({ where: { id: saved.id }, include: { targets: true, placements: true } });
     });
     return { promotion: toAdminPromotion(promotion as unknown as PromotionRow), created: !id };

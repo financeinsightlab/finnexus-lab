@@ -14,6 +14,8 @@
 
 export const PAGE_TYPES = [
   'HOME',
+  'BUSINESS',
+  'MARKET',
   'RESEARCH',
   'INSIGHT',
   'TOOL',
@@ -67,6 +69,8 @@ export interface PageTypeMeta {
 
 export const PAGE_TYPE_META: Record<PageType, PageTypeMeta> = {
   HOME: { key: 'HOME', label: 'Homepage', group: 'Core', description: '/', globalEligible: true },
+  BUSINESS: { key: 'BUSINESS', label: 'Business Solutions', group: 'Core', description: '/business-solutions and reports', globalEligible: true },
+  MARKET: { key: 'MARKET', label: 'Markets', group: 'Core', description: '/markets and market tools', globalEligible: true },
   RESEARCH: { key: 'RESEARCH', label: 'Research', group: 'Core', description: '/research and every research report', globalEligible: true },
   INSIGHT: { key: 'INSIGHT', label: 'Insights', group: 'Core', description: '/insights and every insight article', globalEligible: true },
   TOOL: { key: 'TOOL', label: 'Tools hub', group: 'Core', description: '/tools (the tools & models catalogue)', globalEligible: true },
@@ -114,6 +118,8 @@ export function isPageType(value: string): value is PageType {
 
 export const PROMOTION_SLOTS = [
   'HOME_HERO',
+  'PAGE_TOP',
+  'PAGE_BOTTOM',
   'HOME_SECTION',
   'CONTENT_TOP',
   'CONTENT_MIDDLE',
@@ -146,11 +152,13 @@ export interface SlotMeta {
 }
 
 const CONTENT_PAGE_TYPES: readonly PageType[] = [
-  'RESEARCH', 'INSIGHT', 'TOOL', 'CALCULATOR', 'FINANCE_TERM', 'COURSE', 'STUDY', 'PLACEMENT_PREP',
+  'BUSINESS', 'RESEARCH', 'INSIGHT', 'TOOL', 'CALCULATOR', 'FINANCE_TERM', 'COURSE', 'STUDY', 'PLACEMENT_PREP',
   'DATA_LAB', 'CASE_STUDY', 'CERTIFICATE', 'PREDICTION', 'PODCAST', 'TRACKER',
 ];
 
 export const SLOT_META: Record<PromotionSlot, SlotMeta> = {
+  PAGE_TOP: { key: 'PAGE_TOP', label: 'Any public page · top', description: 'Just above the public page content; explicit placement only.', pageTypes: 'ALL_PUBLIC', maxPerPage: 1, variant: 'inline' },
+  PAGE_BOTTOM: { key: 'PAGE_BOTTOM', label: 'Any public page · bottom', description: 'Immediately below the public page content; explicit placement only.', pageTypes: 'ALL_PUBLIC', maxPerPage: 1, variant: 'inline' },
   HOME_HERO: { key: 'HOME_HERO', label: 'Homepage · after hero', description: 'Full-width card directly under the homepage hero.', pageTypes: ['HOME'], maxPerPage: 1, variant: 'inline' },
   HOME_SECTION: { key: 'HOME_SECTION', label: 'Homepage · mid-page', description: 'Full-width card between the platform pillars and the courses section.', pageTypes: ['HOME'], maxPerPage: 1, variant: 'inline' },
   CONTENT_TOP: { key: 'CONTENT_TOP', label: 'Content · top', description: 'Before the main content on section hubs and detail pages.', pageTypes: CONTENT_PAGE_TYPES, maxPerPage: 1, variant: 'inline' },
@@ -175,6 +183,7 @@ export function isPromotionSlot(value: string): value is PromotionSlot {
 export function slotRendersOn(slot: PromotionSlot, pageType: PageType, isHub: boolean): boolean {
   const meta = SLOT_META[slot];
   if (PAGE_TYPE_META[pageType].blocked) return false;
+  if ((slot === 'PAGE_TOP' || slot === 'PAGE_BOTTOM') && ['DASHBOARD','LEGAL','STATUS','DATA_FRESHNESS'].includes(pageType)) return false;
   if (meta.detailOnly && isHub) return false;
   if (meta.pageTypes === 'ALL_PUBLIC') return pageType !== 'DASHBOARD' || slot === 'SIDEBAR';
   return meta.pageTypes.includes(pageType);
@@ -219,6 +228,8 @@ export const LEGACY_PLACEMENTS = [
  * content pages, so that is what they map to — not every slot in the catalogue.
  */
 export const LEGACY_PLACEMENT_TO_SLOTS: Record<string, PromotionSlot[]> = {
+  PAGE_TOP: ['PAGE_TOP'],
+  PAGE_BOTTOM: ['PAGE_BOTTOM'],
   ALL: ['SIDEBAR', 'CONTENT_BOTTOM'],
   GLOBAL: ['SIDEBAR', 'CONTENT_BOTTOM'],
   HOME_HERO: ['HOME_HERO'],

@@ -6,7 +6,7 @@ describe('navigation model', () => {
         expect(NAV_CLUSTERS).toHaveLength(6);
         expect(new Set(NAV_CLUSTERS.map((c) => c.id)).size).toBe(6);
         expect(NAV_CLUSTERS.map(c => c.id)).toEqual(['research','tools','markets','learn','business','company']);
-        expect(NAV_CLUSTERS.find(c => c.id === 'business')?.items.map(i => i.href)).toEqual(['/business-solutions','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/planning']);
+        expect(NAV_CLUSTERS.find(c => c.id === 'business')?.items.map(i => i.href)).toEqual(['/business-solutions','/business-solutions/cash-profit','/business-solutions/ecommerce-profit','/business-solutions/data-workbench','/business-solutions/planning']);
         for (const cluster of NAV_CLUSTERS) {
             expect(cluster.href.startsWith('/')).toBe(true);
             expect(cluster.items.length).toBeGreaterThan(0);

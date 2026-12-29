@@ -171,7 +171,7 @@ export default function RootLayout({
                 </Suspense>
                 <PageTracker />
                 <a className="skip-link" href="#main-content">Skip to main content</a>
-                <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 outline-none">{children}</main>
+                <main id="main-content" tabIndex={-1} className="flex-1 relative z-10 outline-none"><UniversalPromotionFrame>{children}</UniversalPromotionFrame></main>
                 <Footer />
                 <ServiceWorkerRegistrar />
               </ClientShell>

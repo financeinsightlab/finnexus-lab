@@ -210,6 +210,7 @@ export const NAV_CLUSTERS: NavCluster[] = [
             { label: 'Business Solutions', href: '/business-solutions', icon: '🏢', description: 'Explore business reporting products' },
             { label: 'Cash & Profit Intelligence', href: '/business-solutions/cash-profit', icon: '💰', description: 'Receivables, customer contribution and cash scenarios' },
             { label: 'E-commerce Profit Intelligence', href: '/business-solutions/ecommerce-profit', icon: '🛒', description: 'SKU margins, order exceptions and settlements' },
+            { label: 'Connected Data Workbench', href: '/business-solutions/data-workbench', icon: '🔗', description: 'Import spreadsheet data once and discover compatible reports' },
             { label: 'Planning Workspace', href: '/business-solutions/planning', icon: '📊', description: 'Budget variance, payables, inventory, customer economics and pricing' },
         ],
     },
