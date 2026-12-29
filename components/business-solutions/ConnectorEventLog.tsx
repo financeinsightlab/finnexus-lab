@@ -1,0 +1,5 @@
+'use client';
+import type {ConnectorEvent} from '@/lib/business-source-refresh';
+export default function ConnectorEventLog({events}:{events:ConnectorEvent[]}){
+ return <details className="mt-3 rounded-lg border border-border-subtle p-3"><summary className="cursor-pointer text-xs font-semibold">Session connection and refresh history ({events.length})</summary><p className="mt-2 text-xs text-content-muted">Recent local status events only. No authorization secrets, source IDs, or financial data are logged. History is not retained after leaving the page.</p>{events.length?<ul className="mt-2 space-y-1">{events.map((e,i)=><li key={e.time+'-'+i} className="flex flex-wrap gap-2 text-xs"><span>{new Date(e.time).toLocaleString()}</span><span>{e.operation}</span><strong className={e.status==='success'?'text-success':'text-error'}>{e.status==='success'?'Success':'Error'}</strong></li>)}</ul>:<p className="mt-2 text-xs text-content-muted">No connection or import activity in this session.</p>}</details>;
+}

@@ -5,7 +5,7 @@ import {reconcileSettlements,EXPECTED_SETTLEMENT_COLUMNS,SETTLEMENT_TRANSACTION_
 import {openItemSnapshot,consolidatedBalances,nativeMoney,amountLabel,OPEN_RECEIVABLE_COLUMNS,OPEN_PAYABLE_COLUMNS,CONSOLIDATION_COLUMNS} from './business-consolidation';
 import { monthlyFinancialTrend, liquiditySnapshots, actualCashLedger, LIQUIDITY_COLUMNS, CASH_LEDGER_COLUMNS } from './business-management';
 import { BUDGET_COLUMNS, PAYABLE_COLUMNS, CUSTOMER_COLUMNS, INVENTORY_COLUMNS, budgetReport, payableReport, customerReport, customerRetentionReport, inventoryReport } from './business-planning';
-export type LocalDataset={name:string;csv:string};
+export type LocalDataset={name:string;csv:string;source?:import('./business-source-refresh').SourceProvenance};
 export type DatasetSchema='invoice'|'expense'|'orders'|'budget'|'payables'|'customers'|'inventory'|'statement'|'liquidity'|'cash_ledger'|'open_receivable'|'open_payable'|'consolidation'|'expected_settlement'|'settlement_transactions'|'bank_payout'|'attribution'|'marketing_spend'|'plan_opening'|'plan_drivers';
 const STATEMENT_COLUMNS=['period','account','section','amount'] as const;
 export const SCHEMAS:{id:DatasetSchema;title:string;columns:readonly string[]}[]=[
