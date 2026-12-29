@@ -128,7 +128,7 @@ export default function DatasetLibrary({localDatasets,fictional,sourceOrg,onSele
   }catch(e){setError(msg(e));}finally{setBusy(false);}
  }
  const filtered=entries.filter(row=>(archived?!!row.archivedAt:!row.archivedAt)&&(!query.trim()||[row.label,row.fileName,row.periodStart,row.periodEnd,String(row.version)].join(' ').toLowerCase().includes(query.trim().toLowerCase())));
- return <section className="rounded-3xl border border-border-subtle bg-surface p-5 sm:p-6" aria-label="Private dataset workspace">
+ return <section className="rounded-3xl border border-border-subtle bg-surface p-5 sm:p-6" id="private-dataset-library" aria-label="Private dataset workspace">
   <p className="text-xs font-semibold uppercase tracking-wide text-brand">Cross-device library</p><h2 className="mt-1 text-2xl font-bold">Private company datasets</h2>
   <p className="mt-2 max-w-3xl text-sm text-content-secondary">Opt in to save original CSV or XLSX files in a company workspace, reopen them on any signed-in device, and compare supplied financial periods. Workspace members can read saved files; owners and admins control uploads, versions, archive and deletion. No data is sent to AI providers by this feature.</p>
   {!opened?<button type="button" className={main+' mt-4'} onClick={()=>{setOpened(true);void load('');}}>Open private dataset library</button>:<div className="mt-4 space-y-5">

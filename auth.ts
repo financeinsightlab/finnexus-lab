@@ -7,6 +7,7 @@ import { type SubscriptionStatus, type UserRole } from "@prisma/client"
 import { logger } from "@/lib/logger"
 import { isPlatformAdminEmail } from "@/lib/admin-constants"
 import bcryptjs from "bcryptjs"
+import {verifiedSheetsPilotAccount} from "@/lib/business-google-sheets"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -151,6 +152,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               provider: message.account?.provider ?? "credentials",
             },
           })
+        }
+
+        // Only the successful, explicitly invited Google OIDC sign-in may
+        // establish the database verification marker for the Sheets pilot.
+        // The update predicate also requires the exact already-linked Google
+        // provider subject, and never changes an existing verification date.
+        const pilotIdentity = verifiedSheetsPilotAccount(process.env.GOOGLE_SHEETS_TEST_USERS, message.user, message.account, message.profile)
+        if (pilotIdentity) {
+          await prisma.user.updateMany({ where: pilotIdentity, data: { emailVerified: new Date() } })
         }
 
         // Keep database role in sync for verified platform administrator emails

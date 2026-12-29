@@ -308,6 +308,7 @@ try {
 
 
   // Cross-device original source retention and strict tenant isolation. Synthetic data only.
+  {
   const vault=base+'/api/business-solutions/datasets';
   const orderHeader='order_id,channel,sku,order_date,gross_sales,discounts,refunds,marketplace_fees,shipping_cost,ad_cost,net_cogs,expected_settlement,received_settlement';
   const sourceA=Buffer.from(orderHeader+'\nORD-A,Fixture channel,SKU-A,2026-11-02,1000,0,0,0,0,0,400,1000,1000');
@@ -373,6 +374,7 @@ try {
   assert.ok(await prisma.businessReportSnapshot.findUnique({where:{id:teamSummary}}),'Existing management summary unchanged.');
   await fresh.close();
   result.checks.push('Private dataset actual UI save/version, fresh-device restore, period comparison, role/tenant isolation, encrypted bytes, archive/restore and true deletion');console.log('PRIVATE_DATASET_WORKSPACE_FIXTURE_OK');
+  }
 
   await memberContext.close();
   // Verify real gated official workbook/PDF downloads using only the synthetic admin's entitled account and fictional workbook.

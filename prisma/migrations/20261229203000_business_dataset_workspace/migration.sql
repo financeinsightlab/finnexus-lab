@@ -36,7 +36,7 @@ CREATE TABLE "BusinessDataset" (
  "archivedAt" TIMESTAMP(3),
  CONSTRAINT "BusinessDataset_pkey" PRIMARY KEY ("id"),
  CONSTRAINT "BusinessDataset_orgId_fkey" FOREIGN KEY ("orgId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE,
- CONSTRAINT "BusinessDataset_seriesId_fkey" FOREIGN KEY ("seriesId","orgId") REFERENCES "BusinessDatasetSeries"("id","orgId") ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT "BusinessDataset_seriesId_orgId_fkey" FOREIGN KEY ("seriesId","orgId") REFERENCES "BusinessDatasetSeries"("id","orgId") ON DELETE CASCADE ON UPDATE CASCADE,
  CONSTRAINT "BusinessDataset_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE,
  CONSTRAINT "BusinessDataset_shape_check" CHECK ("byteCount">0 AND "byteCount"<=2000000 AND octet_length("ciphertext")="byteCount" AND octet_length("nonce")=12 AND octet_length("tag")=16 AND "version">0),
  CONSTRAINT "BusinessDataset_period_check" CHECK (("periodStart" IS NULL AND "periodEnd" IS NULL) OR ("periodStart" IS NOT NULL AND "periodEnd" IS NOT NULL AND "periodStart"<="periodEnd"))

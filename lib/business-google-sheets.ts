@@ -37,3 +37,30 @@ export async function fetchSheetRows(token:string,sheet:string,tab:string,reques
  if(Buffer.byteLength(csv,'utf8')>MAX_FILE_BYTES)throw new InputError('Worksheet exceeds the 2 MB workspace limit. Export a smaller sheet.');
  return csv;
 }
+
+/** Dedicated Sheets pilot restriction. Undefined means normal operation; an explicitly
+ * configured but empty or invalid allowlist remains closed rather than exposing OAuth. */
+export function sheetsPilotPolicy(allowlist:string|undefined,sessionEmail:string|null|undefined,verifiedAccount?:{email:string|null;emailVerified:Date|null}|null){
+ if(allowlist===undefined)return {pilotOnly:false,eligible:true};
+ const normalize=(s:string|null|undefined)=>s?.trim().toLowerCase()??'';
+ const email=normalize(sessionEmail),accounts=allowlist.split(',').map(normalize).filter(x=>/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(x));
+ const listed=Boolean(email&&accounts.includes(email));
+ const eligible=listed&&!!verifiedAccount?.emailVerified&&normalize(verifiedAccount.email)===email;
+ return {pilotOnly:true,eligible,listed};
+}
+
+/** Called only by Auth.js after a successful provider sign-in / account link.
+ * Return an atomic Prisma predicate for a narrowly invited identity; the DB
+ * must still prove that this exact Google subject belongs to this persisted user. */
+export function verifiedSheetsPilotAccount(
+ allowlist:string|undefined,
+ user:{id?:string;email?:string|null}|null|undefined,
+ account:{provider?:string;type?:string;providerAccountId?:string}|null|undefined,
+ profile:{email?:unknown;email_verified?:unknown;sub?:unknown}|null|undefined
+){
+ if(!user?.id||!user.email||account?.provider!=='google'||account.type!=='oidc'||!account.providerAccountId)return null;
+ if(profile?.email_verified!==true||typeof profile.email!=='string'||typeof profile.sub!=='string'||profile.sub!==account.providerAccountId)return null;
+ const policy=sheetsPilotPolicy(allowlist,user.email);
+ if(!policy.pilotOnly||!('listed'in policy)||!policy.listed||profile.email.trim().toLowerCase()!==user.email.trim().toLowerCase())return null;
+ return {id:user.id,email:{equals:user.email,mode:'insensitive' as const},emailVerified:null,accounts:{some:{provider:'google',providerAccountId:account.providerAccountId}}};
+}
