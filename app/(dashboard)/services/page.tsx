@@ -80,9 +80,9 @@ export default function ServicesPage() {
         <HeroBackground />
         <div className="wrap relative z-10">
           <p className="section-label text-teal-300 mb-5">Enquiries</p>
-          <h1 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
             Research & Analytics Enquiries
-          </h1>
+          </h2>
           <p className="text-xl text-white/80 max-w-2xl">
             The topics below are prompts for an initial enquiry, not a catalogue of confirmed services. Listing a topic does not confirm availability, capability, or acceptance of work.
           </p>

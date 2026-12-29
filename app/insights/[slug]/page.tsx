@@ -9,7 +9,7 @@ import { getInsightBySlug, getAllInsights } from '@/lib/content';
 import { prisma } from '@/lib/prisma';
 import { renderBlocks } from '@/lib/blocks/renderer';
 import { markdownToBlocks, type Block } from '@/lib/blocks/registry';
-import { extractHeadings } from '@/lib/content-toc';
+import { extractHeadings, embeddedContentHeadings } from '@/lib/content-toc';
 import { Calendar, User, BookOpen, Clock, Tag as TagIcon, Share2, Sparkles, ShieldCheck, List } from 'lucide-react';
 import React from 'react';
 import CommentsSection from '@/components/comments/CommentsSection';
@@ -114,6 +114,7 @@ export default async function InsightDetailPage({ params }: { params: Promise<{ 
   } else if (localPost?.content) {
     contentBlocks = markdownToBlocks(localPost.content);
   }
+  contentBlocks = embeddedContentHeadings(contentBlocks);
   const renderedHtml = renderBlocks(contentBlocks);
   const headings = extractHeadings(contentBlocks, 3);
 

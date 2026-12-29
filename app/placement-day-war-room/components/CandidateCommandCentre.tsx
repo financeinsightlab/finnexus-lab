@@ -171,9 +171,9 @@ export default function CandidateCommandCentre({
             <span className="text-brand uppercase">{profile?.targetRole?.replace(/_/g, ' ') || 'INVESTMENT BANKING'}</span>
           </div>
           <div className="flex items-baseline gap-3 mt-1">
-            <h1 className="text-xl sm:text-2xl font-bold text-content-primary tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-content-primary tracking-tight">
               {profile?.targetCompany || 'Institutional Finance Placement'}
-            </h1>
+            </h2>
             <button
               onClick={() => setIsEditingProfile(true)}
               className="text-[11px] text-brand hover:underline font-mono"

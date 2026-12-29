@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/utils';
 import { getUnifiedResearchBySlug, getAllUnifiedResearch, mapSectorToCollection, RESEARCH_COLLECTIONS } from '@/lib/research-content';
 import { renderBlocks } from '@/lib/blocks/renderer';
 import { markdownToBlocks, type Block } from '@/lib/blocks/registry';
-import { extractHeadings } from '@/lib/content-toc';
+import { extractHeadings, embeddedContentHeadings } from '@/lib/content-toc';
 import {
   Calendar,
   User,
@@ -105,6 +105,7 @@ export default async function ResearchReportPage({ params }: { params: Promise<{
   if (report.content) {
     contentBlocks = markdownToBlocks(report.content);
   }
+  contentBlocks = embeddedContentHeadings(contentBlocks);
   const renderedHtml = renderBlocks(contentBlocks);
   const headings = extractHeadings(contentBlocks, 3);
 

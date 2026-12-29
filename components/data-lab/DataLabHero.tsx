@@ -46,9 +46,9 @@ export default function DataLabHero() {
             The Quantitative Engine
           </p>
 
-          <h1 className="anim-fade-up mb-2 text-5xl font-bold leading-[1.06] text-slate-900 dark:text-white md:text-6xl lg:text-7xl">
+          <h2 className="anim-fade-up mb-2 text-5xl font-bold leading-[1.06] text-slate-900 dark:text-white md:text-6xl lg:text-7xl">
             Where Data Becomes
-          </h1>
+          </h2>
           <span className="anim-fade-up mb-6 block text-5xl font-bold leading-[1.06] text-primary md:text-6xl lg:text-7xl dark:cinema-text-glow">
             Intelligence
           </span>

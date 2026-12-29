@@ -6,6 +6,7 @@ import { getCaseStudyBySlug, getAllCaseStudies } from '@/lib/content';
 import { prisma } from '@/lib/prisma';
 import { markdownToBlocks } from '@/lib/blocks/registry';
 import { renderBlocks } from '@/lib/blocks/renderer';
+import { embeddedContentHeadings } from '@/lib/content-toc';
 import JsonLd, { articleSchema, breadcrumbSchema } from '@/components/seo/JsonLd';
 import PromotionSlot from '@/components/promotions/PromotionSlot';
 import ResearchSubNav from '@/components/hub-navigation/ResearchSubNav';
@@ -111,10 +112,10 @@ export default async function CaseStudyDetailPage({ params }: Props) {
   let contentHtml = '';
   if (dbPost?.content) {
     const blocks = markdownToBlocks(dbPost.content);
-    contentHtml = renderBlocks(blocks);
+    contentHtml = renderBlocks(embeddedContentHeadings(blocks));
   } else if (localStudy?.content) {
     const blocks = markdownToBlocks(localStudy.content);
-    contentHtml = renderBlocks(blocks);
+    contentHtml = renderBlocks(embeddedContentHeadings(blocks));
   }
 
   const allStudies = getAllCaseStudies();

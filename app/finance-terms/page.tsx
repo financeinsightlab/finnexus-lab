@@ -77,7 +77,7 @@ export default async function FinanceTermsPage({ searchParams }: { searchParams:
             <Link href="/" className="hover:text-primary">Home</Link><span className="px-2">/</span><span aria-current="page">Finance Terms</span>
           </nav>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Finance in simple words</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">Understand finance terms. Explain them with confidence.</h1>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">Understand finance terms. Explain them with confidence.</h2>
           <p className="mt-4 max-w-[72ch] text-base leading-7 text-muted-foreground">Explore definitions, practical examples, formulas and interview-ready explanations for finance, business and analytics concepts. Every published term has its own stable page.</p>
           <div className="mt-7">
             <Suspense fallback={<div className="h-12 rounded-xl bg-muted" />}>

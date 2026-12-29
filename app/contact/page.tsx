@@ -69,9 +69,9 @@ export default function ContactPage() {
         <HeroBackground />
         <div className="wrap relative z-10">
           <p className="section-label mb-5 text-teal-300">Get in Touch</p>
-          <h1 className="mb-6 text-3xl font-bold leading-tight text-white md:text-4xl">
+          <h2 className="mb-6 text-3xl font-bold leading-tight text-white md:text-4xl">
             Start a Conversation
-          </h1>
+          </h2>
           <p className="max-w-2xl text-xl text-white/80">
             Use the form or email us with a non-confidential question. An enquiry does not confirm availability, pricing, response timing, or an engagement.
           </p>

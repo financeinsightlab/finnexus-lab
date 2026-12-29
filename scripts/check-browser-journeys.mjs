@@ -62,10 +62,24 @@ try {
       try {
         const res = await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 25000 });
         await page.locator('h1').first().waitFor({state:'attached',timeout: 8000});
+        await page.waitForLoadState('load',{timeout:20000});
         // Wait for theme class and stylesheet, then let color transitions settle.
         if(path !== '/study/courses') await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme,{timeout:5000});
         else await page.waitForFunction(t=>document.documentElement.dataset.siteTheme===t,theme,{timeout:5000});
-        await page.waitForTimeout(450);
+        await page.waitForTimeout(750);
+        if(path==='/study/courses'&&name==='desktop-light'){
+          const first=page.locator('.course-lesson-heading:visible').first();
+          const homeHeading=await first.innerText();
+          assert.equal(await page.locator('main > section.lesson:visible').count(),1,'Only the selected course lesson should be visible');
+          assert.match(homeHeading,/Skill Academy/);
+          await page.locator('aside label.navlink[for="r-m1"]').click();
+          await page.locator('section#m1 .course-lesson-heading:visible').first().waitFor();
+          assert.match(await page.locator('section#m1 .course-lesson-heading:visible').first().innerText(),/Module 01/);
+          assert.equal(await page.locator('main > section.lesson:visible').count(),1,'Module navigation should hide inactive lessons');
+          await page.locator('aside label.navlink[for="r-home"]').click();
+          await page.waitForFunction(text=>[...document.querySelectorAll('.course-lesson-heading')].some(el=>el.getClientRects().length&&el.textContent?.includes(text)),homeHeading,{timeout:7000});
+          console.log('COURSE_SEMANTIC_NAV_OK existing lesson radio navigation and visible lesson headings retained');
+        }
         const measured = await page.evaluate(() => {
           const rgb = s => { const match=s.match(/^rgba?\(([^)]+)\)$/); return match ? match[1].split(',').map(Number) : null };
           const luminance = a => a.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,n,i)=>v+n*[.2126,.7152,.0722][i],0);
@@ -91,7 +105,7 @@ try {
           const scrollWidth=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
           const overflowElements=[];
           if(scrollWidth>width+2){for(const el of document.querySelectorAll('body *')){const b=el.getBoundingClientRect();if(b.width<2||b.height<2||b.right<=width+2)continue;let clipped=false;for(let parent=el.parentElement;parent&&parent!==document.body;parent=parent.parentElement){const p=getComputedStyle(parent);if(/auto|scroll|hidden|clip/.test(p.overflowX)&&parent.getBoundingClientRect().right<=width+2){clipped=true;break;}}if(!clipped)overflowElements.push({tag:el.tagName,className:String(el.className).slice(0,180),right:Math.round(b.right),width:Math.round(b.width),text:el.textContent.trim().slice(0,64)});if(overflowElements.length>=12)break;}}
-          return { h1:document.querySelector('h1')?.textContent?.trim(),title:document.title,width,scrollWidth,overflow:Math.max(0,scrollWidth-width),overflowElements,theme:document.documentElement.className,checked,lowContrast:issue.length,contrastExamples:issue.slice(0,10) };
+          return { h1:document.querySelector('h1')?.textContent?.trim(),h1Count:document.querySelectorAll('h1').length,title:document.title,width,scrollWidth,overflow:Math.max(0,scrollWidth-width),overflowElements,theme:document.documentElement.className,checked,lowContrast:issue.length,contrastExamples:issue.slice(0,10) };
         });
         if (screenshots.has(path)) await page.screenshot({path:join(output,name+'-'+(path==='/'?'home':path.replace(/^\//,'').replaceAll('/','-'))+'.png'),animations:'disabled'});
         const row={case:name,path,status:res?.status(),...measured};
@@ -285,7 +299,7 @@ try {
     await context.close();
   }
 
-  const broken=results.filter(r=>r.error||r.status!==200||!r.h1);
+  const broken=results.filter(r=>r.error||r.status!==200||!r.h1||r.h1Count!==1);
   console.log('BROWSER_AUDIT_SUMMARY '+JSON.stringify({checks:results.length,broken:broken.length,overflow:results.filter(r=>r.overflow>2).map(({case:c,path,overflow})=>({case:c,path,overflow})),contrast:results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast})=>({case:c,path,lowContrast}))}));
   assert.deepEqual(broken,[],'Public browser journeys must render successfully');
   assert.deepEqual(results.filter(r=>r.lowContrast>0).map(({case:c,path,lowContrast,contrastExamples})=>({case:c,path,lowContrast,contrastExamples})),[],'Measured opaque-background text must meet WCAG contrast thresholds');

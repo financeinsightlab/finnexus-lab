@@ -174,9 +174,9 @@ export default function PgdmPage() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Year II · Semester III — You are here
                 </span>
               </div>
-              <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+              <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
                 Specialization Tracks
-              </h1>
+              </h2>
               <p className="text-sm md:text-base text-gray-300 max-w-2xl leading-relaxed">
                 Your dual specialization — <span className="text-teal-300 font-semibold">Finance (Major)</span> and{' '}
                 <span className="text-violet-300 font-semibold">Business Analytics (Minor)</span> — every paper mapped

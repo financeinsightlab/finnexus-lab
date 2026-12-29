@@ -77,3 +77,13 @@ export function extractHeadings(blocks: Block[] | undefined | null, maxLevel: 3)
   visit(blocks)
   return headings
 }
+
+/** Public article pages already have a page title H1. Keep every source
+ * heading and anchor, but lower embedded document-level H1s to sections. */
+export function embeddedContentHeadings(blocks:Block[]):Block[]{
+  return blocks.map(block=>{
+    if(block.type==='heading'&&block.data?.level===1)return {...block,data:{...block.data,level:2}};
+    if(block.type==='columns'&&Array.isArray(block.data?.columns))return {...block,data:{...block.data,columns:block.data.columns.map(embeddedContentHeadings)}};
+    return block;
+  });
+}

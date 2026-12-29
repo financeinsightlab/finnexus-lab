@@ -67,9 +67,9 @@ export default function InsightsClient({ posts }: InsightsClientProps) {
                 <Sparkles className="h-3.5 w-3.5" />
                 Strategic Market Commentary
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
                 Executive Insights
-              </h1>
+              </h2>
               <p className="max-w-[72ch] text-sm leading-relaxed text-muted-foreground md:text-base">
                 Concise, high-conviction briefs on structural inflections, regulatory catalysts, and capital allocation across Indian and global market sectors.
               </p>

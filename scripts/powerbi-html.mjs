@@ -29,6 +29,16 @@ export function renderCourse() {
   }
 
   let htmlContent = fs.readFileSync(htmlPath, 'utf-8')
+  // The course app has hundreds of radio-selected lesson sections. Keep
+  // each lesson heading, style, anchor and original HTML file intact.
+  // Scope semantic rewriting to HTML outside scripts/styles; source code
+  // examples and lesson identifiers remain unchanged.
+  htmlContent=htmlContent.split(/(<script\b[\s\S]*?<\/script\s*>|<style\b[\s\S]*?<\/style\s*>)/gi).map(part=>{
+    if(/^<script\b/i.test(part))return part;
+    if(/^<style\b/i.test(part))return part.replace(/(?<![\w#-])h1(?=[\s:{.,>+~\[]|$)/g,'.course-lesson-heading');
+    return part.replace(/<h1\b([^>]*)>/gi,(_,attrs)=>'<h2'+(/\bclass=["']/i.test(attrs)?attrs.replace(/(\bclass=["'])/i,'$1course-lesson-heading '):attrs+' class="course-lesson-heading"')+'>').replace(/<\/h1>/gi,'</h2>');
+  }).join('');
+  htmlContent=htmlContent.replace(/<body\b[^>]*>/i,tag=>tag+'<h1 class="site-course-title">Kunwar Analytics Skill Academy</h1>').replace('</head>','<style>.site-course-title{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style></head>');
   // This established public URL is a standalone HTML course, so Next metadata
   // does not run here. Keep one canonical and useful, accurate search snippets.
   const courseTitle = 'Free Skill Academy: Power BI, Excel, SQL & Finance | Kunwar Analytics';
@@ -126,7 +136,7 @@ body.lite {
   --glow: 0 12px 34px rgba(15, 23, 42, .10);
 }
 body.lite .hero { background: linear-gradient(135deg, #ffffff, #eaf5f3); }
-body.lite .hero h1 span { background-image: linear-gradient(90deg, var(--acc), #855600, var(--acc2)); }
+body.lite .hero .course-lesson-heading span { background-image: linear-gradient(90deg, var(--acc), #855600, var(--acc2)); }
 body.lite .qopt.right .k { color: #ffffff; }
 body.lite .flame, body.lite .fnum { color: #873b12; }
 body.lite .ddcount { color: #263b33; background: #e6eee9; }
