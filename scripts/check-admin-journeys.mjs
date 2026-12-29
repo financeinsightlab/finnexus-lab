@@ -50,12 +50,13 @@ try {
   assert.ok([401,403].includes(anon.status()),'Unauthenticated credentials access must fail');
   const login=async(p,email)=>{
     await p.goto(base+'/auth/signin',{waitUntil:'domcontentloaded'});
-    await p.getByLabel('Email',{exact:true}).fill(email);
-    await p.getByLabel('Password',{exact:true}).fill(fakePassword);
-    await p.locator('form').getByRole('button',{name:'Sign In',exact:true}).click();
+    const form=p.locator('form').filter({has:p.locator('input#email')});
+    await form.locator('input#email').fill(email);
+    await form.locator('input#password').fill(fakePassword);
+    await form.getByRole('button',{name:'Sign In',exact:true}).click();
     await p.waitForURL('**/dashboard',{timeout:60000});
   };
-  await login(page,adminEmail);
+  await login(page,adminEmail); console.log('ADMIN_FIXTURE_STEP signed-in synthetic admin');
   await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
   const desktopNav=page.locator('nav[aria-label="Admin sections"]:visible').first();
   await desktopNav.waitFor({state:'visible'});
@@ -65,7 +66,7 @@ try {
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.wheel(0,600);
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('nav[aria-label="Admin sections"]')).some(e=>e.getBoundingClientRect().width>0&&e.scrollTop>0));
-  result.checks.push('Authenticated desktop navigation scrolls');
+  result.checks.push('Authenticated desktop navigation scrolls'); console.log('ADMIN_FIXTURE_STEP desktop nav scroll passed');
   // Test the actual theme toggle rather than spoofing the DOM.
   const dark=page.getByRole('button',{name:'Switch to dark mode'});
   if(await dark.count()){await dark.click();await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));}
@@ -79,7 +80,7 @@ try {
   const mobileBox=await mobileNav.boundingBox();
   await page.mouse.move(mobileBox.x+mobileBox.width/2,mobileBox.y+mobileBox.height/2); await page.mouse.wheel(0,500);
   await page.waitForFunction(()=>document.querySelector('#admin-mobile-sidebar nav[aria-label="Admin sections"]')?.scrollTop>0);
-  result.checks.push('Authenticated mobile menu scrolls');
+  result.checks.push('Authenticated mobile menu scrolls'); console.log('ADMIN_FIXTURE_STEP mobile nav scroll passed');
   await page.screenshot({path:join(output,'admin-mobile-sidebar-dark.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Close sidebar'}).click();
   await page.setViewportSize({width:1280,height:760});
@@ -98,7 +99,7 @@ try {
   const listedJson=await listed.json();
   assert.equal(listed.status(),200);
   assert.ok(listedJson.credentials.some(c=>c.id===stored.id)&&!JSON.stringify(listedJson).includes(key)&&!Object.hasOwn(listedJson.credentials[0],'encryptedSecret'),'Admin list must omit secret data');
-  result.checks.push('Synthetic provider credential encrypted, masked and disabled');
+  result.checks.push('Synthetic provider credential encrypted, masked and disabled'); console.log('ADMIN_FIXTURE_STEP credential masked and disabled');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Providers & Multi-Credentials'}).click();
   await page.getByText('Synthetic browser key',{exact:true}).waitFor({state:'visible'});
@@ -113,7 +114,7 @@ try {
   assert.ok(campaigns.some(p=>p.title==='Fixture existing promotion')&&campaigns.some(p=>p.title==='Fixture business promotion'),'Adding a new campaign must keep the first campaign');
   const business=campaigns.find(p=>p.title==='Fixture business promotion');
   assert.ok(business.effectiveTargets.some(t=>t.targetValue==='/business-solutions/dashboard')&&business.effectivePlacements.some(p=>p.slot==='CONTENT_BOTTOM'),'Business targeting and placement must round-trip');
-  result.checks.push('Both inactive campaigns retained; route and placement round-trip');
+  result.checks.push('Both inactive campaigns retained; route and placement round-trip'); console.log('ADMIN_FIXTURE_STEP additive promotion round-trip passed');
   await page.goto(base+'/admin/product-content',{waitUntil:'domcontentloaded'});
   await page.getByText('Promotions',{exact:true}).first().click();
   await page.getByText('Affiliate and sponsored partner promotions',{exact:true}).waitFor({state:'visible'});
