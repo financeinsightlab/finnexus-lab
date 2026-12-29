@@ -112,6 +112,21 @@ try {
           await pack.getByText(/1 of \d+ reports selected/).waitFor();
           await pack.getByRole('button',{name:/Export selected reports XLSX/}).click();
           await pack.getByText('Free viewing remains available.',{exact:false}).waitFor();
+          const dashboard=page.getByRole('region',{name:'Build your KPI dashboard'});
+          await dashboard.getByText('Choose metrics from current reports',{exact:true}).click();
+          await dashboard.getByRole('checkbox').first().check();
+          await dashboard.getByText('1 / 12 KPIs pinned',{exact:true}).waitFor();
+          await dashboard.getByRole('button',{name:'Save layout to this browser'}).click();
+          const storedLayout=await page.evaluate(()=>JSON.parse(localStorage.getItem('kunwar-business-dashboard-layout-v1')??'[]'));
+          assert.equal(storedLayout.length,1);
+          assert.deepEqual(Object.keys(storedLayout[0]).sort(),['metric','reportId'],'Only generic metric identifiers may be persisted');
+          await dashboard.getByRole('button',{name:'Clear dashboard'}).click();
+          await dashboard.getByText('0 / 12 KPIs pinned',{exact:true}).waitFor();
+          await dashboard.getByRole('button',{name:'Restore saved layout'}).click();
+          await dashboard.getByText('1 / 12 KPIs pinned',{exact:true}).waitFor();
+          await dashboard.getByRole('button',{name:'Remove saved layout'}).click();
+          console.log('CUSTOM_DASHBOARD_OK pin, no values stored, restore');
+
           console.log('BUSINESS_FIRST_JOURNEY_OK visible direct demo, calculated outputs and selected reports export gate');
         }
         if(path==='/business-solutions/data-workbench'&&name==='mobile-light'){
