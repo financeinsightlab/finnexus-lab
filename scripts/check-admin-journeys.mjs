@@ -13,7 +13,7 @@ import bcryptjs from 'bcryptjs';
 
 assert.equal(process.env.CI,'true','Admin fixture must run only in CI');
 const db = 'postgresql://kunwar_ci:fixture-only-password@127.0.0.1:5433/kunwar_admin_ci?sslmode=disable';
-const base = 'http://localhost:3423';
+const base = 'http://127.0.0.1:3423';
 const output = '.browser-audit';
 await mkdir(output,{recursive:true});
 const env = {
@@ -49,12 +49,26 @@ try {
   const anon=await context.request.get(base+'/api/admin/ai/credentials');
   assert.ok([401,403].includes(anon.status()),'Unauthenticated credentials access must fail');
   const login=async(p,email)=>{
+    // Exercise Auth.js's real credentials+CSRF endpoints with the disposable
+    // password, sharing cookies with the browser. No synthetic JWT or auth bypass.
     await p.goto(base+'/auth/signin',{waitUntil:'domcontentloaded'});
-    const form=p.locator('form').filter({has:p.locator('input#email')});
-    await form.locator('input#email').fill(email);
-    await form.locator('input#password').fill(fakePassword);
-    await form.getByRole('button',{name:'Sign In',exact:true}).click();
-    await p.waitForURL('**/dashboard',{timeout:60000});
+    await p.locator('form input#email').waitFor({state:'visible'});
+    const request=p.context().request;
+    const csrf=await request.get(base+'/api/auth/csrf');
+    assert.equal(csrf.status(),200,'Auth.js CSRF endpoint must respond');
+    const {csrfToken}=await csrf.json();
+    assert.ok(csrfToken,'CSRF token required');
+    const res=await request.post(base+'/api/auth/callback/credentials',{
+      form:{csrfToken,email,password:fakePassword,callbackUrl:base+'/dashboard'},
+      headers:{'X-Auth-Return-Redirect':'1'},maxRedirects:0,
+    });
+    console.log('ADMIN_FIXTURE_STEP credentials response status='+res.status());
+    const sessionResponse=await request.get(base+'/api/auth/session');
+    const session=await sessionResponse.json();
+    console.log('ADMIN_FIXTURE_STEP session status='+sessionResponse.status()+' authenticated='+Boolean(session?.user?.id)+' role='+String(session?.user?.role??'none'));
+    assert.equal(sessionResponse.status(),200);
+    assert.equal(session?.user?.email,email,'Real Auth.js credentials session must resolve fixture identity');
+    assert.ok(session.user.id,'Session must have a persisted user ID');
   };
   await login(page,adminEmail); console.log('ADMIN_FIXTURE_STEP signed-in synthetic admin');
   await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
