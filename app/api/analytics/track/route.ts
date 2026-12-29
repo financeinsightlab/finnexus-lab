@@ -23,9 +23,10 @@ export async function POST(req: NextRequest) {
     const userId = session?.user?.id ?? null;
     const userAgent = req.headers.get('user-agent') ?? undefined;
 
-    // Upsert: update duration if same session+path, else create
+    // Preserve anonymous and signed-in history separately. The browser ID
+    // can persist across sign-in/sign-out and even switches of accounts.
     const existing = await prisma.pageView.findFirst({
-      where: { sessionId, path },
+      where: { sessionId, path, userId },
     });
 
     if (existing) {

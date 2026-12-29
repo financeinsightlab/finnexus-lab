@@ -34,6 +34,7 @@ const hash=await bcryptjs.hash(fakePassword,10);
 const adminEmail='admin-browser-fixture@example.invalid', memberEmail='member-browser-fixture@example.invalid';
 const admin=await prisma.user.create({data:{email:adminEmail,name:'Fixture Admin',password:hash,role:'ADMIN',purchasedServices:[]}});
 const member=await prisma.user.create({data:{email:memberEmail,name:'Fixture Member',password:hash,role:'MEMBER',purchasedServices:[]}});
+const priorLogin=await prisma.loginEvent.create({data:{userId:member.id,provider:'credentials',createdAt:new Date(Date.now()-2*86400_000)}});
 const draft=await prisma.post.create({data:{authorId:admin.id,title:'Existing synthetic CMS draft',slug:'ci-existing-synthetic-draft',content:'Synthetic draft must remain unchanged.',published:false}});
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','-H','127.0.0.1','-p','3423'],{env,stdio:['ignore','ignore','inherit']});
 let browser;
@@ -48,6 +49,8 @@ try {
   const page=await context.newPage();page.setDefaultTimeout(30000);
   const anon=await context.request.get(base+'/api/admin/ai/credentials');
   assert.ok([401,403].includes(anon.status()),'Unauthenticated credentials access must fail');
+  const anonActivity=await context.request.get(base+'/api/admin/login-activity');
+  assert.ok([401,403].includes(anonActivity.status()),'Anonymous must not read sign-in history');
   const login=async(p,email)=>{
     // Exercise Auth.js's real credentials+CSRF endpoints with the disposable
     // password, sharing cookies with the browser. No synthetic JWT or auth bypass.
@@ -71,6 +74,17 @@ try {
     assert.ok(session.user.id,'Session must have a persisted user ID');
   };
   await login(page,adminEmail); console.log('ADMIN_FIXTURE_STEP signed-in synthetic admin');
+  assert.equal(await prisma.loginEvent.count({where:{userId:admin.id,provider:'credentials'}}),1,'A real credentials login must record exactly one event');
+  assert.equal(await prisma.session.count(),0,'Fixture JWT sign-in must not need persisted sessions');
+  const initialActivity=await context.request.get(base+'/api/admin/login-activity');
+  assert.equal(initialActivity.status(),200);
+  const initialActivityData=await initialActivity.json();
+  assert.equal(initialActivityData.activeUsers,1,'Recent activity is based on fresh authenticated events, not old logins or JWT session rows');
+  assert.equal(initialActivityData.totalLogins,2,'Earlier login event is preserved and actual sign-in adds one');
+  assert.ok(initialActivityData.recent.some(event=>event.email===adminEmail),'Admin sign-in event is returned');
+  assert.ok(initialActivity.headers()['cache-control'].includes('no-store'),'Private activity must not be cached');
+  assert.ok(initialActivityData.recent.every(event=>!('userAgent' in event)&&!('ipAddress' in event)&&!('userId' in event)),'Sign-in feed must not disclose private tracking fields');
+  result.checks.push('Real login event, 15-minute distinct active count without session rows and no-store admin feed');
   await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
   const desktopNav=page.locator('nav[aria-label="Admin sections"]:visible').first();
   await desktopNav.waitFor({state:'visible'});
@@ -192,11 +206,46 @@ try {
   assert.equal(saved?.content,draft.content);assert.equal(saved?.published,false);
   assert.ok(await prisma.user.findUnique({where:{id:member.id}}),'Existing member fixture must survive');
   result.checks.push('Original CMS and member fixture records unchanged');
-  await context.close();
+  // Independent member browser first records an anonymous view, then signs
+  // in on the same browser and path. Preserve both records and attribution.
   // Independent ordinary member session cannot enter admin or access credential data.
   const memberContext=await browser.newContext();
   await memberContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
-  const memberPage=await memberContext.newPage();await login(memberPage,memberEmail);
+  const memberPage=await memberContext.newPage();
+  const fixtureSession='fixture-browser-id-'+randomBytes(8).toString('hex');
+  const track=(ctx)=>ctx.request.post(base+'/api/analytics/track',{data:{sessionId:fixtureSession,path:'/fixture-page',durationMs:1000}});
+  const anonTrack=await track(memberContext);assert.equal(anonTrack.status(),200);
+  assert.equal(await prisma.pageView.count({where:{sessionId:fixtureSession,userId:null}}),1,'Anonymous page history recorded');
+  await login(memberPage,memberEmail);
+  assert.equal(await prisma.loginEvent.count({where:{userId:member.id}}),2,'Returning member creates a new event and preserves old history');
+  await track(memberContext);await track(memberContext);
+  assert.equal(await prisma.pageView.count({where:{sessionId:fixtureSession,userId:null}}),1,'Anonymous page history is retained');
+  assert.equal(await prisma.pageView.count({where:{sessionId:fixtureSession,userId:member.id}}),1,'Authenticated tracking records separate identity-specific history and updates it only');
+  const memberApi=await memberContext.request.get(base+'/api/admin/login-activity');
+  assert.ok([401,403].includes(memberApi.status()),'Member may not read admin login activity');
+  const refreshed=await context.request.get(base+'/api/admin/login-activity');
+  assert.equal(refreshed.status(),200);
+  const activity=await refreshed.json();
+  assert.equal(activity.activeUsers,2,'Second member and repeated member views must count as one identity');
+  assert.equal(activity.totalLogins,3,'Admin login and returning member sign-ins visible');
+  assert.ok(activity.recent.some(event=>event.email===memberEmail),'Member sign-in visible with actual identity');
+  assert.ok(await prisma.loginEvent.findUnique({where:{id:priorLogin.id}}),'Previous login event survives');
+  await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
+  const signIns=page.getByRole('region',{name:'Recent sign-ins'});
+  await signIns.getByText(memberEmail,{exact:true}).first().waitFor({state:'visible'});
+  await signIns.getByRole('button',{name:'Refresh sign-ins'}).click();
+  await signIns.getByText(memberEmail,{exact:true}).first().waitFor({state:'visible'});
+  await page.goto(base+'/admin/users',{waitUntil:'domcontentloaded'});
+  const memberRow=page.getByRole('row').filter({hasText:memberEmail});
+  await memberRow.getByText(/Last sign-in/).waitFor({state:'visible'});
+  await memberRow.getByText('RECENT ACTIVITY',{exact:true}).waitFor({state:'visible'});
+  // The directory must not serialize even password hashes into the client.
+  assert.ok(!(await page.content()).includes(hash),'User list response must not include password hash');
+  await page.goto(base+'/admin/analytics',{waitUntil:'domcontentloaded'});
+  await page.getByRole('region',{name:'Recent sign-ins'}).getByText(memberEmail,{exact:true}).first().waitFor({state:'visible'});
+  result.checks.push('Returning member visible in overview, directory and analytics; old/anonymous history preserved; restricted API; no credential serialization');
+  console.log('ADMIN_FIXTURE_STEP sign-in visibility and attribution verified');
+  await context.close();
   await memberPage.goto(base+'/admin',{waitUntil:'domcontentloaded'});
   assert.ok(!new URL(memberPage.url()).pathname.startsWith('/admin'),'Member must not enter admin');
   const forbidden=await memberContext.request.get(base+'/api/admin/ai/credentials');
