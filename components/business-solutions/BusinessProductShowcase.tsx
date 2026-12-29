@@ -40,6 +40,7 @@ export function BusinessDemoPanel(){
   <div className="mt-5"><h3 className="text-sm font-bold text-content-primary">Receivables by due date</h3><div className="mt-3 space-y-2.5">{bars.map(([k,v])=><div key={k}><div className="flex justify-between gap-2 text-xs text-content-secondary"><span>{k}</span><span className="font-semibold tabular-nums text-content-primary">{money(v)}</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted" aria-hidden><div className={'h-full rounded-full '+(k==='Not due'?'bg-teal-600':'bg-amber-600')} style={{width:(v/max*100)+'%'}}/></div></div>)}</div></div>
   <div className="mt-5 rounded-xl border border-border-subtle bg-surface-muted p-3"><p className="text-xs font-bold text-brand">What to review</p><p className="mt-1 text-sm text-content-primary">Review overdue invoices and {sample.lossProjects.length} negative-contribution {sample.lossProjects.length===1?'invoice':'invoices'} before deciding what to follow up.</p></div>
   <Link href={DEMO} prefetch={false} className={primary+' mt-4 w-full'}>Open working demo &amp; drilldowns <ArrowRight size={16} aria-hidden/></Link>
+  <p className="mt-3 text-center text-xs text-content-secondary">Tried the demo? <Link prefetch={false} href="/contact?service=Pilot%20feedback" className="font-semibold text-brand underline">Share private pilot feedback</Link>.</p>
  </section>
 }
 

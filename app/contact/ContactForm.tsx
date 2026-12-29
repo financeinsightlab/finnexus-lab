@@ -12,6 +12,7 @@ export const SUBJECTS = [
   'Partnership / Collaboration',
   'Enterprise / Team Plan',
   'Support',
+  'Pilot feedback',
   'Other',
 ] as const;
 
@@ -239,6 +240,8 @@ export default function ContactForm() {
           </select>
         </div>
       </div>
+
+      {form.subject === 'Pilot feedback' && <p className="rounded-xl border border-border-subtle bg-surface-muted p-3 text-sm text-content-secondary">Tell us what worked, what did not, and what you would improve. Please do not include confidential business data or payment details. Your feedback is for private review, not a public testimonial.</p>}
 
       {/* Message */}
       <div>

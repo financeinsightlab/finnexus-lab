@@ -1,6 +1,8 @@
 // FILE: app/api/contact/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isTrustedBrowserOrigin } from '@/lib/business-request-origin';
+import { boundedDatasetJSON, DatasetInputError } from '@/lib/business-dataset-vault';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(100, 'Name too long'),
@@ -44,6 +46,7 @@ function clientIp(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isTrustedBrowserOrigin(request)) return NextResponse.json({error:'Untrusted request origin'}, {status:403});
     const ip = clientIp(request);
     if (isRateLimited(ip)) {
       return NextResponse.json(
@@ -52,7 +55,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const body = await boundedDatasetJSON(request, 32 * 1024);
     const parsed = contactSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -74,7 +77,8 @@ export async function POST(request: NextRequest) {
     await createContactInquiry({ name, organisation, email, subject, budget, message });
 
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof DatasetInputError) return NextResponse.json({error:error.message}, {status:error.status});
     console.error('Contact form processing failed');
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

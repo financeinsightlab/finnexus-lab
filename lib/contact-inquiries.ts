@@ -48,12 +48,14 @@ function readJsonInquiries(): ContactInquiry[] {
   }
 }
 
-function writeJsonInquiries(inquiries: ContactInquiry[]): void {
+function writeJsonInquiries(inquiries: ContactInquiry[]): boolean {
   try {
     ensureFileStore();
     fs.writeFileSync(JSON_FILE, JSON.stringify(inquiries, null, 2), 'utf8');
+    return true;
   } catch {
     console.error('Failed to write contact inquiries to the local fallback.');
+    return false;
   }
 }
 
@@ -125,14 +127,18 @@ export async function createContactInquiry(data: {
       inquiry.ip,
       new Date(inquiry.createdAt)
     );
+    return inquiry;
   } catch {
-    console.warn('Postgres insert failed for contact inquiry; using JSON fallback.');
+    // Production must acknowledge only durable storage. Do not duplicate contact
+    // details into a local file when PostgreSQL has succeeded.
+    if (process.env.NODE_ENV === 'production') throw new Error('Contact storage unavailable.');
+    console.warn('Postgres insert failed for contact inquiry; using local fallback.');
   }
 
-  // 2. Always persist to JSON fallback
+  // 2. Development-only fallback when database persistence failed
   const all = readJsonInquiries();
   all.unshift(inquiry);
-  writeJsonInquiries(all);
+  if (!writeJsonInquiries(all)) throw new Error('Contact storage unavailable.');
 
   return inquiry;
 }
