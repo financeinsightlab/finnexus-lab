@@ -128,6 +128,8 @@ body.lite {
 body.lite .hero { background: linear-gradient(135deg, #ffffff, #eaf5f3); }
 body.lite .hero h1 span { background-image: linear-gradient(90deg, var(--acc), #855600, var(--acc2)); }
 body.lite .qopt.right .k { color: #ffffff; }
+body.lite .flame, body.lite .fnum { color: #873b12; }
+body.lite .ddcount { color: #344154; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--acc2);
   outline-offset: 3px;

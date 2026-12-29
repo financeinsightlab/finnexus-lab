@@ -31,7 +31,7 @@ export default function GlobalMarketsClient() {
         </div>
 
         {/* Selected Index Profile Card */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg space-y-4">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg space-y-4">
           <div className="border-b border-neutral-800 pb-2">
             <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-wider">Index Profile</span>
             <h3 className="text-lg font-bold text-white font-sans mt-0.5">{activeQuote.name}</h3>
@@ -76,7 +76,7 @@ export default function GlobalMarketsClient() {
       {/* Regional Grouping Tables */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* US */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
               United States Markets
@@ -95,7 +95,7 @@ export default function GlobalMarketsClient() {
                   className={`p-2.5 rounded border cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-cyan-950/40 border-cyan-500'
-                      : 'bg-[#080d1a] border-neutral-800/80 hover:border-neutral-700'
+                      : 'bg-surface-muted border-neutral-800/80 hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex justify-between text-xs">
@@ -115,7 +115,7 @@ export default function GlobalMarketsClient() {
         </div>
 
         {/* Europe */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
               European Markets
@@ -134,7 +134,7 @@ export default function GlobalMarketsClient() {
                   className={`p-2.5 rounded border cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-cyan-950/40 border-cyan-500'
-                      : 'bg-[#080d1a] border-neutral-800/80 hover:border-neutral-700'
+                      : 'bg-surface-muted border-neutral-800/80 hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex justify-between text-xs">
@@ -154,7 +154,7 @@ export default function GlobalMarketsClient() {
         </div>
 
         {/* Asia Pacific */}
-        <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg">
+        <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
             <h4 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
               Asia-Pacific Markets
@@ -173,7 +173,7 @@ export default function GlobalMarketsClient() {
                   className={`p-2.5 rounded border cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-cyan-950/40 border-cyan-500'
-                      : 'bg-[#080d1a] border-neutral-800/80 hover:border-neutral-700'
+                      : 'bg-surface-muted border-neutral-800/80 hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex justify-between text-xs">

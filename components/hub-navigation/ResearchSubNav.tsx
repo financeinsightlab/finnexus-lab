@@ -69,7 +69,7 @@ export default function ResearchSubNav({
                 href={link.href}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-brand text-slate-950 font-bold shadow-sm'
+                    ? 'bg-brand-muted text-brand border border-brand/30 font-bold shadow-sm'
                     : 'bg-surface/60 text-content-secondary hover:text-content-primary hover:bg-surface-raised border border-border-subtle'
                 }`}
               >

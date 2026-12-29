@@ -13,6 +13,7 @@ function FreshnessDot({ score }: { score: number }) {
   const color =
     score > 70 ? '#22c55e' :
     score > 40 ? '#f59e0b' : '#ef4444';
+  const textColor = score > 70 ? 'text-success' : score > 40 ? 'text-warning' : 'text-error';
   const label =
     score > 70 ? 'Fresh'  :
     score > 40 ? 'Active' : 'Archived';
@@ -23,7 +24,7 @@ function FreshnessDot({ score }: { score: number }) {
         className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0"
         style={{ background: color, boxShadow: `0 0 6px ${color}` }}
       />
-      <span>Freshness: <strong style={{ color }}>{score}%</strong> ({label})</span>
+      <span>Freshness: <strong className={textColor}>{score}%</strong> ({label})</span>
     </span>
   );
 }

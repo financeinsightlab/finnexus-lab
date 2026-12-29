@@ -26,19 +26,19 @@ export default function SectorHeatmapView() {
 
   // Color generator based on return
   const getTileColor = (val: number) => {
-    if (val >= 3.0) return 'bg-emerald-600 border-emerald-500 text-white';
-    if (val >= 1.5) return 'bg-emerald-700/80 border-emerald-600 text-emerald-100';
-    if (val > 0) return 'bg-emerald-950/90 border-emerald-800 text-emerald-200';
+    if (val >= 3.0) return 'bg-[#166534] border-emerald-500 text-[#ffffff]';
+    if (val >= 1.5) return 'bg-[#166446] border-emerald-600 text-[#ffffff]';
+    if (val > 0) return 'bg-[#134e4a] border-emerald-800 text-[#ffffff]';
     if (val === 0) return 'bg-neutral-800 border-neutral-700 text-neutral-300';
-    if (val > -1.5) return 'bg-rose-950/90 border-rose-800 text-rose-200';
-    if (val > -3.0) return 'bg-rose-800/80 border-rose-700 text-rose-100';
-    return 'bg-rose-600 border-rose-500 text-white';
+    if (val > -1.5) return 'bg-[#881337] border-rose-800 text-[#ffffff]';
+    if (val > -3.0) return 'bg-[#9f1239] border-rose-700 text-[#ffffff]';
+    return 'bg-[#b91c1c] border-rose-500 text-[#ffffff]';
   };
 
   return (
     <div className="space-y-4 font-sans text-neutral-200">
       {/* Top Controls */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
           <h3 className="font-bold text-sm text-white tracking-wide uppercase">
@@ -91,7 +91,7 @@ export default function SectorHeatmapView() {
             <div
               key={sec.symbol}
               onClick={() => setSelectedSector(sec.name)}
-              className="bg-[#0e1626] border border-neutral-800/80 hover:border-neutral-700 p-2 rounded cursor-pointer transition-all flex flex-col justify-between"
+              className="bg-surface border border-neutral-800/80 hover:border-neutral-700 p-2 rounded cursor-pointer transition-all flex flex-col justify-between"
             >
               <div className="text-neutral-400 truncate text-[11px] font-sans">{sec.name}</div>
               <div className="flex items-baseline justify-between mt-1">
@@ -114,7 +114,7 @@ export default function SectorHeatmapView() {
             const totalSectorCap = stocks.reduce((sum, s) => sum + s.marketCapCr, 0);
 
             return (
-              <div key={sec} className="bg-[#0e1626] border border-neutral-800 rounded-lg p-3">
+              <div key={sec} className="bg-surface border border-neutral-800 rounded-lg p-3">
                 <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-2.5">
                   <span className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono">
                     {sec}
@@ -166,16 +166,16 @@ export default function SectorHeatmapView() {
       </div>
 
       {/* Heatmap Legend */}
-      <div className="bg-[#0b101b] border border-neutral-800 rounded p-2.5 flex flex-wrap items-center justify-between text-xs font-mono text-neutral-400">
+      <div className="bg-surface-raised border border-neutral-800 rounded p-2.5 flex flex-wrap items-center justify-between text-xs font-mono text-neutral-400">
         <span>Color Legend ({metric} Performance):</span>
         <div className="flex items-center gap-1.5">
-          <span className="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px]">&lt; -3%</span>
-          <span className="px-2 py-0.5 rounded bg-rose-800 text-white text-[10px]">-1.5%</span>
-          <span className="px-2 py-0.5 rounded bg-rose-950 border border-rose-800 text-rose-200 text-[10px]">0%</span>
+          <span className="px-2 py-0.5 rounded bg-[#b91c1c] text-[#ffffff] text-[10px]">&lt; -3%</span>
+          <span className="px-2 py-0.5 rounded bg-[#9f1239] text-[#ffffff] text-[10px]">-1.5%</span>
+          <span className="px-2 py-0.5 rounded bg-[#881337] border border-rose-800 text-[#ffffff] text-[10px]">0%</span>
           <span className="px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 text-[10px]">0.0%</span>
-          <span className="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-200 text-[10px]">+1.5%</span>
-          <span className="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px]">+3%</span>
-          <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px]">&gt; +3%</span>
+          <span className="px-2 py-0.5 rounded bg-[#134e4a] border border-emerald-800 text-[#ffffff] text-[10px]">+1.5%</span>
+          <span className="px-2 py-0.5 rounded bg-[#166446] text-[#ffffff] text-[10px]">+3%</span>
+          <span className="px-2 py-0.5 rounded bg-[#166534] text-[#ffffff] text-[10px]">&gt; +3%</span>
         </div>
       </div>
     </div>

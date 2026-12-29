@@ -152,7 +152,7 @@ export default function ScreenerTable() {
   return (
     <div className="space-y-4 font-sans text-neutral-200">
       {/* Filter Toolbar */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg p-4 shadow-lg space-y-3">
+      <div className="bg-surface border border-neutral-800 rounded-lg p-4 shadow-lg space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -195,7 +195,7 @@ export default function ScreenerTable() {
                 setPage(1);
               }}
               placeholder="e.g. RELIANCE, TCS..."
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
             />
           </div>
 
@@ -208,7 +208,7 @@ export default function ScreenerTable() {
                 setSelectedSector(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2 py-1.5 text-neutral-200 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2 py-1.5 text-neutral-200 focus:outline-none focus:border-cyan-500 text-xs"
             >
               {sectors.map((sec) => (
                 <option key={sec} value={sec}>
@@ -227,7 +227,7 @@ export default function ScreenerTable() {
                 setMarketCapTier(e.target.value as any);
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2 py-1.5 text-neutral-200 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2 py-1.5 text-neutral-200 focus:outline-none focus:border-cyan-500 text-xs"
             >
               <option value="ALL">All Market Caps</option>
               <option value="LARGE">Large Cap (&gt; ₹50k Cr)</option>
@@ -247,7 +247,7 @@ export default function ScreenerTable() {
                 setPage(1);
               }}
               placeholder="e.g. 35"
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
             />
           </div>
 
@@ -262,7 +262,7 @@ export default function ScreenerTable() {
                 setPage(1);
               }}
               placeholder="e.g. 15"
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
             />
           </div>
 
@@ -278,18 +278,18 @@ export default function ScreenerTable() {
                 setPage(1);
               }}
               placeholder="e.g. 0.8"
-              className="w-full bg-[#080d1a] border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
+              className="w-full bg-surface-muted border border-neutral-800 rounded px-2.5 py-1.5 text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-500 text-xs"
             />
           </div>
         </div>
       </div>
 
       {/* Screener Data Table */}
-      <div className="bg-[#0e1626] border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
+      <div className="bg-surface border border-neutral-800 rounded-lg overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#0a0f1a] border-b border-neutral-800 text-[11px] text-neutral-400 font-mono uppercase tracking-wider select-none">
+              <tr className="bg-surface-muted border-b border-neutral-800 text-[11px] text-neutral-400 font-mono uppercase tracking-wider select-none">
                 <th
                   onClick={() => handleSort('symbol')}
                   className="py-2.5 px-3 cursor-pointer hover:text-white"
@@ -443,7 +443,7 @@ export default function ScreenerTable() {
         </div>
 
         {/* Pagination Controls */}
-        <div className="bg-[#0a0f1a] border-t border-neutral-800 px-4 py-2.5 flex items-center justify-between text-xs font-mono">
+        <div className="bg-surface-muted border-t border-neutral-800 px-4 py-2.5 flex items-center justify-between text-xs font-mono">
           <div className="text-neutral-400">
             Showing{' '}
             <span className="text-white font-semibold">

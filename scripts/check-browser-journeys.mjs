@@ -23,7 +23,11 @@ const paths = [
   '/business-solutions/planning', '/study', '/study/course', '/study/course/academy-excel', '/study/courses',
   '/pgdm', '/placement-day-war-room', '/tools', '/tools/financial-modelling', '/tools/dcf-valuation-model',
   '/research', '/insights', '/markets', '/markets/calendar', '/markets/sector-heatmap',
+  '/markets/india', '/markets/global', '/markets/stocks', '/markets/forex', '/markets/commodities',
+  '/markets/bonds', '/markets/derivatives', '/markets/economy', '/markets/news',
   '/company', '/predictions', '/predictions/ledger', '/tracker', '/data-lab', '/pricing', '/about',
+  '/finance-terms', '/finance-terms/option-greeks', '/tools/wacc-calculator', '/tools/ratio-analyzer',
+  '/research/generative-ai-financial-services-2026', '/pgdm/security-analysis-portfolio-management/risk-return-foundations',
   '/services', '/contact', '/terms', '/ask',
 ];
 const screenshots = new Set(['/', '/learning-dashboard', '/business-solutions/dashboard', '/business-solutions/data-workbench', '/study', '/tools']);
@@ -58,6 +62,7 @@ try {
         await page.locator('h1').first().waitFor({state:'attached',timeout: 8000});
         // Wait for theme class and stylesheet, then let color transitions settle.
         if(path !== '/study/courses') await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme,{timeout:5000});
+        else await page.waitForFunction(t=>document.documentElement.dataset.siteTheme===t,theme,{timeout:5000});
         await page.waitForTimeout(450);
         const measured = await page.evaluate(() => {
           const rgb = s => { const match=s.match(/^rgba?\(([^)]+)\)$/); return match ? match[1].split(',').map(Number) : null };

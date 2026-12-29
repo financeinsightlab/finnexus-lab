@@ -154,7 +154,7 @@ export default function ServicesPage() {
           <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
             Send an enquiry to ask about current availability. Response timing is not guaranteed.
           </p>
-          <Link href="/contact?service=Other" className="btn btn-white text-lg px-8 py-3">
+          <Link href="/contact?service=Other" className="btn bg-teal-800 !text-white hover:bg-teal-900 text-lg px-8 py-3">
             Submit an Enquiry →
           </Link>
           {/* Promotion slot: CTA_SECTION */}

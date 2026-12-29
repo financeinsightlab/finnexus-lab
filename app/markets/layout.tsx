@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 function MarketDataNotice() {
   return (
-    <aside className="border-b border-neutral-800 bg-[#080d17] px-4 py-3 text-sm text-slate-200">
+    <aside className="border-b border-neutral-800 bg-surface px-4 py-3 text-sm text-slate-200">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
         <p>Practice terminal. Quotes, charts and examples are illustrative. Live prices and exchange status are unavailable here.</p>
         <nav aria-label="Related market resources" className="flex flex-wrap gap-4 text-cyan-300">
@@ -29,7 +29,7 @@ function MarketDataNotice() {
 
 export default function MarketsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen pt-16 bg-[#070b14] text-neutral-100 flex flex-col font-sans">
+    <div className="min-h-screen pt-16 bg-surface-muted text-neutral-100 flex flex-col font-sans">
       {/* 1. Scrolling Market Ticker */}
       <TopMarketTicker />
 
@@ -45,7 +45,7 @@ export default function MarketsLayout({ children }: { children: React.ReactNode 
       </div>
 
       {/* 5. Institutional Disclaimer & Attribution Footer */}
-      <footer className="w-full bg-[#05080f] border-t border-neutral-800/80 py-4 px-4 text-center text-xs font-mono text-neutral-500">
+      <footer className="w-full bg-surface border-t border-neutral-800/80 py-4 px-4 text-center text-xs font-mono text-neutral-500">
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             KunwarAnalytics Financial Terminal © {new Date().getFullYear()} — Engineered for quantitative research and institutional analysis.
