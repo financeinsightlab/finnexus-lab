@@ -2,6 +2,7 @@
 import {SCHEMAS,type DatasetSchema} from '@/lib/business-data-workbench';
 type Workflow={title:string;purpose:string;roles:DatasetSchema[];optional?:DatasetSchema[]};
 const workflows:Workflow[]=[
+ {title:'Weekly cash plan versus observed movements',purpose:'Compare actual ledger to explicit weekly receipts/payment plans only for declared complete weeks; partial/future data remains non-comparable.',roles:['cash_ledger','week_cash_plan']},
  {title:'Order fulfillment exception queue',purpose:'Review prepared channel/order/SKU open units, past promised dates, imminent shipments and inconsistent source status. No live dispatch or warehouse changes.',roles:['fulfillment']},
  {title:'Collection promise review',purpose:'Compare supplied invoice payment promises and current open balance as of the same snapshot; identify past-date and missing promises without contacting customers.',roles:['invoice','collection_promises']},
  {title:'Finance & collections',purpose:'Track sales, supplied costs, outstanding invoices and operating contribution.',roles:['invoice','expense']},
