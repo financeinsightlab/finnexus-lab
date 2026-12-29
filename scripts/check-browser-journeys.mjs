@@ -129,6 +129,22 @@ try {
 
           console.log('BUSINESS_FIRST_JOURNEY_OK visible direct demo, calculated outputs and selected reports export gate');
         }
+        if(path==='/business-solutions/planning'&&name==='mobile-light'){
+          const ltv=page.getByRole('region',{name:'Customer lifetime contribution & CAC scenario'});
+          await ltv.getByLabel(/Monthly contribution per active customer/).fill('100');
+          await ltv.getByLabel(/Monthly retention assumption/).fill('50');
+          await ltv.getByLabel(/Acquisition cost per customer/).fill('120');
+          await ltv.getByLabel(/Forecast horizon/).fill('3');
+          await ltv.getByLabel(/Annual discount rate/).fill('0');
+          await ltv.getByRole('button',{name:'Calculate LTV scenario'}).click();
+          await ltv.getByText('₹175',{exact:true}).waitFor();
+          await ltv.getByText('2 month(s)',{exact:true}).waitFor();
+          await ltv.getByLabel(/Monthly retention assumption/).fill('101');
+          await ltv.getByRole('button',{name:'Calculate LTV scenario'}).click();
+          await ltv.getByRole('alert').waitFor();
+          console.log('CUSTOMER_LTV_SCENARIO_OK explicit assumptions and invalid rate rejected');
+        }
+
         if(path==='/business-solutions/data-workbench'&&name==='mobile-light'){
           await page.getByRole('button',{name:'Explore fictional workbook'}).click();
           await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
