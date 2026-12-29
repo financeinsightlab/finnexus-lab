@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {trialBalanceReview,TRIAL_BALANCE_COLUMNS} from './business-trial-balance';import {calculateConnected} from './business-data-workbench';import {snapshotInput} from './business-report-history';
+const csv=TRIAL_BALANCE_COLUMNS.join(',')+'\n2026-12,Bank,Current assets,DR,1000,0\n2026-12,Sales,Income,CR,0,600\n2026-12,Supplier,Liabilities,CR,100,0\n2026-12,Capital,Equity,CR,0,500';
+describe('prepared ledger-wise trial balance',()=>{
+ it('totals explicit closing balances and flags contrary user-declared normal side',()=>{const r=trialBalanceReview(csv);expect(r.periods[0]).toMatchObject({debit:110000,credit:110000,difference:0,count:4,unusual:1});expect(r.rows.find(x=>x.name==='Supplier')?.unusual).toBe(true);});
+ it('rejects subtotal, both-side closing balances and duplicate ledgers',()=>{expect(()=>trialBalanceReview(csv+'\n2026-12,Total,Totals,UNKNOWN,1100,1100')).toThrow('total rows');expect(()=>trialBalanceReview(csv.replace('1000,0','1000,10'))).toThrow('only one side');expect(()=>trialBalanceReview(csv+'\n'+csv.split('\n')[1])).toThrow('Duplicate');});
+ it('publishes actual connected balance review with private aggregate-only history',()=>{const r=calculateConnected({trial_balance:csv},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);expect(r.reports[0].id).toBe('trial-balance-review');expect(snapshotInput.safeParse({label:'TB review',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:r.reports.map(x=>({id:x.id,title:x.title,metrics:x.metrics}))}).success).toBe(true);});
+});

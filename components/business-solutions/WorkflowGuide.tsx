@@ -15,6 +15,7 @@ const workflows:Workflow[]=[
  {title:'Walk-forward forecast diagnostics',purpose:'Compare simple historical baselines using past-only observations and held-out error metrics.',roles:['forecast_history']},
  {title:'Receipt-date inventory lot aging',purpose:'Review explicit dated remaining stock lots, age bands and cost value without guessing FIFO.',roles:['inventory_aging']},
  {title:'Supplied peer benchmark comparison',purpose:'Compare anonymized comparable own/peer metrics with median and direction-aware percentile, no fabricated industry averages.',roles:['peer_benchmark']},
+ {title:'Tally / accounting trial balance export review',purpose:'Prepare a flat ledger-wise closing balance file using the template, then compare debit and credit totals and review explicitly declared unusual sides.',roles:['trial_balance']},
  {title:'Marketplace profitability',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
  {title:'Three-way payout reconciliation',purpose:'Match expected balances to actual signed settlement lines and optionally bank transfers.',roles:['expected_settlement','settlement_transactions'],optional:['bank_payout']},
  {title:'Campaign attribution',purpose:'Allocate order revenue using supplied campaign weights; compare independent spend.',roles:['orders','attribution','marketing_spend']},

@@ -11,6 +11,7 @@ export function applySourceMapping(csv:string,rules:MappingRule[]){
  const cell=(x:string)=>'"'+x.replace(/"/g,'""')+'"';return [target,...rows].map(row=>row.map(cell).join(',')).join('\r\n');
 }
 const aliases:Record<string,string[]>={
+ tb_period:['trial_balance_period'],ledger_name:['ledger','ledger_account_name'],ledger_group:['group_name','ledger_parent_group'],closing_debit_inr:['closing_debit','closing_balance_debit'],closing_credit_inr:['closing_credit','closing_balance_credit'],
  invoice_id:['invoice_number','invoice_no','invoice_reference'],invoice_date:['invoice_issue_date','billing_date'],due_date:['payment_due_date','invoice_due_date','bill_due_date'],
  paid_to_date:['amount_paid','paid_amount','total_paid'],amount:['invoice_amount','bill_amount','transaction_amount'],
  customer:['customer_name','client_name'],project:['project_name','job_name'],direct_cost:['direct_expense','delivery_cost','project_cost'],
