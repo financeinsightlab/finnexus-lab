@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';import {incrementalAppend} from './business-incremental-append';import {parseCSV} from './business-intelligence';
+describe('non-destructive incremental file append',()=>{
+ it('aligns named columns, keeps original rows, skips exact reimports and reports conflict without overwriting',()=>{const r=incrementalAppend('store,id,amount\nA,1,100\nA,2,200','id,amount,store\n1,100,A\n2,250,A\n3,300,A\n3,300,A',['store','id']);expect(r).toMatchObject({existing:2,incoming:4,newRows:1,identical:1,repeatedIncoming:1,rows:3,conflicts:[{key:'A | 2',changedColumns:['amount']}]});expect(parseCSV(r.csv)).toEqual([['store','id','amount'],['A','1','100'],['A','2','200'],['A','3','300']]);});
+ it('rejects missing/duplicate base keys and conflicting repeated incoming keys',()=>{expect(()=>incrementalAppend('id,n\nA,1\nA,1','id,n\nB,2',['id'])).toThrow('Duplicate key');expect(()=>incrementalAppend('id,n\nA,1','id,n\nB,2\nB,3',['id'])).toThrow('Conflicting repeated key');expect(()=>incrementalAppend('id,n\nA,1','id,n\n,2',['id'])).toThrow('blank');});
+ it('rejects schema mismatch and never silently changes key case',()=>{expect(()=>incrementalAppend('id,n\nA,1','id,x\nA,2',['id'])).toThrow('same normalized');expect(incrementalAppend('id,n\nA,1','id,n\na,2',['id']).rows).toBe(2);});
+});
