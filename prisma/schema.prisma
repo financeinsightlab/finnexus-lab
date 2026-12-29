@@ -68,6 +68,7 @@ model User {
   warRoomPass            WarRoomPass?
   businessReportSnapshots BusinessReportSnapshot[]
   businessReportNotes BusinessReportNote[]
+  businessDatasets BusinessDataset[]
 }
 
 model Account {
@@ -557,6 +558,9 @@ model Organization {
   apiKeys          ApiKey[]
   businessReportSnapshots BusinessReportSnapshot[]
   businessWorkspaceInvitations BusinessWorkspaceInvitation[]
+  businessDataProfile BusinessDataProfile?
+  businessDatasetSeries BusinessDatasetSeries[]
+  businessDatasets BusinessDataset[]
 
   @@index([slug])
 }
@@ -1649,4 +1653,46 @@ model BusinessReportNote {
   body String
   createdAt DateTime @default(now())
   @@index([snapshotId, createdAt])
+}
+
+model BusinessDataProfile {
+  orgId String @id
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  industry String @default("")
+  natureOfWork String @default("")
+  currency String @default("INR")
+  updatedAt DateTime @updatedAt
+}
+model BusinessDatasetSeries {
+  id String @id @default(cuid())
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  nextVersion Int @default(1)
+  entries BusinessDataset[]
+  @@unique([id, orgId])
+  @@index([orgId])
+}
+model BusinessDataset {
+  id String @id
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  seriesId String
+  series BusinessDatasetSeries @relation(fields: [seriesId, orgId], references: [id, orgId], onDelete: Cascade)
+  createdById String?
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  fileName String
+  label String
+  version Int
+  periodStart String?
+  periodEnd String?
+  byteCount Int
+  ciphertext Bytes
+  nonce Bytes
+  tag Bytes
+  consentVersion String
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+  @@unique([orgId, seriesId, version])
+  @@index([orgId, archivedAt, createdAt])
+  @@index([seriesId])
 }

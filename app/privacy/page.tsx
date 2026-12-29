@@ -5,11 +5,11 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Privacy Information | Kunwar Analytics',
-  description: 'What information Kunwar Analytics uses for accounts, public profiles, community features, learning progress, contact requests, payments, and optional AI inference.',
+  description: 'What information Kunwar Analytics uses for accounts, public profiles, community features, learning progress, contact requests, payments, private business datasets, read-only Google Sheets imports, and optional AI inference.',
   alternates: { canonical: '/privacy' },
 };
 
-const updated = 'October 2, 2026';
+const updated = 'December 29, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -86,6 +86,13 @@ export default function PrivacyPage() {
 
             <h2>9. Contact and legal review</h2>
             <p>For privacy questions, contact <a href="mailto:kunwaranalytics@gmail.com">kunwaranalytics@gmail.com</a>. This page does not identify a statutory Data Protection Officer or corporate address. The service operator should obtain legal review for applicable jurisdictions and update this notice before making compliance representations.</p>
+
+            <h2>10. Private business datasets and Google Sheets</h2>
+            <p><strong>Business workspace:</strong> ordinary CSV and Excel analysis runs in the browser by default. When a signed-in company workspace owner or admin explicitly selects Save private dataset and consents, we store the chosen original CSV/XLSX or prepared CSV representation, its filename, label, version, optional reporting dates and encrypted file bytes. Company profiles may also contain the company name, industry, nature of work and reporting currency. Saved files can be reopened for the company's authorized analysis and period comparisons on another signed-in device. The selected source is not automatically saved or used to train AI models.</p>
+            <p><strong>Access and storage:</strong> stored source bytes are encrypted in the database and are retrievable only by current authorized members of that company workspace; owners and admins manage uploads, archives and deletion. There are no public source-file URLs. Save only data you own or that the content owner explicitly permits you to retain and share with the selected company's members. Source-file downloads are available to authorized members without a paid report-export subscription. Storage is capped at 2 MB per file, 8 MB or 24 file versions per company, and a shared 32 MB or 500 file limit. Archived files count toward these limits.</p>
+            <p><strong>Retention and controls:</strong> archive keeps an encrypted version for later restoration. Confirmed deletion removes that version's encrypted file and metadata from active storage rather than merely hiding it. Other independently saved versions and aggregate report summaries are not automatically removed; request removal of other records through the privacy contact above. Infrastructure backups may retain encrypted deleted content until ordinary backup retention expires. Copies already downloaded or opened in a browser are not remotely erased; clear local source libraries when finished.</p>
+            <p><strong>Google Sheets:</strong> the separate optional read-only spreadsheet permission is requested only when you authorize the connector. When you choose a spreadsheet URL or ID and worksheet tab, the service retrieves that worksheet's values via the Google Sheets API and returns them for your requested browser-based analysis. A short-lived encrypted, HttpOnly session cookie holds the access grant for at most 30 minutes; no refresh token, automatic synchronization or continuous Google account access is stored. Disconnect clears the local grant, and you can revoke the app in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google Account connections</a>. Imported information is not permanently stored by default; you may separately opt in to save a prepared CSV copy of data you own or have the content owner's express permission to retain and share, as described above. Disconnect does not delete separately saved source copies or summaries; those have separate deletion controls.</p>
+            <p><strong>Limited Use:</strong> information obtained from Google Sheets is used only to provide the authorized import, requested financial analysis, and explicitly approved company dataset functionality. It is not sold or used for advertising, lending decisions, or AI/model training; private dataset and Sheets source files are not sent to third-party AI providers by these features. Our use of Google Sheets information adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use restrictions in the <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy" target="_blank" rel="noopener noreferrer">Google Workspace user data and developer policy</a>. This disclosure is not a statement of Google endorsement, app verification, or independent certification.</p>
           </article>
 
           <nav className="mt-10 flex flex-wrap gap-3" aria-label="Related policies">
