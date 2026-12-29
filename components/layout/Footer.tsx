@@ -1,48 +1,61 @@
 import Link from 'next/link';
 import {
   Building2,
-  Shield,
   Globe,
   Mail,
   Share2,
   MessageCircle,
   Video,
-  ChevronDown,
-  CheckCircle,
 } from 'lucide-react';
-import { NAV_CLUSTERS } from '@/lib/navigation';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const enquiryTopics = [
-    { name: 'Research enquiries', href: '/services#research' },
-    { name: 'Financial modelling enquiries', href: '/services#modeling' },
-    { name: 'Data and market questions', href: '/services#data' },
-    { name: 'Organization access', href: '/enterprise' },
-  ];
-
-  const transparencyTopics = [
-    { name: 'Public Prediction Ledger', href: '/predictions/ledger' },
-    { name: 'Data Freshness SLAs', href: '/data-freshness' },
-    { name: 'Platform Status', href: '/status' },
-    { name: 'Financial Terms Glossary', href: '/finance-terms' },
-  ];
-
-  const exploreClusters = NAV_CLUSTERS;
-  const policies = [
-    { name: 'Privacy information', href: '/privacy' },
-    { name: 'Terms of Use', href: '/terms' },
-    { name: 'Cookie information', href: '/cookies' },
-    { name: 'Privacy rights', href: '/gdpr' },
-    { name: 'Security information', href: '/security' },
-    { name: 'Editorial & ethics', href: '/ethics' },
-  ];
-  const currentAvailability = [
-    'Pro and Elite are the only self-service paid plans',
-    'Manual UPI payment with administrator review',
-    'Approval grants one calendar month of access',
-    'No card billing or automatic renewal',
+  const groups = [
+    {
+      title: 'Business & tools',
+      items: [
+        { name: 'Business Solutions', href: '/business-solutions' },
+        { name: 'Business Dashboard', href: '/business-solutions/dashboard' },
+        { name: 'Connected Data Workbench', href: '/business-solutions/data-workbench' },
+        { name: 'Financial modelling', href: '/tools/financial-modelling' },
+        { name: 'All tools', href: '/tools' },
+      ],
+    },
+    {
+      title: 'Explore',
+      items: [
+        { name: 'Research & reports', href: '/research' },
+        { name: 'Market terminal', href: '/markets' },
+        { name: 'Company intelligence', href: '/company' },
+        { name: 'Learning dashboard', href: '/learning-dashboard' },
+        { name: 'Data Lab', href: '/data-lab' },
+        { name: 'Public Prediction Ledger', href: '/predictions/ledger' },
+        { name: 'Data Freshness', href: '/data-freshness' },
+      ],
+    },
+    {
+      title: 'Company',
+      items: [
+        { name: 'About Kunwar Analytics', href: '/about' },
+        { name: 'Services', href: '/services' },
+        { name: 'Enterprise', href: '/enterprise' },
+        { name: 'Pricing', href: '/pricing' },
+        { name: 'Contact', href: '/contact' },
+        { name: 'Platform status', href: '/status' },
+      ],
+    },
+    {
+      title: 'Policies',
+      items: [
+        { name: 'Privacy Policy', href: '/privacy' },
+        { name: 'Terms of Use', href: '/terms' },
+        { name: 'Cookie information', href: '/cookies' },
+        { name: 'Privacy rights', href: '/gdpr' },
+        { name: 'Security information', href: '/security' },
+        { name: 'Editorial & ethics', href: '/ethics' },
+      ],
+    },
   ];
 
   return (
@@ -83,18 +96,9 @@ export default function Footer() {
                   investment advice.
                 </p>
 
-                <div className="space-y-3">
-                  {[
-                    'Public research and educational content',
-                    'Prediction outcomes shown without fabricated probability scores',
-                    'UPI payment references reviewed by an administrator',
-                  ].map((item) => (
-                    <div key={item} className="flex items-start gap-2">
-                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-teal" />
-                      <span className="text-sm text-content-secondary">{item}</span>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-sm text-content-secondary">
+                  Pro and Elite paid access is activated after manual UPI review. No automatic renewal.
+                </p>
 
                 <div className="border-t border-border pt-6">
                   <h4 className="mb-4 text-sm font-semibold">CONTACT</h4>
@@ -117,27 +121,13 @@ export default function Footer() {
             </div>
 
             <div className="lg:col-span-8">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FooterGroup title="Business & enquiries" icon={<Building2 className="h-4 w-4" />}>
-                  <FooterLinks items={enquiryTopics} />
-                </FooterGroup>
-                {exploreClusters.map((cluster) => (
-                  <FooterGroup key={cluster.id} title={cluster.label} icon={<span aria-hidden="true">{cluster.icon}</span>}>
-                    <FooterLinks items={cluster.items.map((item) => ({ name: item.label, href: item.href }))} />
+              <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+                {groups.map((group) => (
+                  <FooterGroup key={group.title} title={group.title}>
+                    <FooterLinks items={group.items} />
                   </FooterGroup>
                 ))}
-                <FooterGroup title="Trust & transparency" icon={<Shield className="h-4 w-4" />}>
-                  <FooterLinks items={transparencyTopics} />
-                </FooterGroup>
-                <FooterGroup title="Policies" icon={<Shield className="h-4 w-4" />}>
-                  <FooterLinks items={policies} />
-                </FooterGroup>
-                <FooterGroup title="Paid access & payment" icon={<CheckCircle className="h-4 w-4" />}>
-                  <ul className="space-y-2 text-sm text-content-secondary">
-                    {currentAvailability.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </FooterGroup>
-              </div>
+              </nav>
             </div>
           </div>
 
@@ -159,16 +149,12 @@ export default function Footer() {
   );
 }
 
-function FooterGroup({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+function FooterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group self-start rounded-xl border border-border-subtle bg-surface/70">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-content-primary [&::-webkit-details-marker]:hidden">
-        <span className="shrink-0 text-brand">{icon}</span>
-        <span className="min-w-0 flex-1">{title}</span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-content-muted transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <div className="border-t border-border-subtle px-4 py-3">{children}</div>
-    </details>
+    <section className="min-w-0">
+      <h2 className="mb-3 text-sm font-semibold text-content-primary">{title}</h2>
+      {children}
+    </section>
   );
 }
 function FooterLinks({ items }: { items: { name: string; href: string }[] }) {
@@ -176,7 +162,7 @@ function FooterLinks({ items }: { items: { name: string; href: string }[] }) {
     <ul className="space-y-2">
       {items.map((item) => (
         <li key={item.href}>
-          <Link href={item.href} prefetch={false} className="block rounded text-sm leading-relaxed text-content-secondary hover:text-brand hover:underline">{item.name}</Link>
+          <Link href={item.href} prefetch={false} className="block rounded py-0.5 text-sm leading-relaxed text-content-secondary hover:text-brand hover:underline">{item.name}</Link>
         </li>
       ))}
     </ul>
