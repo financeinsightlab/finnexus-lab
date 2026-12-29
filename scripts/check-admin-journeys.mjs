@@ -56,11 +56,19 @@ try {
     // password, sharing cookies with the browser. No synthetic JWT or auth bypass.
     await p.goto(base+'/auth/signin',{waitUntil:'domcontentloaded'});
     await p.locator('form input#email').waitFor({state:'visible'});
+    // Leave the rendered sign-in page before exercising the API flow. Its
+    // SessionProvider can start an anonymous /session request that rotates
+    // the CSRF cookie between the fixture's CSRF GET and credentials POST.
+    // The same browser context still shares the server-issued auth cookies.
+    await p.goto('about:blank');
     const request=p.context().request;
     const csrf=await request.get(base+'/api/auth/csrf');
     assert.equal(csrf.status(),200,'Auth.js CSRF endpoint must respond');
     const {csrfToken}=await csrf.json();
     assert.ok(csrfToken,'CSRF token required');
+    const csrfCookie=(await p.context().cookies(base)).find(c=>c.name.endsWith('authjs.csrf-token'));
+    assert.ok(csrfCookie,'Auth.js must issue a CSRF cookie to the browser context');
+    assert.equal(decodeURIComponent(csrfCookie.value).split('|')[0],csrfToken,'CSRF token and server-issued cookie must match');
     const res=await request.post(base+'/api/auth/callback/credentials',{
       form:{csrfToken,email,password:fakePassword,callbackUrl:base+'/dashboard'},
       headers:{'X-Auth-Return-Redirect':'1'},maxRedirects:0,
