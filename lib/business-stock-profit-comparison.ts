@@ -1,0 +1,12 @@
+import {InputError,parseCSV,parseMoney,analyzeEcommerce} from './business-intelligence';
+export const STOCK_PROFIT_COLUMNS=['channel','sku','snapshot_date','period_start','stock_units','unit_cost_inr'] as const;
+const key=(a:string,b:string)=>JSON.stringify([a,b]);
+export function stockProfitComparison(orders:string,inventory:string,start:string,asOf:string){
+ const sales=analyzeEcommerce(orders,start,asOf),[h,...raw]=parseCSV(inventory);if(new Set(h).size!==h.length||STOCK_PROFIT_COLUMNS.some(c=>!h.includes(c))||!raw.length)throw new InputError('Use prepared stock and contribution snapshot template.');
+ const stock=new Map<string,{channel:string;sku:string;units:number;value:number}>();
+ for(const row of raw){if(row.length!==h.length)throw new InputError('Stock source row column mismatch.');const x=Object.fromEntries(STOCK_PROFIT_COLUMNS.map(c=>[c,row[h.indexOf(c)]]));if(!x.channel||!x.sku||x.snapshot_date!==asOf||x.period_start!==start||!/^\d{1,8}$/.test(x.stock_units))throw new InputError('Stock source must match selected period and snapshot with exact channel/SKU and nonnegative integer units.');const k=key(x.channel,x.sku);if(stock.has(k))throw new InputError('Duplicate stock channel/SKU; combine explicitly.');const units=Number(x.stock_units),value=units*parseMoney(x.unit_cost_inr,'Unit cost');if(!Number.isSafeInteger(value))throw new InputError('Stock value exceeds safe limits.');stock.set(k,{channel:x.channel,sku:x.sku,units,value});}
+ const groups=new Map(sales.groups.map(g=>[key(g.channel,g.sku),g])),all=new Set([...stock.keys(),...groups.keys()]);let comparable=0,negativeWithStock=0,inventoryOnly=0,salesOnly=0,stockTotal=0;
+ const rows=[...all].map(k=>{const i=stock.get(k),s=groups.get(k),source=i??s!;if(i){stockTotal+=i.value;if(!Number.isSafeInteger(stockTotal))throw new InputError('Total stock value exceeds safe limits.');}if(i&&s){comparable++;if(s.profit<0&&i.value>0)negativeWithStock++;}else if(i)inventoryOnly++;else salesOnly++;
+ return {channel:source.channel,sku:source.sku,units:i?.units??null,stockValue:i?.value??null,net:s?.net??null,contribution:s?.profit??null,margin:s&&s.net>0?Number((s.profit/s.net*100).toFixed(2)):null,status:!i?'No stock source':!s?'No supplied period order':s.profit<0&&i.value>0?'Negative contribution and positive stock value':'Comparable'};});
+ return {rows,comparable,negativeWithStock,inventoryOnly,salesOnly,stockTotal};
+}
