@@ -424,6 +424,29 @@ try {
   console.log('PRIVATE_DATASET_FIXTURE_STEP v2 saved through actual file upload UI');
   const listB=await fresh.request.get(vault+'?org='+org.id);const savedB=(await listB.json()).entries.find(x=>x.version===2);
   assert.ok(savedB&&savedB.seriesId===entryA.seriesId);assert.equal(savedB.periodStart,'2026-12-01');
+  // Scheduled reports use only the latest explicitly authorized saved CSV version.
+  const scheduleAPI=base+'/api/business-solutions/report-schedules';
+  const scheduleInput={action:'create',orgId:org.id,seriesId:savedB.seriesId,label:'Fixture recurring order summary',sourceSchema:'orders',cadence:'daily',firstDate:'2026-12-29',consent:'saved-source-report-schedule-v1'};
+  assert.equal((await memberContext.request.post(scheduleAPI,{headers:originHeaders,data:scheduleInput})).status(),403,'Member cannot schedule a company report');
+  assert.equal((await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{...scheduleInput,consent:false}})).status(),400,'Explicit opt-in required');
+  const savedSchedule=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:scheduleInput});assert.equal(savedSchedule.status(),201);
+  const schedule=(await savedSchedule.json()).schedule;
+  const execution=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'runDue',orgId:org.id}});assert.equal(execution.status(),200);const worker=await execution.json();assert.equal(worker.created,1);
+  const autoSummary=await prisma.businessReportSnapshot.findFirst({where:{orgId:org.id,label:scheduleInput.label}});
+  assert.ok(autoSummary);assert.equal(autoSummary.snapshotDate,'2026-12-31');assert.equal(autoSummary.periodStart,'2026-12-01');
+  assert.ok(autoSummary.reports[0].metrics.some(([k,v])=>k==='Net sales'&&v.includes('1,600')),'Worker uses latest version of saved source, not earlier or live data');
+  assert.ok(!JSON.stringify(autoSummary.reports).includes('ORD-B'),'Only aggregate summary is stored, not source rows');
+  await prisma.businessReportSchedule.update({where:{id:schedule.id},data:{nextRunAt:new Date('2026-12-29T00:00:00Z')}});
+  const noDuplicate=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'runDue',orgId:org.id}});assert.equal((await noDuplicate.json()).created,0);
+  assert.equal(await prisma.businessReportSnapshot.count({where:{orgId:org.id,label:scheduleInput.label}}),1,'Repeated run skips unchanged source');
+  const paused=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'pause',orgId:org.id,id:schedule.id}});assert.equal(paused.status(),200);assert.equal((await paused.json()).schedule.enabled,false);
+  const cronDenied=await fresh.request.get(base+'/api/cron/business-reports');assert.ok([401,403].includes(cronDenied.status()),'Worker requires internal authorization');
+  result.checks.push('Scheduled aggregate report from latest version, explicit consent, tenant roles, deduplication, pause and internal worker authorization');console.log('SCHEDULED_REPORT_LOCAL_FIXTURE_OK');
+
+  await vaultPanel.getByRole('button',{name:'Open report schedules'}).click();
+  const schedulePanel=vaultPanel.getByRole('region',{name:'Recurring management report schedules'});
+  await schedulePanel.getByText('Fixture recurring order summary',{exact:true}).waitFor();
+  await schedulePanel.getByRole('button',{name:'Resume schedule'}).waitFor();
   const [sourceDownload]=await Promise.all([freshPage.waitForEvent('download'),cardB.getByRole('button',{name:'Download source file',exact:true}).click()]);
   assert.deepEqual(await readFile(await sourceDownload.path()),sourceB,'The authenticated saved-source download preserves exact original bytes.');
   console.log('PRIVATE_DATASET_FIXTURE_STEP exact-byte source download verified');

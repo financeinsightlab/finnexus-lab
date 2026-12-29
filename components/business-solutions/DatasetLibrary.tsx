@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {DATASET_CONSENT_VERSION,DATASET_FILE_LIMIT,type DatasetProfile,type SavedDataset} from '@/lib/business-dataset-policy';
 import {binaryToBase64,compareWorkspacePeriods,parseSavedSource} from '@/lib/business-dataset-compare';
 import type {LocalDataset} from '@/lib/business-data-workbench';
+import ReportSchedulesPanel from './ReportSchedulesPanel';
 
 type Team={id:string;name:string;canWrite:boolean};
 type Usage={bytes:number;count:number;maxBytes:number;maxCount:number;maxFileBytes:number};
@@ -175,6 +176,7 @@ export default function DatasetLibrary({localDatasets,fictional,sourceOrg,onSele
      </div>
     </>}
    </>}
+   {!signedOut&&org&&configured&&canWrite&&<ReportSchedulesPanel key={org} orgId={org} entries={entries}/>}
    {busy&&<p role="status" className="text-sm text-content-muted">Working with your private workspace…</p>}{message&&<p role="status" className="font-semibold text-brand text-sm">{message}</p>}{error&&<p role="alert" className="text-sm text-red-800 dark:text-red-200">{error}</p>}
   </div>}
  </section>;

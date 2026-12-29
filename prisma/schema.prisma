@@ -68,6 +68,7 @@ model User {
   warRoomPass            WarRoomPass?
   businessReportSnapshots BusinessReportSnapshot[]
   businessDashboardLayouts BusinessDashboardLayout[]
+  businessReportSchedules BusinessReportSchedule[]
   businessReportNotes BusinessReportNote[]
   businessDatasets BusinessDataset[]
 }
@@ -559,6 +560,7 @@ model Organization {
   apiKeys          ApiKey[]
   businessReportSnapshots BusinessReportSnapshot[]
   businessDashboardLayouts BusinessDashboardLayout[]
+  businessReportSchedules BusinessReportSchedule[]
   businessWorkspaceInvitations BusinessWorkspaceInvitation[]
   businessDataProfile BusinessDataProfile?
   businessDatasetSeries BusinessDatasetSeries[]
@@ -1671,6 +1673,7 @@ model BusinessDatasetSeries {
   org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   nextVersion Int @default(1)
   entries BusinessDataset[]
+  reportSchedules BusinessReportSchedule[]
   @@unique([id, orgId])
   @@index([orgId])
 }
@@ -1718,4 +1721,28 @@ model AIControlState {
   id String @id
   disabled Boolean @default(false)
   updatedAt DateTime @updatedAt
+}
+
+
+// Explicitly authorized summaries from a saved CSV series; background trigger remains disabled until configured.
+model BusinessReportSchedule {
+ id String @id @default(cuid())
+ orgId String
+ org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+ ownerId String
+ owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+ seriesId String
+ series BusinessDatasetSeries @relation(fields: [seriesId, orgId], references: [id, orgId], onDelete: Cascade)
+ label String
+ sourceSchema String
+ cadence String
+ consentVersion String
+ enabled Boolean @default(true)
+ nextRunAt DateTime
+ lastDatasetId String?
+ lastRunAt DateTime?
+ lastStatus String?
+ createdAt DateTime @default(now())
+ @@index([enabled, nextRunAt])
+ @@index([orgId, createdAt])
 }

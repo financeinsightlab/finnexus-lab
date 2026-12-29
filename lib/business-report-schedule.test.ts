@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {scheduleRequest,scheduledSnapshot,firstRunUTC,nextScheduleRun,REPORT_SCHEDULE_CONSENT} from './business-report-schedule';
+import {DEMO_ECOM} from './business-intelligence';
+describe('scheduled company report snapshots',()=>{
+ it('requires explicit consent, supported source schema, and stable schedule metadata',()=>{const x={action:'create',orgId:'org1',seriesId:'series1',label:'Order report',sourceSchema:'orders',cadence:'weekly',firstDate:'2026-12-01',consent:REPORT_SCHEDULE_CONSENT};expect(scheduleRequest.safeParse(x).success).toBe(true);expect(scheduleRequest.safeParse({...x,consent:false}).success).toBe(false);expect(scheduleRequest.safeParse({...x,sourceSchema:'unapproved'}).success).toBe(false);expect(scheduleRequest.safeParse({...x,raw:'private'}).success).toBe(false);});
+ it('advances past missed intervals instead of catch-up bursts',()=>{expect(nextScheduleRun(firstRunUTC('2026-12-01'),'weekly',firstRunUTC('2026-12-16')).toISOString()).toBe('2026-12-22T00:00:00.000Z');expect(nextScheduleRun(firstRunUTC('2026-12-03'),'monthly',firstRunUTC('2026-12-30')).toISOString()).toBe('2027-01-03T00:00:00.000Z');});
+ it('derives only aggregate report summaries and preserves supplied coverage dates',()=>{const r=scheduledSnapshot({csv:DEMO_ECOM,schema:'orders',label:'Fictional',orgId:'org1',start:'2026-12-01',end:'2026-12-29'});expect(r.reports).toHaveLength(1);expect(r.reports[0].id).toBe('orders');expect(Object.keys(r.reports[0]).sort()).toEqual(['id','metrics','title']);expect(r.snapshotDate).toBe('2026-12-29');expect(()=>scheduledSnapshot({csv:'bad',schema:'orders',label:'Fictional',orgId:'org1',start:'2026-12-01',end:'2026-12-29'})).toThrow();});
+});
