@@ -179,7 +179,7 @@ export default function AiRoiCalc({ slug, isPremiumUser }: { slug: string; isPre
         {/* Header */}
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Enterprise AI & Automation ROI Model</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Enterprise AI & Automation ROI Model</h2>
           <p className="text-brand-slate dark:text-slate-300">Simulate the cost-displacement and capital velocity of employing AI Agents versus Human Capital.</p>
         </div>
 

@@ -189,7 +189,7 @@ export default function B2BMarketingCalc({ slug, isPremiumUser }: { slug: string
         {/* Header */}
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">B2B Enterprise Marketing ROI & Pipeline Model</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">B2B Enterprise Marketing ROI & Pipeline Model</h2>
           <p className="text-brand-slate dark:text-slate-300">Simulate ad-spend efficiency, sales funnel conversion drop-offs, and Blended CAC.</p>
         </div>
 

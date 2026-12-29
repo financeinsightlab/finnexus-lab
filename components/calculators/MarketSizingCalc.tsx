@@ -115,7 +115,7 @@ export default function MarketSizingCalc({ slug, isPremiumUser }: { slug: string
       <div className="content-page">
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Market Sizing Framework (TAM / SAM / SOM)</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Market Sizing Framework (TAM / SAM / SOM)</h2>
           <p className="text-brand-slate dark:text-slate-300">Institutional-grade Top-Down & Bottom-Up market estimation framework for investor pitches.</p>
         </div>
 

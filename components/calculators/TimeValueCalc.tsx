@@ -132,7 +132,7 @@ export default function TimeValueCalc() {
         <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-brand bg-brand-muted border border-brand/25 rounded-full px-3 py-1">
           PGDM Finance Lab · F06
         </span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-content-primary">Time-Value Machine</h1>
+        <h2 className="text-2xl md:text-3xl font-extrabold text-content-primary">Time-Value Machine</h2>
         <p className="text-sm text-content-muted">
           From{' '}
           <Link href="/pgdm/financial-modeling-valuation/time-value-money-and-wacc" className="text-brand hover:underline">

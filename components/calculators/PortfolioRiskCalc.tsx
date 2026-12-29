@@ -74,7 +74,7 @@ export default function PortfolioRiskCalc() {
         <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-brand bg-brand-muted border border-brand/25 rounded-full px-3 py-1">
           PGDM Finance Lab · F04 Unit 3
         </span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-content-primary">Portfolio Risk &amp; Return Lab</h1>
+        <h2 className="text-2xl md:text-3xl font-extrabold text-content-primary">Portfolio Risk &amp; Return Lab</h2>
         <p className="text-sm text-content-muted max-w-xl mx-auto">
           Two-asset Markowitz engine from{' '}
           <Link href="/pgdm/security-analysis-portfolio-management/risk-return-foundations" className="text-brand hover:underline">

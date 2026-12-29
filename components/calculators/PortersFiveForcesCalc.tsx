@@ -264,7 +264,7 @@ export default function PortersFiveForcesCalc({ slug, isPremiumUser }: { slug: s
       <div className="content-page">
         <div className="mb-6">
           <p className="text-brand font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-content-primary">Porter's Five Forces Analysis</h1>
+          <h2 className="text-3xl font-bold text-content-primary">Porter's Five Forces Analysis</h2>
           <p className="text-content-secondary">Michael Porter's framework for competitive industry attractiveness scoring and strategic positioning.</p>
         </div>
 

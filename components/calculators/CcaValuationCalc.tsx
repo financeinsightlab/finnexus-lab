@@ -204,7 +204,7 @@ export default function CcaValuationCalc({ slug, isPremiumUser }: { slug: string
         {/* Header */}
         <div className="mb-6">
            <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-           <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Comparable Company Analysis (CCA)</h1>
+           <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Comparable Company Analysis (CCA)</h2>
            <p className="text-brand-slate dark:text-slate-300">Mathematically value a private target company against public market trading multiples.</p>
         </div>
 

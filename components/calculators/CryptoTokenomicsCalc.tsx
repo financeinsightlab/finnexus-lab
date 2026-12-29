@@ -189,7 +189,7 @@ export default function CryptoTokenomicsCalc({ slug, isPremiumUser }: { slug: st
         {/* Header */}
         <div className="mb-6">
            <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-           <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Web3 Tokenomics & Vesting Model</h1>
+           <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Web3 Tokenomics & Vesting Model</h2>
            <p className="text-brand-slate dark:text-slate-300">Simulate inflationary unlocking, Fully Diluted Valuation, and circulating token supply manipulation.</p>
         </div>
 

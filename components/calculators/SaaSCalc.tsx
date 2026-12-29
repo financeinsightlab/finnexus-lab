@@ -157,7 +157,7 @@ export default function SaaSCalc({ slug, isPremiumUser }: { slug: string; isPrem
         {/* Header */}
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">SaaS LTV/CAC & Unit Economics Model</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">SaaS LTV/CAC & Unit Economics Model</h2>
           <p className="text-brand-slate dark:text-slate-300">Simulate customer lifetime value, payback periods, and cohort profitability.</p>
         </div>
 

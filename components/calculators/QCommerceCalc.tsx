@@ -146,7 +146,7 @@ export default function QCommerceCalc({ slug, isPremiumUser }: { slug: string; i
       <div className="content-page">
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Q-Commerce Unit Economics Model</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Q-Commerce Unit Economics Model</h2>
           <p className="text-brand-slate dark:text-slate-300">Dark store P&L, Contribution Margin waterfall & breakeven engine for quick-commerce operators.</p>
         </div>
 

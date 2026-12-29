@@ -129,9 +129,9 @@ export default function AutonomousWorkforceCalc({ slug, isPremiumUser }: { slug:
               <Cpu className="w-64 h-64 text-brand animate-pulse" />
            </div>
           <p className="text-brand font-mono tracking-widest text-sm mb-3">⬡ NEURAL ENTERPRISE MODEL ⬡</p>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-content-primary mb-4 tracking-tight drop-shadow-md">
+          <h2 className="text-4xl md:text-5xl font-extrabold text-content-primary mb-4 tracking-tight drop-shadow-md">
             Autonomous Swarm Restructuring
-          </h1>
+          </h2>
           <p className="text-content-secondary text-lg max-w-3xl">
             Simulate the catastrophic margin expansion and valuation re-rating achieved by replacing a human department with an Autonomous Agent Swarm.
           </p>

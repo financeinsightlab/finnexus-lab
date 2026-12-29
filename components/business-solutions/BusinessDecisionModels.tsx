@@ -1,0 +1,12 @@
+import Link from 'next/link';
+import {ArrowRight, Calculator} from 'lucide-react';
+const tools=[
+ {title:'Project investment model',label:'Explore free · Pro export',description:'Compare five-year project cash flows, NPV and IRR across three scenarios.',href:'/tools/financial-modelling'},
+ {title:'Cost of capital (WACC)',label:'Explore free',description:'Estimate equity and debt cost from explicit assumptions; send WACC to the DCF model.',href:'/tools/wacc-calculator'},
+ {title:'DCF valuation',label:'Core free · Pro scenarios/export',description:'Use projected free cash flows and discount assumptions with an enterprise-to-equity bridge.',href:'/tools/dcf-valuation-model'},
+ {title:'Three-statement financial model',label:'Pro tool',description:'Build linked P&L, balance sheet and cash flow with working capital and depreciation drivers.',href:'/tools/3-statement-model'},
+ {title:'Financial ratio analyzer',label:'Explore free',description:'Evaluate supplied liquidity, profitability, debt and DuPont ratios.',href:'/tools/ratio-analyzer'},
+];
+export default function BusinessDecisionModels(){
+ return <section aria-label="Business valuation and decision models" className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6"><div className="flex items-start gap-3"><Calculator size={24} className="text-brand shrink-0" aria-hidden/><div><h2 className="text-xl font-bold">Valuation and decision models</h2><p className="mt-1 text-sm text-content-secondary">Use standalone financial models with your own assumptions. Calculated estimates are not audited valuations, market predictions or investment advice. Access restrictions remain unchanged.</p></div></div><div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{tools.map(t=><Link key={t.href} href={t.href} prefetch={false} className="group rounded-xl border border-border-subtle bg-surface-muted p-4 hover:border-brand/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><p className="text-xs font-semibold text-brand">{t.label}</p><h3 className="mt-1 flex items-center justify-between gap-2 font-bold">{t.title}<ArrowRight size={16} className="shrink-0" aria-hidden/></h3><p className="mt-2 text-xs leading-relaxed text-content-secondary">{t.description}</p></Link>)}</div><Link href="/pricing" prefetch={false} className="mt-4 inline-block text-xs font-semibold text-brand underline">Compare plan access</Link></section>;
+}

@@ -279,7 +279,7 @@ export default function ThreeStatementCalc({ slug, isPremiumUser }: { slug: stri
       <div className="content-page">
         <div className="mb-6">
           <p className="text-teal-600 font-medium mb-2">Premium Web Calculator</p>
-          <h1 className="text-3xl font-bold text-brand-navy dark:text-white">Startup 3-Statement Financial Model</h1>
+          <h2 className="text-3xl font-bold text-brand-navy dark:text-white">Startup 3-Statement Financial Model</h2>
           <p className="text-brand-slate dark:text-slate-300">Full 5-year integrated P&L, Balance Sheet & Cash Flow projection engine.</p>
         </div>
 

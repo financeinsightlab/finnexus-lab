@@ -238,7 +238,7 @@ DuPont Breakdown:
         <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-brand bg-brand-muted border border-brand/25 rounded-full px-3 py-1">
           PGDM Finance Lab · F06
         </span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-content-primary">Ratio Analyzer — 18 Ratios + DuPont</h1>
+        <h2 className="text-2xl md:text-3xl font-extrabold text-content-primary">Ratio Analyzer — 18 Ratios + DuPont</h2>
         <p className="text-sm text-content-muted max-w-xl mx-auto">
           Enter one P&L and one balance sheet — liquidity, profitability, leverage, efficiency and the DuPont
           decomposition update live. Companion to{' '}
