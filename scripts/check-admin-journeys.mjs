@@ -333,7 +333,7 @@ try {
   const foreignPlatformAdmin=await context.request.get(vault+'?org='+memberOrgId);assert.equal(foreignPlatformAdmin.status(),403,'Platform admin has no cross-tenant data privilege.');
   const deniedMemberMutation=await memberContext.request.patch(vault,{headers:originHeaders,data:{action:'archive',orgId:org.id,id:entryA.id}});assert.equal(deniedMemberMutation.status(),403);
   const fresh=await browser.newContext({viewport:{width:1280,height:760}});
-  await fresh.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  await fresh.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort();});
   const freshPage=await fresh.newPage();await login(freshPage,adminEmail);
   await freshPage.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});
   const vaultPanel=freshPage.getByRole('region',{name:'Private dataset workspace'});
@@ -353,6 +353,8 @@ try {
   await cardB.waitFor({state:'visible'});
   const listB=await fresh.request.get(vault+'?org='+org.id);const savedB=(await listB.json()).entries.find(x=>x.version===2);
   assert.ok(savedB&&savedB.seriesId===entryA.seriesId);assert.equal(savedB.periodStart,'2026-12-01');
+  const [sourceDownload]=await Promise.all([freshPage.waitForEvent('download'),cardB.getByRole('button',{name:'Download source file',exact:true}).click()]);
+  assert.deepEqual(await readFile(await sourceDownload.path()),sourceB,'The authenticated saved-source download preserves exact original bytes.');
   await cardA.getByRole('checkbox',{name:'Period A',exact:true}).check();
   await cardB.getByRole('checkbox',{name:'Period B',exact:true}).check();
   await vaultPanel.getByRole('button',{name:'Calculate period comparison'}).click();

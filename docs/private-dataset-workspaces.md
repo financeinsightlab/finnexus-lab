@@ -1,7 +1,7 @@
 # Private company dataset library — deployment and privacy contract
 
 Manual workbench imports and aggregate report history remain unchanged by default.
-Private source persistence is a distinct, explicit opt-in operation.
+Private source persistence is a distinct, explicit opt-in operation. The uploader must own the selected content or have the content owner's express permission to retain it and expose it to the selected authorized company members for analysis. API-derived copies are not automatically retained and are not used for advertising, sale, lending decisions or AI/model training.
 
 - Signed-in users create/select a private company using existing Organization/Membership.
   OWNER/ADMIN (company membership role, not global staff) may update company profile, upload versions, archive/restore or delete. MEMBER may open files. There is no staff bypass.
