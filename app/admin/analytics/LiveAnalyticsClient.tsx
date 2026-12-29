@@ -30,6 +30,11 @@ type Props = {
   avgDurationMs: number
 }
 
+function activityTime(value: string | Date) {
+  const time = new Date(value).getTime();
+  return Number.isFinite(time) ? new Date(time + 330 * 60000).toISOString().slice(11,19) + ' IST' : 'Unavailable';
+}
+
 function fmtDuration(ms: number) {
   if (ms < 1000) return "<1s"
   const s = Math.floor(ms / 1000)
@@ -42,7 +47,7 @@ function fmtDuration(ms: number) {
 export default function LiveAnalyticsClient({ initialLive, topPages, totalViews, activeSessionsCount, avgDurationMs }: Props) {
   const [liveViews, setLiveViews] = useState<LiveView[]>(initialLive)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [lastRefresh, setLastRefresh] = useState(new Date())
+  const [lastRefresh, setLastRefresh] = useState<Date | null>(null)
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true)
@@ -72,7 +77,7 @@ export default function LiveAnalyticsClient({ initialLive, topPages, totalViews,
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <h3 className="text-sm font-bold text-content-primary">Live Page Activity</h3>
             <span className="text-[10px] text-content-muted">
-              Last updated: {lastRefresh.toLocaleTimeString()}
+              {lastRefresh ? "Last refreshed: " + activityTime(lastRefresh) : "Initial server snapshot"}
             </span>
           </div>
           <button
@@ -130,7 +135,7 @@ export default function LiveAnalyticsClient({ initialLive, topPages, totalViews,
                   </td>
                   <td className="px-6 py-4">
                     <span className="text-[10px] text-content-muted">
-                      {new Date(v.updatedAt).toLocaleTimeString()}
+                      {activityTime(v.updatedAt)}
                     </span>
                   </td>
                 </tr>

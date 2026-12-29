@@ -77,6 +77,8 @@ const Editor = ({ content, onChange }: EditorProps) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
+        link: false,
+        underline: false,
         bulletList: {
           HTMLAttributes: {
             class: 'list-disc list-outside leading-relaxed space-y-2',

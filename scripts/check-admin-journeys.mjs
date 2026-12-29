@@ -10,13 +10,16 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import bcryptjs from 'bcryptjs';
+import {unzipSync} from 'fflate';
 
 assert.equal(process.env.CI,'true','Admin fixture must run only in CI');
 const db = 'postgresql://kunwar_ci:fixture-only-password@127.0.0.1:5433/kunwar_admin_ci?sslmode=disable';
 const base = 'http://127.0.0.1:3423';
 const output = '.browser-audit';
 await mkdir(output,{recursive:true});
+const osEnv=Object.fromEntries(['SystemRoot','WINDIR','TEMP','TMP','USERPROFILE','APPDATA','LOCALAPPDATA','ComSpec','PATHEXT'].flatMap(k=>process.env[k]?[[k,process.env[k]]]:[]));
 const env = {
+  ...osEnv,
   PATH:process.env.PATH, HOME:process.env.HOME, NODE_ENV:'development', NEXT_TELEMETRY_DISABLED:'1',
   DATABASE_URL:db,DIRECT_URL:db,AUTH_URL:base,AUTH_TRUST_HOST:'true',
   AUTH_SECRET:randomBytes(32).toString('hex'), AI_ENCRYPTION_MASTER_KEY:randomBytes(32).toString('hex'), BUSINESS_DATASET_ENCRYPTION_KEY:randomBytes(32).toString('base64'),
@@ -43,7 +46,7 @@ try {
   let ready=false;
   for(let i=0;i<120;i++){try{const res=await fetch(base+'/auth/signin',{signal:AbortSignal.timeout(10000)});await res.body?.cancel();if(res.ok){ready=true;break}}catch{/* booting */}await wait(500);}
   assert.ok(ready,'Admin fixture app did not start');
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,...(process.env.AUDIT_CHROME_EXECUTABLE?{executablePath:process.env.AUDIT_CHROME_EXECUTABLE}:{})});
   const context=await browser.newContext({viewport:{width:1280,height:510},colorScheme:'light',reducedMotion:'no-preference'});
   await context.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort()});
   const page=await context.newPage();page.setDefaultTimeout(30000);
@@ -295,6 +298,20 @@ try {
   const memberOrgId=(await memberOrg.json()).workspace.id;
   const forbiddenTenant=await context.request.get(base+'/api/business-solutions/report-history?org='+memberOrgId);
   assert.equal(forbiddenTenant.status(),403,'Platform administrator does not bypass tenant boundary.');
+  // Personal dashboard layout permissions and optimistic revision protection.
+  const layoutAPI=base+'/api/business-solutions/dashboard-layout';
+  const layoutPayload={orgId:org.id,pins:[{reportId:'orders',metric:'Net sales'}],expectedRevision:null};
+  const ownerLayout=await context.request.post(layoutAPI,{headers:originHeaders,data:layoutPayload});assert.equal(ownerLayout.status(),200);
+  const ownerSaved=(await ownerLayout.json()).layout;assert.equal(ownerSaved.revision,1);assert.deepEqual(ownerSaved.pins,layoutPayload.pins);
+  assert.equal((await context.request.post(layoutAPI,{headers:originHeaders,data:layoutPayload})).status(),409,'Blind overwrite fails');
+  assert.equal((await context.request.post(layoutAPI,{headers:originHeaders,data:{...layoutPayload,expectedRevision:1,pins:[{...layoutPayload.pins[0],value:'fixture private financial amount'}]}})).status(),400,'Values are not accepted');
+  assert.equal((await context.request.post(layoutAPI,{headers:{Origin:'https://foreign.invalid'},data:layoutPayload})).status(),403,'Cross-site save rejected');
+  assert.equal((await context.request.get(layoutAPI+'?org='+memberOrgId)).status(),403,'Platform admin cannot read another tenant layout');
+  const memberLayout=await memberContext.request.get(layoutAPI+'?org='+org.id);assert.equal(memberLayout.status(),200);assert.equal((await memberLayout.json()).layout,null,'Co-member cannot see owner preference');
+  const memberSaved=await memberContext.request.post(layoutAPI,{headers:originHeaders,data:{...layoutPayload,pins:[{reportId:'orders',metric:'Contribution'}]}});assert.equal(memberSaved.status(),200,'Member may save own personal layout');
+  const ownerAgain=await context.request.get(layoutAPI+'?org='+org.id);assert.equal(ownerAgain.status(),200);assert.deepEqual((await ownerAgain.json()).layout.pins,layoutPayload.pins);
+  assert.ok(ownerAgain.headers()['cache-control'].includes('no-store'));
+  console.log('PRIVATE_DASHBOARD_LAYOUT_FIXTURE_OK owner/member isolation, revision, no financial values');
   // One-time verified-account team invitation. No external email or real invite.
   const inviteEmail='verified-invitee-fixture@example.invalid';
   const invitee=await prisma.user.create({data:{email:inviteEmail,name:'Fixture invitee',password:hash,role:'MEMBER',emailVerified:new Date(),purchasedServices:[]}});
@@ -347,6 +364,7 @@ try {
   await fresh.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort();});
   const freshPage=await fresh.newPage();await login(freshPage,adminEmail);
   await freshPage.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});
+  await freshPage.locator('[data-workbench-ready="true"]').waitFor({state:'visible'});
   const vaultPanel=freshPage.getByRole('region',{name:'Private dataset workspace'});
   await vaultPanel.getByRole('button',{name:'Open private dataset library'}).click();
   const companySelect=vaultPanel.getByRole('combobox',{name:'Company workspace',exact:true});
@@ -382,6 +400,16 @@ try {
   assert.equal(await freshPage.getByLabel('Transaction period start').inputValue(),'2026-11-01');
   assert.equal(await freshPage.getByLabel('Snapshot as of').inputValue(),'2026-11-30');
   console.log('PRIVATE_DATASET_FIXTURE_STEP restored original source and coverage into Workbench');
+  const freshLayoutResponse=await fresh.request.get(layoutAPI+'?org='+org.id);
+  assert.equal(freshLayoutResponse.status(),200);
+  assert.deepEqual((await freshLayoutResponse.json()).layout.pins,layoutPayload.pins,'Same account fresh device restores personal layout');
+  await freshPage.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+  const kpiPanel=freshPage.getByRole('region',{name:'Build your KPI dashboard'});
+  await kpiPanel.getByRole('button',{name:'Restore private company layout'}).click();
+  await kpiPanel.getByText(/Private company layout restored with current calculated metrics/).waitFor();
+  await kpiPanel.getByText('1 / 12 KPIs pinned',{exact:true}).waitFor();
+  assert.ok(await kpiPanel.getByRole('heading',{name:'Net sales',exact:true}).count(),'Resolved saved metric exists in current report');
+  result.checks.push('Private per-member company layout across fresh-device auth, actual recalculated KPI restore');console.log('PRIVATE_DASHBOARD_LAYOUT_CROSS_DEVICE_OK');
   const archivedA=await fresh.request.patch(vault,{headers:originHeaders,data:{action:'archive',orgId:org.id,id:entryA.id}});assert.equal(archivedA.status(),200);
   assert.equal((await fresh.request.get(vault+'?org='+org.id+'&id='+entryA.id)).status(),404,'Archived data must not be opened until restored.');
   assert.ok(await prisma.businessDataset.findUnique({where:{id:entryA.id}}),'Archive keeps original.');
@@ -398,18 +426,29 @@ try {
   await memberContext.close();
   // Verify real gated official workbook/PDF downloads using only the synthetic admin's entitled account and fictional workbook.
   await page.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-workbench-ready="true"]').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Explore fictional workbook'}).click();
   await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
   const [xlsxFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:/Export all reports XLSX/}).click()]);
   const xlsxBytes=await readFile(await xlsxFile.path());assert.equal(xlsxBytes.readUInt32LE(0),0x04034b50,'Official workbook valid ZIP signature');
   const [pdfFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:/Management summary PDF/}).click()]);
   const pdfBytes=await readFile(await pdfFile.path());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-','Official management PDF signature');
+  const pack=page.getByRole('region',{name:'Build your custom report pack'});
+  await pack.getByRole('button',{name:'Clear selection'}).click();
+  await pack.getByRole('checkbox').first().check();
+  const [selectedFile]=await Promise.all([page.waitForEvent('download'),pack.getByRole('button',{name:/Export selected reports XLSX/}).click()]);
+  const selectedBytes=await readFile(await selectedFile.path());assert.equal(selectedBytes.readUInt32LE(0),0x04034b50);
+  const worksheetCount=bytes=>Object.keys(unzipSync(bytes)).filter(name=>/^xl\/worksheets\/sheet\d+\.xml$/.test(name)).length;
+  assert.ok(worksheetCount(selectedBytes)>1&&worksheetCount(selectedBytes)<worksheetCount(xlsxBytes),'Selected workbook contains only selected report and its details, not every report');
+  const [selectedPdf]=await Promise.all([page.waitForEvent('download'),pack.getByRole('button',{name:/Export selected summaries PDF/}).click()]);
+  assert.equal((await readFile(await selectedPdf.path())).subarray(0,5).toString(),'%PDF-');
+  result.checks.push('Selected report pack workbook contains fewer sheets and selected PDF downloads');console.log('CUSTOM_REPORT_PACK_EXPORT_FIXTURE_OK');
   result.checks.push('Entitled browser downloaded real workbook and management PDF');console.log('BUSINESS_EXPORT_FIXTURE_OK');
   await context.close();
   console.log('ADMIN_FIXTURE_OK '+JSON.stringify(result));
 } finally {
   await writeFile(join(output,'admin-report.json'),JSON.stringify(result,null,2));
   await browser?.close();
-  server.kill();
+  if(process.platform==='win32'&&server.exitCode===null){try{execFileSync('taskkill.exe',['/PID',String(server.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{server.kill();}}else server.kill();
   await prisma.$disconnect();await pool.end();
 }

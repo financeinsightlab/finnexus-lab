@@ -67,6 +67,7 @@ model User {
   learningSignals        LearningSignal[]
   warRoomPass            WarRoomPass?
   businessReportSnapshots BusinessReportSnapshot[]
+  businessDashboardLayouts BusinessDashboardLayout[]
   businessReportNotes BusinessReportNote[]
   businessDatasets BusinessDataset[]
 }
@@ -557,6 +558,7 @@ model Organization {
   memberships      Membership[]
   apiKeys          ApiKey[]
   businessReportSnapshots BusinessReportSnapshot[]
+  businessDashboardLayouts BusinessDashboardLayout[]
   businessWorkspaceInvitations BusinessWorkspaceInvitation[]
   businessDataProfile BusinessDataProfile?
   businessDatasetSeries BusinessDatasetSeries[]
@@ -1695,4 +1697,17 @@ model BusinessDataset {
   @@unique([orgId, seriesId, version])
   @@index([orgId, archivedAt, createdAt])
   @@index([seriesId])
+}
+
+
+model BusinessDashboardLayout {
+  orgId String
+  userId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pins Json
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+  @@id([orgId, userId])
+  @@index([userId])
 }
