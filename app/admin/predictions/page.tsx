@@ -38,21 +38,21 @@ export default async function AdminPredictionsPage() {
   return (
     <div className="space-y-10">
       {/* Header */}
-      <div className="relative overflow-hidden bg-brand-navy rounded-3xl p-8 md:p-10 shadow-xl border border-border-subtle">
+      <div className="relative overflow-hidden bg-surface rounded-2xl p-6 md:p-7 shadow-sm border border-border">
         <HeroBackground />
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="section-label text-teal-400">Admin · Predictions Engine</span>
-            <h1 className="text-4xl font-extrabold text-white mt-2">
+            <span className="section-label text-brand">Admin · Predictions Engine</span>
+            <h1 className="text-3xl font-bold text-content-primary mt-2">
               🎯 Prediction Resolution Centre
             </h1>
-            <p className="text-slate-300 mt-2 max-w-xl">
+            <p className="text-content-secondary mt-2 max-w-xl">
               Resolve overdue predictions, track calibration scores, and create new predictions.
             </p>
           </div>
           <Link
             href="/predictions"
-            className="btn-primary bg-white text-brand-navy hover:bg-gray-100 text-sm whitespace-nowrap shadow-lg"
+            className="btn-primary bg-primary text-primary-foreground hover:bg-primary-hover text-sm whitespace-nowrap shadow-lg"
           >
             View Public Board →
           </Link>
@@ -63,13 +63,13 @@ export default async function AdminPredictionsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Total', value: all.length, color: 'text-content-primary' },
-          { label: 'Pending', value: pending, color: 'text-yellow-400' },
-          { label: 'Confirmed', value: confirmed, color: 'text-green-400' },
-          { label: 'Incorrect', value: incorrect, color: 'text-red-400' },
+          { label: 'Pending', value: pending, color: 'text-warning' },
+          { label: 'Confirmed', value: confirmed, color: 'text-success' },
+          { label: 'Incorrect', value: incorrect, color: 'text-error' },
         ].map((s) => (
           <div key={s.label} className="bg-surface rounded-xl border border-border p-5 text-center">
             <p className={`text-3xl font-extrabold ${s.color}`}>{s.value}</p>
-            <p className="text-xs text-slate-500 uppercase tracking-widest mt-1">{s.label}</p>
+            <p className="text-xs text-content-muted uppercase tracking-widest mt-1">{s.label}</p>
           </div>
         ))}
       </div>
@@ -77,7 +77,7 @@ export default async function AdminPredictionsPage() {
       {/* ─── Overdue Predictions ─── */}
       <section className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-content-primary flex items-center gap-2">
             ⏰ Overdue Predictions
             {overdue.length > 0 && (
               <span className="text-xs font-bold bg-error-muted text-error border border-error/20 px-2 py-0.5 rounded-full">
@@ -88,7 +88,7 @@ export default async function AdminPredictionsPage() {
         </div>
 
         {overdue.length === 0 ? (
-          <div className="text-center py-12 text-slate-500">
+          <div className="text-center py-12 text-content-muted">
             <div className="text-4xl mb-3">✅</div>
             <p className="font-medium">All overdue predictions have been resolved.</p>
           </div>
@@ -107,14 +107,14 @@ export default async function AdminPredictionsPage() {
                   {/* Meta */}
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="tag tag-teal">{p.sector}</span>
-                    <span className="text-slate-400">by {p.author.name}</span>
-                    <span className="text-red-400 font-semibold ml-auto">
+                    <span className="text-content-muted">by {p.author.name}</span>
+                    <span className="text-error font-semibold ml-auto">
                       {daysOverdue}d overdue
                     </span>
                   </div>
 
                   {/* Claim */}
-                  <p className="text-gray-900 dark:text-white italic text-base leading-relaxed">
+                  <p className="text-content-primary italic text-base leading-relaxed">
                     &ldquo;{p.claim}&rdquo;
                   </p>
 
@@ -171,22 +171,22 @@ export default async function AdminPredictionsPage() {
       {/* ─── Calibration Leaderboard ─── */}
       {scores.length > 0 && (
         <section className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-content-primary mb-6 flex items-center gap-2">
             🏆 Calibration Leaderboard
           </h2>
           <div className="space-y-3">
             {scores.map((sc, i) => (
               <div key={sc.id} className="flex items-center gap-4 p-4 bg-surface-muted rounded-xl">
-                <span className="text-slate-500 font-mono text-sm w-5">#{i + 1}</span>
+                <span className="text-content-muted font-mono text-sm w-5">#{i + 1}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-900 dark:text-white font-semibold text-sm">{sc.author.name}</p>
-                  <p className="text-slate-500 text-xs">{sc.totalPredictions} predictions · Streak: {sc.longestStreak}</p>
+                  <p className="text-content-primary font-semibold text-sm">{sc.author.name}</p>
+                  <p className="text-content-muted text-xs">{sc.totalPredictions} predictions · Streak: {sc.longestStreak}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-extrabold text-teal-400">
+                  <p className="text-2xl font-extrabold text-brand">
                     {sc.calibrationScore.toFixed(1)}%
                   </p>
-                  <p className="text-[10px] text-slate-500">calibration</p>
+                  <p className="text-[10px] text-content-muted">calibration</p>
                 </div>
                 <Link
                   href={`/authors/${slugify(sc.author.name ?? '')}`}
@@ -202,12 +202,12 @@ export default async function AdminPredictionsPage() {
 
       {/* ─── Create Prediction ─── */}
       <section className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <h2 className="text-lg font-bold text-content-primary mb-6 flex items-center gap-2">
           ✏️ Create New Prediction
         </h2>
         <form action={createPredictionAction} className="space-y-4 max-w-2xl">
           <div>
-            <label className="text-xs text-slate-400 uppercase tracking-widest font-bold block mb-1.5">
+            <label className="text-xs text-content-muted uppercase tracking-widest font-bold block mb-1.5">
               Prediction Claim *
             </label>
             <textarea
@@ -221,13 +221,13 @@ export default async function AdminPredictionsPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-slate-400 uppercase tracking-widest font-bold block mb-1.5">
+              <label className="text-xs text-content-muted uppercase tracking-widest font-bold block mb-1.5">
                 Sector *
               </label>
               <select
                 name="sector"
                 required
-                className="w-full bg-surface-raised border border-border rounded-xl px-4 py-3 text-sm text-slate-300 focus:border-brand focus:outline-none"
+                className="w-full bg-surface-raised border border-border rounded-xl px-4 py-3 text-sm text-content-secondary focus:border-brand focus:outline-none"
               >
                 {SECTORS.map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -236,20 +236,20 @@ export default async function AdminPredictionsPage() {
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 uppercase tracking-widest font-bold block mb-1.5">
+              <label className="text-xs text-content-muted uppercase tracking-widest font-bold block mb-1.5">
                 Resolve Date *
               </label>
               <input
                 type="date"
                 name="resolveDate"
                 required
-                className="w-full bg-surface-raised border border-border rounded-xl px-4 py-3 text-sm text-slate-300 focus:border-brand focus:outline-none"
+                className="w-full bg-surface-raised border border-border rounded-xl px-4 py-3 text-sm text-content-secondary focus:border-brand focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 uppercase tracking-widest font-bold block mb-1.5">
+            <label className="text-xs text-content-muted uppercase tracking-widest font-bold block mb-1.5">
               Source Report Slug (optional)
             </label>
             <input
@@ -268,19 +268,19 @@ export default async function AdminPredictionsPage() {
 
       {/* ─── Manage All Predictions ─── */}
       <section className="bg-surface rounded-2xl border border-border p-6 shadow-xl">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+        <h2 className="text-lg font-bold text-content-primary mb-6 flex items-center gap-2">
           ⚙️ Manage All Predictions
         </h2>
         
         {all.length === 0 ? (
-          <p className="text-slate-500 text-sm">No predictions found.</p>
+          <p className="text-content-muted text-sm">No predictions found.</p>
         ) : (
           <div className="max-h-[500px] overflow-y-auto space-y-4 pr-2 custom-scrollbar">
             {all.map((p) => (
               <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-surface-muted rounded-xl border border-border-subtle">
                 <div className="flex-1">
-                  <p className="text-gray-900 dark:text-white font-medium text-sm line-clamp-2">&ldquo;{p.claim}&rdquo;</p>
-                  <p className="text-xs text-slate-500 mt-1">Author: {p.author.name} &bull; Status: {p.status}</p>
+                  <p className="text-content-primary font-medium text-sm line-clamp-2">&ldquo;{p.claim}&rdquo;</p>
+                  <p className="text-xs text-content-muted mt-1">Author: {p.author.name} &bull; Status: {p.status}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Link href={`/admin/predictions/${p.id}`} className="px-3 py-1.5 bg-info-muted hover:bg-info/15 text-info border border-info/20 rounded-lg text-xs font-bold transition-colors whitespace-nowrap">

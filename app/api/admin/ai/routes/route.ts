@@ -1,7 +1,7 @@
 // app/api/admin/ai/routes/route.ts — AI Task Routing Configuration API
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { aiRouter } from '@/lib/ai/router';
 import { prisma } from '@/lib/prisma';
 import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
@@ -26,7 +26,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 

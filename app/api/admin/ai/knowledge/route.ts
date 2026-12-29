@@ -1,7 +1,7 @@
 // app/api/admin/ai/knowledge/route.ts — Knowledge Base Management API
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { websiteKnowledgeIndexer } from '@/lib/knowledge/website-indexer';
 import { chunkDocument } from '@/lib/knowledge/chunker';
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
@@ -47,7 +47,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 

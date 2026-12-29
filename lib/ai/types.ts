@@ -71,6 +71,7 @@ export interface AITaskRouteConfig {
   name: string;
   description?: string;
   primaryProvider: AIProviderId;
+  preferredCredentialId?: string;
   primaryModel: string;
   fallbackProvider?: AIProviderId | null;
   fallbackModel?: string | null;

@@ -160,7 +160,7 @@ class AICredentialManager {
   /**
    * Intelligent credential selection for active inference
    */
-  async selectCredential(providerId: AIProviderId): Promise<AICredentialDecrypted | null> {
+  async selectCredential(providerId: AIProviderId, preferredCredentialId?:string): Promise<AICredentialDecrypted | null> {
     const config = await prisma.aIProviderConfig.findUnique({
       where: { provider: providerId },
       include: {
@@ -179,7 +179,8 @@ class AICredentialManager {
 
     if (config && config.enabled && config.credentials.length > 0) {
       // Find highest priority available credential not in cooldown or open circuit
-      for (const cred of config.credentials) {
+      const ordered = preferredCredentialId ? [...config.credentials].sort((a,b)=>Number(b.id===preferredCredentialId)-Number(a.id===preferredCredentialId)) : config.credentials;
+      for (const cred of ordered) {
         if (cred.cooldownUntil && cred.cooldownUntil > now) {
           continue;
         }

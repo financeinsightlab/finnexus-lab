@@ -90,7 +90,7 @@ class CentralAIGateway {
     // 1. Primary Provider Attempt
     const primaryAdapter = aiProviderRegistry.get(route.primaryProvider);
     if (primaryAdapter) {
-      const cred = await aiCredentialManager.selectCredential(route.primaryProvider);
+      const cred = await aiCredentialManager.selectCredential(route.primaryProvider, route.preferredCredentialId);
       if (cred) {
         primaryCredentialId = cred.id;
         try {

@@ -1,7 +1,7 @@
 // app/api/admin/ai/credentials/[id]/test/route.ts — Live Credential Verification
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
 import { prisma } from '@/lib/prisma';
 import { aiRouter } from '@/lib/ai/router';
@@ -14,7 +14,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
@@ -43,7 +43,10 @@ export async function POST(
       const nextFallbackModel = current.primaryProvider !== provider ? current.primaryModel : current.fallbackModel;
       await prisma.$transaction(async (tx) => {
         await tx.aIProviderCredential.update({where:{id},data:{enabled:true,status:'ACTIVE',cooldownUntil:null}});
-        await tx.aITaskRoute.upsert({where:{taskKey:'ask-kunwar'},create:{taskKey:'ask-kunwar',name:current.name,description:current.description,primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true,temperature:current.temperature,maxTokens:current.maxTokens},update:{primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true}});
+        const existing=await tx.aITaskRoute.findUnique({where:{taskKey:'ask-kunwar'},select:{config:true}});
+        const oldConfig=existing?.config;
+        const config={...(oldConfig&&typeof oldConfig==='object'&&!Array.isArray(oldConfig)?oldConfig:{}),preferredCredentialId:id};
+        await tx.aITaskRoute.upsert({where:{taskKey:'ask-kunwar'},create:{taskKey:'ask-kunwar',name:current.name,description:current.description,primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true,temperature:current.temperature,maxTokens:current.maxTokens,config},update:{primaryProvider:provider,primaryModel:model,fallbackProvider:nextFallback===provider?null:nextFallback,fallbackModel:nextFallback===provider?null:nextFallbackModel,enabled:true,config}});
       });
       activated = true;
     }

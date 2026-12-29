@@ -4,6 +4,11 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import type { AITaskId, AITaskRouteConfig, AIProviderId } from './types';
 
+function preferredCredential(config:unknown):string|undefined {
+  if(config && typeof config==='object' && 'preferredCredentialId' in config && typeof config.preferredCredentialId==='string')return config.preferredCredentialId;
+  return undefined;
+}
+
 const DEFAULT_ROUTES: Record<AITaskId, AITaskRouteConfig> = {
   'ask-kunwar': {
     taskKey: 'ask-kunwar',
@@ -81,6 +86,7 @@ export class AIRouter {
           description: dbRoute.description || undefined,
           primaryProvider: dbRoute.primaryProvider as AIProviderId,
           primaryModel: dbRoute.primaryModel,
+          preferredCredentialId: preferredCredential(dbRoute.config),
           fallbackProvider: (dbRoute.fallbackProvider as AIProviderId) || null,
           fallbackModel: dbRoute.fallbackModel || null,
           enabled: dbRoute.enabled,
@@ -105,6 +111,7 @@ export class AIRouter {
           description: r.description || undefined,
           primaryProvider: r.primaryProvider as AIProviderId,
           primaryModel: r.primaryModel,
+          preferredCredentialId: preferredCredential(r.config),
           fallbackProvider: (r.fallbackProvider as AIProviderId) || null,
           fallbackModel: r.fallbackModel || null,
           enabled: r.enabled,
@@ -157,6 +164,7 @@ export class AIRouter {
       description: upserted.description || undefined,
       primaryProvider: upserted.primaryProvider as AIProviderId,
       primaryModel: upserted.primaryModel,
+      preferredCredentialId: preferredCredential(upserted.config),
       fallbackProvider: (upserted.fallbackProvider as AIProviderId) || null,
       fallbackModel: upserted.fallbackModel || null,
       enabled: upserted.enabled,

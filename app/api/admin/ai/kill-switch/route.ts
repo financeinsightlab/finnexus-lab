@@ -1,7 +1,7 @@
 // app/api/admin/ai/kill-switch/route.ts — Global Emergency AI Kill Switch
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { setGlobalAiKillSwitch, isGlobalAiKillSwitchActive } from '@/lib/ai/gateway';
 import { prisma } from '@/lib/prisma';
 
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
@@ -18,7 +18,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 

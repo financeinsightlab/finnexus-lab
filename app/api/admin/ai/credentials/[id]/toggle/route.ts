@@ -1,7 +1,7 @@
 // app/api/admin/ai/credentials/[id]/toggle/route.ts — Enable/Disable/Cooldown Credential
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser, isStaff } from '@/lib/auth-guards';
+import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
 
@@ -12,7 +12,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const user = await getCurrentUser();
-  if (!user || !isStaff(user)) {
+  if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
