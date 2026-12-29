@@ -9,15 +9,30 @@ export function forecastDiagnostic(csv:string,asOf:string){
  const rows=raw.map(row=>{if(row.length!==h.length)throw new InputError('Forecast history row count mismatch.');const month=row[h.indexOf('forecast_month')];return {month,id:monthIndex(month),actual:parseMoney(row[h.indexOf('actual_amount_inr')],'Actual amount',true)};}).sort((a,b)=>a.id-b.id);
  if(rows.length<8||rows.length>60||rows.some((r,i)=>r.id!==rows[0].id+i))throw new InputError('Supply 8–60 unique consecutive monthly actuals.');
  if(rows.at(-1)!.id!==lastComplete)throw new InputError('The supplied history must end at the last fully completed month for the selected snapshot. Do not use partial/future months.');
- const holdout=Math.min(6,Math.max(3,Math.floor(rows.length/4))),start=rows.length-holdout;
- type Method='Last observed'|'Trailing 3-month average';
+ const holdout=Math.min(12,Math.max(3,Math.floor(rows.length/4))),start=rows.length-holdout;
+ type Method='Last observed'|'Trailing 3-month average'|'Six-month linear trend'|'Same month last year';
  const methods:Method[]=['Last observed','Trailing 3-month average'];
- const prediction=(i:number,method:Method)=>method==='Last observed'?rows[i-1].actual:Math.round((rows[i-1].actual+rows[i-2].actual+rows[i-3].actual)/3);
+ if(start>=12)methods.push('Six-month linear trend');
+ if(rows.length>=24&&start>=12)methods.push('Same month last year');
+ const prediction=(i:number,method:Method)=>{
+  if(method==='Last observed')return rows[i-1].actual;
+  if(method==='Same month last year')return rows[i-12].actual;
+  if(method==='Trailing 3-month average')return Math.round((rows[i-1].actual+rows[i-2].actual+rows[i-3].actual)/3);
+  const history=rows.slice(i-6,i).map(r=>r.actual),mean=history.reduce((a,b)=>a+b,0)/6;
+  const slope=history.reduce((sum,y,j)=>sum+(j-2.5)*(y-mean),0)/17.5;
+  const estimate=Math.round(mean+(6-2.5)*slope);
+  if(!Number.isSafeInteger(estimate))throw new InputError('Trend estimate exceeds supported precision.');
+  return estimate;
+ };
  const results=methods.map(method=>{
   const evidence=rows.slice(start).map((r,j)=>{const forecast=prediction(start+j,method),error=r.actual-forecast;return {month:r.month,actual:r.actual,forecast,error,absolute:Math.abs(error)};});
   const mae=evidence.reduce((s,x)=>s+x.absolute,0)/evidence.length,rmse=Math.sqrt(evidence.reduce((s,x)=>s+x.error*x.error,0)/evidence.length);
   const nonzero=evidence.filter(x=>x.actual!==0),mape=nonzero.length?nonzero.reduce((s,x)=>s+Math.abs(x.error/x.actual),0)/nonzero.length*100:null;
-  const next=prediction(rows.length,method);return {method,mae,rmse,mape,mapeCount:nonzero.length,evidence,next};
+  const next=prediction(rows.length,method);
+  // A transparent empirical stress range, not a calibrated probability interval.
+  const ranked=evidence.map(e=>e.absolute).sort((a,b)=>a-b),radius=ranked.length>=8?ranked[Math.ceil(.8*ranked.length)-1]:null;
+  const stress=radius===null?null:{sample:ranked.length,radius,low:next-radius,high:next+radius};
+  return {method,mae,rmse,mape,mapeCount:nonzero.length,evidence,next,stress};
  });
  const best=[...results].sort((a,b)=>a.mae-b.mae||a.method.localeCompare(b.method))[0];
  return {methods:results,holdout,observations:rows.length,nextMonth:monthLabel(rows.at(-1)!.id+1),best};

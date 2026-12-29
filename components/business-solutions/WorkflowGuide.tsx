@@ -18,7 +18,7 @@ const workflows:Workflow[]=[
  {title:'Intercompany reciprocal reconciliation',purpose:'Review paired group entity balances and source FX for possible elimination; no automatic posting.',roles:['intercompany']},
  {title:'Linked three-statement management plan',purpose:'Add balanced opening PPE/debt/equity and exact monthly debt/equity split to the rolling P&L and cash drivers.',roles:['plan_opening','plan_drivers','plan_balance_opening','plan_financing_split']},
  {title:'Department headcount and payroll planning',purpose:'Project payroll with shared opening headcount, hiring/exits, salary and benefits. Review department and scenario costs.',roles:['headcount_plan']},
- {title:'Walk-forward forecast diagnostics',purpose:'Compare simple historical baselines using past-only observations and held-out error metrics.',roles:['forecast_history']},
+ {title:'Walk-forward forecast diagnostics',purpose:'Compare past-only baselines, eligible trend and seasonal methods, held-out errors and empirical stress ranges when sufficient observations exist.',roles:['forecast_history']},
  {title:'Receipt-date inventory lot aging',purpose:'Review explicit dated remaining stock lots, age bands and cost value without guessing FIFO.',roles:['inventory_aging']},
  {title:'Supplied peer benchmark comparison',purpose:'Compare anonymized comparable own/peer metrics with median and direction-aware percentile, no fabricated industry averages.',roles:['peer_benchmark']},
  {title:'Planned versus actual order contribution',purpose:'Compare supplied order economics for matching channel, order ID, SKU and date. Review seven distinct contribution effects and source gaps.',roles:['orders','order_cost_plan']},
