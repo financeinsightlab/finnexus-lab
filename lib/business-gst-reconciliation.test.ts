@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';import {GST_EXPECTED_COLUMNS,GST_REPORTED_COLUMNS,reconcileGST} from './business-gst-reconciliation';import {calculateConnected} from './business-data-workbench';import {snapshotInput} from './business-report-history';
+const a=GST_EXPECTED_COLUMNS.join(',')+'\n2026-12,I1,INVOICE,100,9,9,0\n2026-12,I2,INVOICE,200,0,0,36\n2026-12,C1,CREDIT_NOTE,-50,-4.5,-4.5,0';
+const b=GST_REPORTED_COLUMNS.join(',')+'\n2026-12,I1,INVOICE,100,9,9,0\n2026-12,I2,INVOICE,200,0,0,30\n2026-12,U1,INVOICE,10,0,0,1.8';
+describe('supplied GST component reconciliation',()=>{
+ it('matches exact documents, flags missing/unmatched and component differences separately',()=>{const r=reconcileGST(a,b);expect(r.periods[0]).toMatchObject({matched:1,exceptions:3,missing:1,unmatched:1,difference:{taxable:-6000,cgst:-450,sgst:-450,igst:420},absoluteTaxDifference:1680});expect(r.rows.find(x=>x.id==='C1')?.status).toBe('Not in reported export');});
+ it('rejects duplicates and wrong note signs, never guesses cross-period matches',()=>{expect(()=>reconcileGST(a+'\n'+a.split('\n')[1],b)).toThrow('Duplicate');expect(()=>reconcileGST(a.replace('-50,-4.5','50,-4.5'),b)).toThrow('negative source');});
+ it('publishes a real connected report and aggregate-only saved summary',()=>{const r=calculateConnected({gst_expected:a,gst_reported:b},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);expect(r.reports[0].id).toBe('gst-reconciliation');expect(snapshotInput.safeParse({label:'GST source reconciliation',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:r.reports.map(x=>({id:x.id,title:x.title,metrics:x.metrics}))}).success).toBe(true);});
+});
