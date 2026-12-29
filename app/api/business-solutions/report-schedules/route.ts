@@ -7,8 +7,9 @@ import {boundedDatasetJSON} from '@/lib/business-dataset-vault';
 import {datasetId,datasetRole} from '@/lib/business-dataset-policy';
 import {firstRunUTC,scheduleRequest,REPORT_SCHEDULE_LIMIT,nextScheduleRun,type ScheduleCadence} from '@/lib/business-report-schedule';
 import {runDueBusinessReports} from '@/lib/business-report-schedule-worker';
+import {validatedAlertRule} from '@/lib/business-report-alert';
 export const dynamic='force-dynamic';export const runtime='nodejs';
-const select={id:true,seriesId:true,label:true,sourceSchema:true,cadence:true,nextRunAt:true,enabled:true,lastRunAt:true,lastStatus:true,lastDatasetId:true} as const;
+const select={id:true,seriesId:true,label:true,sourceSchema:true,cadence:true,nextRunAt:true,enabled:true,lastRunAt:true,lastStatus:true,lastDatasetId:true,alertRule:true,alertEvents:{select:{metric:true,unit:true,operator:true,threshold:true,actual:true,status:true,createdAt:true},orderBy:{createdAt:'desc'},take:10}} as const;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 async function canManage(tx:Prisma.TransactionClient,userId:string,orgId:string){return datasetRole((await tx.membership.findUnique({where:{userId_orgId:{userId,orgId}},select:{role:true}}))?.role,true);}
 export async function GET(req:Request){
@@ -30,12 +31,13 @@ export async function POST(req:Request){
   const result=await prisma.$transaction(async tx=>{
    if(!await canManage(tx,userId,input.orgId))return {kind:'denied'} as const;
    if(input.action==='create'){
+    if(input.alertRule&&!validatedAlertRule(input.sourceSchema,input.alertRule))return {kind:'alert'} as const;
     const series=await tx.businessDataset.findFirst({where:{seriesId:input.seriesId,orgId:input.orgId,archivedAt:null},select:{fileName:true,periodStart:true,periodEnd:true},orderBy:{version:'desc'}});
     if(!series||!series.fileName.toLowerCase().endsWith('.csv')||!series.periodStart||!series.periodEnd)return {kind:'source'} as const;
     if(await tx.businessReportSchedule.count({where:{orgId:input.orgId}})>=REPORT_SCHEDULE_LIMIT)return {kind:'full'} as const;
     const first=firstRunUTC(input.firstDate);
     if(input.cadence==='monthly'&&first.getUTCDate()>28)return {kind:'date'} as const;
-    const row=await tx.businessReportSchedule.create({data:{orgId:input.orgId,ownerId:userId,seriesId:input.seriesId,label:input.label,sourceSchema:input.sourceSchema,cadence:input.cadence,consentVersion:input.consent,nextRunAt:first},select});
+    const row=await tx.businessReportSchedule.create({data:{orgId:input.orgId,ownerId:userId,seriesId:input.seriesId,label:input.label,sourceSchema:input.sourceSchema,cadence:input.cadence,consentVersion:input.consent,nextRunAt:first,...(input.alertRule?{alertRule:input.alertRule}:{})},select});
     return {kind:'saved',row} as const;
    }
    const prior=await tx.businessReportSchedule.findFirst({where:{id:input.id,orgId:input.orgId}});
@@ -46,6 +48,7 @@ export async function POST(req:Request){
   },{isolationLevel:'Serializable'});
   if(result.kind==='denied')return json({error:'Workspace owner or admin required.'},403);
   if(result.kind==='source')return json({error:'Choose an active saved CSV version with both coverage dates.'},400);
+  if(result.kind==='alert')return json({error:'Choose a supported metric and valid threshold for this report.'},400);
   if(result.kind==='date')return json({error:'Monthly schedules must start on day 1-28.'},400);
   if(result.kind==='full')return json({error:'Company schedule limit reached. Existing records are preserved.'},409);
   if(result.kind==='missing')return json({error:'Schedule not found.'},404);

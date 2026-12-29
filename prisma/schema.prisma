@@ -1629,6 +1629,7 @@ model BusinessReportSnapshot {
   snapshotDate String
   reports Json
   notes BusinessReportNote[]
+  scheduleAlert BusinessReportScheduleAlert?
   createdAt DateTime @default(now())
   @@index([ownerId, orgId, createdAt])
   @@index([orgId, createdAt])
@@ -1742,7 +1743,26 @@ model BusinessReportSchedule {
  lastDatasetId String?
  lastRunAt DateTime?
  lastStatus String?
+ alertRule Json?
+ alertEvents BusinessReportScheduleAlert[]
  createdAt DateTime @default(now())
  @@index([enabled, nextRunAt])
  @@index([orgId, createdAt])
+}
+
+
+model BusinessReportScheduleAlert {
+ id String @id @default(cuid())
+ scheduleId String
+ schedule BusinessReportSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+ snapshotId String @unique
+ snapshot BusinessReportSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+ metric String
+ unit String
+ operator String
+ threshold String
+ actual String?
+ status String
+ createdAt DateTime @default(now())
+ @@index([scheduleId, createdAt])
 }

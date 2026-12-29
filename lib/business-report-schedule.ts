@@ -2,13 +2,14 @@ import {z} from 'zod';
 import {datasetId} from './business-dataset-policy';
 import {calculateConnected,type DatasetSchema} from './business-data-workbench';
 import {snapshotInput} from './business-report-history';
+import {kpiAlertRule} from './business-report-alert';
 export const REPORT_SCHEDULE_LIMIT=5;
 export const SCHEDULE_SCHEMA_IDS=['orders','budget','payables','customers','inventory','statement','liquidity','cash_ledger','open_receivable','open_payable','consolidation'] as const;
 export const REPORT_SCHEDULE_CONSENT='saved-source-report-schedule-v1';
 const label=z.string().trim().min(1).max(80).refine(s=>!/[\u0000-\u001f\u007f]/.test(s));
 const firstDate=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s);
 export const scheduleRequest=z.discriminatedUnion('action',[
- z.object({action:z.literal('create'),orgId:datasetId,seriesId:datasetId,sourceSchema:z.enum(SCHEDULE_SCHEMA_IDS),label,cadence:z.enum(['daily','weekly','monthly']),firstDate,consent:z.literal(REPORT_SCHEDULE_CONSENT)}).strict(),
+ z.object({action:z.literal('create'),orgId:datasetId,seriesId:datasetId,sourceSchema:z.enum(SCHEDULE_SCHEMA_IDS),label,cadence:z.enum(['daily','weekly','monthly']),firstDate,consent:z.literal(REPORT_SCHEDULE_CONSENT),alertRule:kpiAlertRule.optional()}).strict(),
  z.object({action:z.enum(['pause','resume']),orgId:datasetId,id:datasetId}).strict(),
  z.object({action:z.literal('runDue'),orgId:datasetId}).strict()
 ]);

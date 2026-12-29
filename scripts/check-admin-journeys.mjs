@@ -426,9 +426,11 @@ try {
   assert.ok(savedB&&savedB.seriesId===entryA.seriesId);assert.equal(savedB.periodStart,'2026-12-01');
   // Scheduled reports use only the latest explicitly authorized saved CSV version.
   const scheduleAPI=base+'/api/business-solutions/report-schedules';
-  const scheduleInput={action:'create',orgId:org.id,seriesId:savedB.seriesId,label:'Fixture recurring order summary',sourceSchema:'orders',cadence:'daily',firstDate:'2026-12-29',consent:'saved-source-report-schedule-v1'};
+  const scheduleInput={action:'create',orgId:org.id,seriesId:savedB.seriesId,label:'Fixture recurring order summary',sourceSchema:'orders',cadence:'daily',firstDate:'2026-12-29',consent:'saved-source-report-schedule-v1',alertRule:{metric:'Net sales',operator:'below',threshold:'2000'}};
   assert.equal((await memberContext.request.post(scheduleAPI,{headers:originHeaders,data:scheduleInput})).status(),403,'Member cannot schedule a company report');
   assert.equal((await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{...scheduleInput,consent:false}})).status(),400,'Explicit opt-in required');
+  assert.equal((await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{...scheduleInput,alertRule:{metric:'Unknown metric',operator:'below',threshold:'2000'}}})).status(),400,'Unsupported KPI cannot be scheduled');
+  assert.equal((await memberContext.request.get(scheduleAPI+'?org='+org.id)).status(),403,'Ordinary member cannot read schedule alert history');
   const savedSchedule=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:scheduleInput});assert.equal(savedSchedule.status(),201);
   const schedule=(await savedSchedule.json()).schedule;
   const execution=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'runDue',orgId:org.id}});assert.equal(execution.status(),200);const worker=await execution.json();assert.equal(worker.created,1);
@@ -436,9 +438,11 @@ try {
   assert.ok(autoSummary);assert.equal(autoSummary.snapshotDate,'2026-12-31');assert.equal(autoSummary.periodStart,'2026-12-01');
   assert.ok(autoSummary.reports[0].metrics.some(([k,v])=>k==='Net sales'&&v.includes('1,600')),'Worker uses latest version of saved source, not earlier or live data');
   assert.ok(!JSON.stringify(autoSummary.reports).includes('ORD-B'),'Only aggregate summary is stored, not source rows');
+  const alertEvent=await prisma.businessReportScheduleAlert.findUnique({where:{snapshotId:autoSummary.id}});assert.ok(alertEvent);assert.equal(alertEvent.status,'TRIGGERED');assert.equal(alertEvent.unit,'INR');assert.ok(alertEvent.actual.includes('1,600'));assert.equal(alertEvent.threshold,'2000');
   await prisma.businessReportSchedule.update({where:{id:schedule.id},data:{nextRunAt:new Date('2026-12-29T00:00:00Z')}});
   const noDuplicate=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'runDue',orgId:org.id}});assert.equal((await noDuplicate.json()).created,0);
   assert.equal(await prisma.businessReportSnapshot.count({where:{orgId:org.id,label:scheduleInput.label}}),1,'Repeated run skips unchanged source');
+  assert.equal(await prisma.businessReportScheduleAlert.count({where:{scheduleId:schedule.id}}),1,'One alert per calculated new snapshot');
   const paused=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'pause',orgId:org.id,id:schedule.id}});assert.equal(paused.status(),200);assert.equal((await paused.json()).schedule.enabled,false);
   const cronDenied=await fresh.request.get(base+'/api/cron/business-reports');assert.ok([401,403].includes(cronDenied.status()),'Worker requires internal authorization');
   result.checks.push('Scheduled aggregate report from latest version, explicit consent, tenant roles, deduplication, pause and internal worker authorization');console.log('SCHEDULED_REPORT_LOCAL_FIXTURE_OK');
@@ -447,6 +451,18 @@ try {
   const schedulePanel=vaultPanel.getByRole('region',{name:'Recurring management report schedules'});
   await schedulePanel.getByText('Fixture recurring order summary',{exact:true}).waitFor();
   await schedulePanel.getByRole('button',{name:'Resume schedule'}).waitFor();
+  await schedulePanel.getByText('Alert triggered',{exact:true}).waitFor();
+  await schedulePanel.getByLabel('Saved CSV series').selectOption(savedB.seriesId);
+  await schedulePanel.getByLabel('Schedule label').fill('Fixture UI threshold alert');
+  await schedulePanel.getByLabel('First due date (UTC)').fill('2027-12-01');
+  await schedulePanel.getByLabel('Alert metric').selectOption('Exceptions');
+  await schedulePanel.getByLabel('Alert condition').selectOption('above');
+  await schedulePanel.getByLabel('Alert threshold (number)').fill('1');
+  await schedulePanel.getByRole('checkbox',{name:/I authorize creating aggregate report/}).check();
+  await schedulePanel.getByRole('button',{name:'Save recurring schedule'}).click();
+  await schedulePanel.getByText('Fixture UI threshold alert',{exact:true}).waitFor();
+  const uiRule=await prisma.businessReportSchedule.findFirst({where:{orgId:org.id,label:'Fixture UI threshold alert'}});assert.deepEqual(uiRule.alertRule,{metric:'Exceptions',operator:'above',threshold:'1'});
+  result.checks.push('Private KPI threshold creation through UI, actual triggered audit, unauthorized member denied, deduplicated new versions');console.log('KPI_ALERT_LOCAL_FIXTURE_OK');
   const [sourceDownload]=await Promise.all([freshPage.waitForEvent('download'),cardB.getByRole('button',{name:'Download source file',exact:true}).click()]);
   assert.deepEqual(await readFile(await sourceDownload.path()),sourceB,'The authenticated saved-source download preserves exact original bytes.');
   console.log('PRIVATE_DATASET_FIXTURE_STEP exact-byte source download verified');
