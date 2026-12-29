@@ -10,6 +10,7 @@ export const DATASET_CONSENT_VERSION = 'private-source-v1';
 export const datasetId = z.string().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value, 'Invalid calendar date.');
 const clean = (length:number) => z.string().trim().max(length).refine(s=>!/[\u0000-\u001f\u007f]/.test(s),'Control characters are not allowed.');
+const profileText=z.string().trim().max(1000).refine(s=>!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s),'Control characters are not allowed.');
 const filename = clean(160).refine(s=>s.length>4 && /\.(csv|xlsx)$/i.test(s) && !/[/\\]/.test(s) && !/^\./.test(s),'Use a CSV or XLSX filename.');
 export const datasetUploadInput = z.object({
   orgId:datasetId,
@@ -22,7 +23,7 @@ export const datasetUploadInput = z.object({
   content:z.string().min(4).max(Math.ceil(DATASET_FILE_LIMIT / 3) * 4).regex(/^[A-Za-z0-9+/]+={0,2}$/)
 }).strict().refine(x=>(x.periodStart===null && x.periodEnd===null)||!!(x.periodStart&&x.periodEnd&&x.periodStart<=x.periodEnd),'Supply both period dates in order, or neither.');
 export const datasetUpdateInput = z.discriminatedUnion('action',[
-  z.object({action:z.literal('profile'),orgId:datasetId,industry:clean(100),natureOfWork:clean(1000),currency:z.enum(['INR','USD','EUR','GBP','AED','SGD','OTHER'])}).strict(),
+  z.object({action:z.literal('profile'),orgId:datasetId,industry:clean(100),natureOfWork:profileText,currency:z.enum(['INR','USD','EUR','GBP','AED','SGD','OTHER'])}).strict(),
   z.object({action:z.enum(['archive','restore']),orgId:datasetId,id:datasetId}).strict(),
   z.object({action:z.literal('delete'),orgId:datasetId,id:datasetId,confirmation:z.literal('DELETE')}).strict(),
 ]);

@@ -25,6 +25,7 @@ describe('Private company dataset validation',()=>{
   for(const role of ['SITE_ADMIN','ANALYST','',undefined])expect(datasetRole(role)).toBe(false);
   expect(datasetUpdateInput.safeParse({action:'delete',orgId:'o',id:'d',confirmation:'hide'}).success).toBe(false);
   expect(datasetUpdateInput.safeParse({action:'delete',orgId:'o',id:'d',confirmation:'DELETE'}).success).toBe(true);
+  expect(datasetUpdateInput.safeParse({action:'profile',orgId:'o',industry:'Retail',natureOfWork:'Product sales\nSupport services',currency:'INR'}).success).toBe(true);
  });
  it('checks count, global and per-tenant byte caps before storing any bytes',()=>{
   expect(canStoreDataset(0,0,0,0,DATASET_FILE_LIMIT)).toBe(true);
