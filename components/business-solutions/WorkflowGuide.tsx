@@ -11,6 +11,7 @@ const workflows:Workflow[]=[
  {title:'Returns, RTO and recovery claims',purpose:'Review dated supplied refund and recovery amounts, overdue cases and return shipping cost. No automated claim filing.',roles:['returns_claims']},
  {title:'Intercompany reciprocal reconciliation',purpose:'Review paired group entity balances and source FX for possible elimination; no automatic posting.',roles:['intercompany']},
  {title:'Linked three-statement management plan',purpose:'Add balanced opening PPE/debt/equity and exact monthly debt/equity split to the rolling P&L and cash drivers.',roles:['plan_opening','plan_drivers','plan_balance_opening','plan_financing_split']},
+ {title:'Department headcount and payroll planning',purpose:'Project payroll with shared opening headcount, hiring/exits, salary and benefits. Review department and scenario costs.',roles:['headcount_plan']},
  {title:'Marketplace profitability',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
  {title:'Three-way payout reconciliation',purpose:'Match expected balances to actual signed settlement lines and optionally bank transfers.',roles:['expected_settlement','settlement_transactions'],optional:['bank_payout']},
  {title:'Campaign attribution',purpose:'Allocate order revenue using supplied campaign weights; compare independent spend.',roles:['orders','attribution','marketing_spend']},

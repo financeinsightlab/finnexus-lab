@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {headcountPlan,HEADCOUNT_PLAN_COLUMNS} from './business-headcount-plan';import {calculateConnected} from './business-data-workbench';import {snapshotInput} from './business-report-history';
+const f=HEADCOUNT_PLAN_COLUMNS.join(',')+'\nbase,Sales,2027-01,10,2,0,10000,1000,500\nbase,Sales,2027-02,12,0,1,10000,1000,500';
+describe('headcount payroll scenario plan',()=>{
+ it('uses average opening and closing headcount, benefits and explicit other costs',()=>{const r=headcountPlan(f);expect(r.rows[0]).toMatchObject({opening:10,closing:12,avg:11,basePay:11000000,benefits:1100000,payroll:12150000});expect(r.basePayroll).toBe(24850000);expect(r.baseClosing).toBe(11);});
+ it('rejects discontinuous headcount, missing base and incomplete scenario coverage',()=>{expect(()=>headcountPlan(f.replace('12,0,1','11,0,1'))).toThrow('previous closing');expect(()=>headcountPlan(f.replaceAll('base','upside'))).toThrow('base');expect(()=>headcountPlan(f+'\nupside,Sales,2027-01,10,2,0,10000,1000,500')).toThrow('same department-month');});
+ it('publishes planning report and valid aggregate-only snapshot',()=>{const r=calculateConnected({headcount_plan:f},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);expect(r.reports[0].id).toBe('headcount-plan');expect(snapshotInput.safeParse({label:'Hiring plan',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:r.reports.map(x=>({id:x.id,title:x.title,metrics:x.metrics}))}).success).toBe(true);});
+});
