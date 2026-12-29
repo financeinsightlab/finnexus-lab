@@ -228,6 +228,26 @@ try {
   const memberOrgId=(await memberOrg.json()).workspace.id;
   const forbiddenTenant=await context.request.get(base+'/api/business-solutions/report-history?org='+memberOrgId);
   assert.equal(forbiddenTenant.status(),403,'Platform administrator does not bypass tenant boundary.');
+  // One-time verified-account team invitation. No external email or real invite.
+  const inviteEmail='verified-invitee-fixture@example.invalid';
+  const invitee=await prisma.user.create({data:{email:inviteEmail,name:'Fixture invitee',password:hash,role:'MEMBER',emailVerified:new Date(),purchasedServices:[]}});
+  const made=await context.request.post(base+'/api/business-solutions/workspace-invitations',{headers:originHeaders,data:{action:'create',orgId:org.id,email:inviteEmail}});
+  assert.equal(made.status(),201,'Owner creates recipient-bound invitation');
+  const token=(await made.json()).token;assert.match(token,/^[a-f0-9]{64}$/);
+  const badRedeem=await memberContext.request.post(base+'/api/business-solutions/workspace-invitations',{headers:originHeaders,data:{action:'redeem',token}});
+  assert.equal(badRedeem.status(),403,'Wrong or unverified identity cannot redeem invite');
+  const inviteeContext=await browser.newContext();
+  await inviteeContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  const inviteePage=await inviteeContext.newPage();await login(inviteePage,inviteEmail);
+  const redeemed=await inviteeContext.request.post(base+'/api/business-solutions/workspace-invitations',{headers:originHeaders,data:{action:'redeem',token}});
+  assert.equal(redeemed.status(),200,'Verified intended email may redeem link');
+  assert.equal((await prisma.membership.findUnique({where:{userId_orgId:{userId:invitee.id,orgId:org.id}}}))?.role,'MEMBER');
+  const reused=await inviteeContext.request.post(base+'/api/business-solutions/workspace-invitations',{headers:originHeaders,data:{action:'redeem',token}});
+  assert.equal(reused.status(),403,'Invitation is single use.');
+  const listInv=await context.request.get(base+'/api/business-solutions/workspace-invitations?org='+org.id);
+  assert.equal(listInv.status(),200);assert.ok(!JSON.stringify(await listInv.json()).includes(token),'Invite list never discloses token.');
+  await inviteeContext.close();
+  result.checks.push('Recipient-bound one-time workspace invitation verified');console.log('WORKSPACE_INVITATION_FIXTURE_OK');
   result.checks.push('Private summaries and cross-tenant membership authorization verified'); console.log('BUSINESS_HISTORY_FIXTURE_OK tenant and personal report isolation');
 
   await memberContext.close();

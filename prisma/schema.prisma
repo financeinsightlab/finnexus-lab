@@ -555,6 +555,7 @@ model Organization {
   memberships      Membership[]
   apiKeys          ApiKey[]
   businessReportSnapshots BusinessReportSnapshot[]
+  businessWorkspaceInvitations BusinessWorkspaceInvitation[]
 
   @@index([slug])
 }
@@ -1621,4 +1622,17 @@ model BusinessReportSnapshot {
   createdAt DateTime @default(now())
   @@index([ownerId, orgId, createdAt])
   @@index([orgId, createdAt])
+}
+
+model BusinessWorkspaceInvitation {
+  id String @id @default(cuid())
+  orgId String
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  recipientEmail String
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  redeemedAt DateTime?
+  revokedAt DateTime?
+  @@index([orgId, expiresAt])
 }
