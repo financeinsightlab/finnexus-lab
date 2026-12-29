@@ -1779,7 +1779,7 @@ model BusinessReportReview {
  revision Int @default(0)
  submittedById String?
  submittedBy User? @relation("ReportReviewSubmitter",fields:[submittedById],references:[id],onDelete:SetNull)
- updatedAt DateTime @updatedAt
+ updatedAt DateTime @default(now()) @updatedAt
 }
 
 model BusinessReportReviewEvent {
