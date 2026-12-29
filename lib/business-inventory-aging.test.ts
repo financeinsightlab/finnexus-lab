@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {inventoryAgeReport,INVENTORY_AGE_COLUMNS} from './business-inventory-aging';import {calculateConnected} from './business-data-workbench';import {snapshotInput} from './business-report-history';
+const csv=INVENTORY_AGE_COLUMNS.join(',')+'\nSKU1,Store,L1,2026-08-01,2026-12-29,10,100\nSKU1,Store,L2,2026-12-01,2026-12-29,5,200\nSKU2,Market,L3,2026-10-15,2026-12-29,2,50\nSKU3,Store,L4,2026-08-01,2026-12-29,0,100';
+describe('dated inventory lot aging',()=>{
+ it('values remaining stock in INR and exact age bands without assuming FIFO',()=>{const r=inventoryAgeReport(csv,'2026-12-29');expect(r.totalUnits).toBe(17);expect(r.totalValue).toBe(210000);expect(r.aged).toMatchObject({units:10,value:100000});expect(r.zeroLots).toBe(1);});
+ it('rejects duplicate lots and mismatched snapshots',()=>{expect(()=>inventoryAgeReport(csv+'\n'+csv.split('\n')[1],'2026-12-29')).toThrow('Duplicate');expect(()=>inventoryAgeReport(csv,'2026-12-28')).toThrow('same snapshot date');});
+ it('publishes real connected summary and private aggregate-only history',()=>{const r=calculateConnected({inventory_aging:csv},'2026-12-01','2026-12-29');expect(r.errors).toEqual([]);expect(r.reports[0].id).toBe('inventory-aging');expect(snapshotInput.safeParse({label:'Stock age review',periodStart:'2026-12-01',snapshotDate:'2026-12-29',reports:r.reports.map(x=>({id:x.id,title:x.title,metrics:x.metrics}))}).success).toBe(true);});
+});
