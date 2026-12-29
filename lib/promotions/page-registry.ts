@@ -32,6 +32,7 @@ export interface PageGroup {
 const STATIC_PAGES: Array<[string, string]> = [
   ['/', 'Homepage'],
   ['/business-solutions', 'Business Solutions'],
+  ['/business-solutions/dashboard', 'Business Dashboard'],
   ['/business-solutions/cash-profit', 'Cash & Profit Intelligence'],
   ['/business-solutions/ecommerce-profit', 'E-commerce Profit Intelligence'],
   ['/business-solutions/planning', 'Business Planning Workspace'],

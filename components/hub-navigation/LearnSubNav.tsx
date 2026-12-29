@@ -21,6 +21,7 @@ export default function LearnSubNav({
   const pathname = usePathname();
 
   const links = [
+    { label: 'Learning Dashboard', href: '/learning-dashboard', icon: '🎓' },
     { label: 'Study Material', href: '/study', icon: '📖' },
     { label: 'PGDM Curriculum', href: '/pgdm', icon: '🏛️' },
     { label: 'All courses', href: '/study/course', icon: '📚' },
@@ -35,7 +36,7 @@ export default function LearnSubNav({
 
   const defaultBreadcrumbs: BreadcrumbItem[] = breadcrumbs ?? [
     { label: 'Home', href: '/' },
-    { label: 'Learn', href: '/study' },
+    { label: 'Learn', href: '/learning-dashboard' },
   ];
 
   return (
@@ -75,7 +76,7 @@ export default function LearnSubNav({
                 href={link.href}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-brand text-slate-950 font-bold shadow-sm'
+                    ? 'bg-primary text-primary-foreground font-bold shadow-sm'
                     : 'bg-surface/60 text-content-secondary hover:text-content-primary hover:bg-surface-raised border border-border-subtle'
                 }`}
               >

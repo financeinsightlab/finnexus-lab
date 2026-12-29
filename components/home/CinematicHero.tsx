@@ -13,12 +13,12 @@ export default function CinematicHero({ stats }: { stats?: Array<{ title: string
           <h1 id="home-title">Financial intelligence.<br /><em>Built for decisions.</em></h1>
           <p className={s.lead}>Analyze business performance, research markets, model cash flows, and build finance skills. One platform with clear paths for businesses, analysts and learners.</p>
           <div className={s.actions}>
-            <Link href="/business-solutions" prefetch={false}>Business Solutions <ArrowRight size={18} aria-hidden /></Link>
+            <Link href="/business-solutions/dashboard" prefetch={false}>Business Dashboard <ArrowRight size={18} aria-hidden /></Link>
             <Link href="/tools/financial-modelling" prefetch={false}>Financial modelling <ArrowRight size={18} aria-hidden /></Link>
             <Link href="/research" prefetch={false}>Browse research <ArrowUpRight size={17} aria-hidden /></Link>
           </div>
           <nav className={s.quick} aria-label="Explore Kunwar Analytics">
-            <Link href="/study" prefetch={false}>Learning hub</Link>
+            <Link href="/learning-dashboard" prefetch={false}>Learning dashboard</Link>
             <Link href="/company" prefetch={false}>Companies</Link>
             <Link href="/markets" prefetch={false}>Markets</Link>
             <Link href="/insights" prefetch={false}>Insights</Link>

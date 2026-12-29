@@ -127,7 +127,7 @@ export function resolvePageContext(
   if (first === 'auth' || first === 'api') return build('AUTH', true);
   if (first === 'account') return build('ACCOUNT', true);
   if (first === 'checkout') return build('CHECKOUT', true);
-  if (first === 'dashboard') return build('DASHBOARD', segments.length === 1);
+  if (first === 'dashboard' || first === 'learning-dashboard') return build('DASHBOARD', segments.length === 1);
   if (LEGAL_PATHS.has(pathname)) return build('LEGAL', true);
   if (segments.length === 1 && SINGLE_PAGE_TYPES[pathname]) return build(SINGLE_PAGE_TYPES[pathname], true);
 

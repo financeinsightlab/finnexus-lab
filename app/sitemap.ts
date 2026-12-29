@@ -59,6 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ─── Static utility pages ───
   const utilityPages: MetadataRoute.Sitemap = [
     { url: `${BASE}/speaking`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/learning-dashboard`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${BASE}/business-solutions/dashboard`, changeFrequency: 'weekly', priority: 0.8 },
   ];
 
   // ─── PGDM curriculum (14 subjects · 73 lectures · 14 cheat sheets) ───

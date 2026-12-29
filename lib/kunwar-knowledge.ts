@@ -22,7 +22,7 @@ export const PLATFORM_TOPICS: PlatformTopic[] = [
         keywords: ['feature', 'features', 'what do you do', 'what can you do', 'overview', 'capabilities', 'product', 'offerings', 'services', 'about kunwar'],
         description: 'Kunwar Analytics publishes financial research, market insights, sector trackers, predictions, study material, and interactive finance tools.',
         fullContent: `Kunwar Analytics is a financial intelligence, business analytics, research and learning platform. Public areas include:
-- Business Solutions and local spreadsheet reporting: /business-solutions and /business-solutions/data-workbench.
+- Business Dashboard: /business-solutions/dashboard, product information: /business-solutions, and local spreadsheet reporting: /business-solutions/data-workbench. Learning Dashboard: /learning-dashboard.
 - Research and insights: /research and /insights.
 - Sector trackers and data-freshness information: /tracker and /data-freshness.
 - The public prediction board and ledger: /predictions and /predictions/ledger.
@@ -51,11 +51,11 @@ Plan access varies by feature. Use the pricing page for current plan details.`,
     {
         id: 'learning-journey',
         title: 'Learning and Career Resources',
-        url: '/study',
+        url: '/learning-dashboard',
         kind: 'learning',
         keywords: ['learning dashboard', 'learn', 'study', 'class', 'course', 'placement', 'interview', 'skill academy', 'analyst', 'pgdm', 'सिखना', 'सीखना', 'पढ़ाई', 'कोर्स'],
         description: 'Study materials, structured courses, PGDM curriculum, skills and placement practice, certificates.',
-        fullContent: `Start with [Study Material](/study) and [PGDM curriculum](/pgdm), or choose [All courses](/study/course), [Analyst Complete](/study/analyst-complete) and [Skill Academy](/study/skill-academy). Practice with [Placement Day War Room](/placement-day-war-room), the [60-day placement plan](/study/placement-prep) and [Finance Terms](/finance-terms). Sign in to see your actual [dashboard and progress](/dashboard). See [Certificates](/certificates) for eligibility; completion and required tests must be satisfied before earning a certificate.`,
+        fullContent: `Start with [Learning Dashboard](/learning-dashboard) for ordered stages and recorded progress, then [Study Material](/study) and [PGDM curriculum](/pgdm), or choose [All courses](/study/course), [Analyst Complete](/study/analyst-complete) and [Skill Academy](/study/skill-academy). Practice with [Placement Day War Room](/placement-day-war-room), the [60-day placement plan](/study/placement-prep) and [Finance Terms](/finance-terms). Sign in to see your actual [dashboard and progress](/dashboard). See [Certificates](/certificates) for eligibility; completion and required tests must be satisfied before earning a certificate.`,
     },
     {
         id: 'pricing-plans',
@@ -214,13 +214,13 @@ export function synthesizeLocalPlatformAnswer(
     const planning = matchingRef(/Business Planning Workspace/i);
     const learn = matchingRef(/Learning and Career Resources/i);
     if (business && /workbench|csv|xlsx|excel|spreadsheet|upload|receivables|business dashboard|एक्सेल|बिजनेस|व्यापार|रिपोर्ट/i.test(q)) {
-        return `Open [Data Workbench](/business-solutions/data-workbench) to upload a local CSV or Excel file, map the available fields, and discover compatible reports. Missing inputs are shown rather than guessed; results can be viewed for free, and official CSV export requires eligible paid access. [${business.index}]`;
+        return `Open the [Business Dashboard](/business-solutions/dashboard) for the workflow and [Data Workbench](/business-solutions/data-workbench) to upload a local CSV or Excel file, map the available fields, and discover compatible reports. Missing inputs are shown rather than guessed; results can be viewed for free, and official CSV export requires eligible paid access. [${business.index}]`;
     }
     if (planning && /budget|payables|inventory|pricing simulator|margin simulator|planning workspace/i.test(q) && !/subscription|checkout/i.test(q)) {
         return `The [Planning Workspace](/business-solutions/planning) covers budget versus actual, payables, inventory, customer economics, and pricing/margin scenarios. For invoice contributions or online sales, see [Business Solutions](/business-solutions). [${planning.index}]`;
     }
     if (learn && /learning dashboard|study|course|pgdm|placement|skill academy|पढ़ाई|कोर्स|सीखना/i.test(q) && !/certificate|credential/i.test(q)) {
-        return `Start with [Study Material](/study) or [All courses](/study/course), explore [PGDM](/pgdm) and [Skill Academy](/study/skill-academy), then practice in the [Placement War Room](/placement-day-war-room). Sign in to open [your dashboard](/dashboard) for actual progress. [${learn.index}]`;
+        return `Open the [Learning Dashboard](/learning-dashboard) for the ordered study path and progress. Start with [Study Material](/study) or [All courses](/study/course), explore [PGDM](/pgdm) and [Skill Academy](/study/skill-academy), then practice in the [Placement War Room](/placement-day-war-room). Sign in to open [your dashboard](/dashboard) for actual progress. [${learn.index}]`;
     }
     if (/\b(brier|calibration score|prediction ledger|prediction accuracy|forecast accuracy)\b/.test(q)) {
         return `The public ledger shows weighted accuracy and hit rate calculated from recorded outcomes, plus streaks. It does not show a Brier score because forecast probabilities are not stored. See the [prediction ledger](/predictions/ledger) ${ref(/prediction|ledger/i)}.`;

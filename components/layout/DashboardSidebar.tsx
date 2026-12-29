@@ -25,6 +25,7 @@ const CLUSTER_ICONS: Record<string, LucideIcon> = {
   tools: BriefcaseBusiness,
   markets: Compass,
   learn: GraduationCap,
+  business: Building2,
   company: Building2,
 };
 
