@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import ZohoConnectorPanel from './ZohoConnectorPanel';
+import XeroConnectorPanel from './XeroConnectorPanel';
 import {addConnectorEvent,type ConnectedSourceInput,type ConnectorEvent} from '@/lib/business-source-refresh';
 import ConnectorEventLog from './ConnectorEventLog';
 type ConnectorStatus={configured:boolean;signedIn:boolean;connected:boolean;pilotOnly?:boolean;eligible?:boolean};
@@ -23,7 +24,8 @@ export default function ConnectorPanel({onImport}:{onImport:(data:ConnectedSourc
  <div className="flex flex-wrap items-center gap-2"><button className={btn} disabled={busy} onClick={async()=>{setBusy(true);try{const s=await refresh();setMessage(s.connected?'Google Sheets session is connected.':'Google Sheets session is not connected.');}catch(e){record('Check connection','error');setMessage(e instanceof Error?e.message:'Status unavailable.');}finally{setBusy(false);}}}>Check Google connection status</button>{lastChecked&&<span className="text-xs text-content-muted">Checked {new Date(lastChecked).toLocaleString()}</span>}{lastImport&&<span className="text-xs text-content-muted">Last imported {new Date(lastImport.importedAt).toLocaleString()}</span>}</div>
  <ConnectorEventLog events={events}/>
  <ZohoConnectorPanel onImport={onImport}/>
+ <XeroConnectorPanel onImport={onImport}/>
  <div className="grid gap-3 sm:grid-cols-2">{[{name:'TallyPrime',detail:'Export the ledger-wise Trial Balance or relevant report in Excel. Prepare one ledger per period, no subtotal rows, explicit closing debit/credit and normal side; use the trial balance template under workflows. This is a file import, not a live Tally connection.',url:'https://help.tallysolutions.com/tally-prime/data-exchange-tally-prime/export-data-in-tally/'},{name:'Zoho Books',detail:'Export invoices, expenses or bills; check currency and direct costs before analysis.',url:'https://www.zoho.com/books/api/v3/introduction/'},{name:'QuickBooks Online',detail:'Use report exports with the appropriate date window. Live OAuth connector requires app registration.',url:'https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0'}].map(x=><article key={x.name} className="rounded-xl border border-border-subtle p-3"><p className="font-semibold">{x.name}</p><p className="mt-1 text-xs text-content-muted">File export workflow</p><p className="mt-2 text-xs text-content-secondary">{x.detail}</p><a href={x.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-brand underline">Official documentation</a></article>)}</div>
- <p className="text-xs text-content-muted">Other marketplace and accounting APIs are not live-connected. Google Sheets and Zoho require administrator setup and customer authorization. Use supplied exports and reusable field mappings.</p>
+ <p className="text-xs text-content-muted">Other marketplace and accounting APIs are not live-connected. Google Sheets and Zoho require administrator setup and customer authorization; Xero is a private demo pilot only. Use supplied exports and reusable field mappings.</p>
  {message&&<p role="status" className="text-sm text-content-secondary">{message}</p>}{busy&&<p role="status" className="text-xs">Working…</p>}</div>}</div>
 }
