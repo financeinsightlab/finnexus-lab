@@ -1,3 +1,8 @@
 {
-  "crons": []
+  "crons": [],
+  "git": {
+    "deploymentEnabled": {
+      "feature/shopify-read-only-pilot": false
+    }
+  }
 }
