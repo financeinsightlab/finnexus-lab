@@ -34,6 +34,7 @@ const workflows:Workflow[]=[
  {title:'Inventory intelligence',purpose:'Review stock cover and sales velocity.',roles:['inventory']},
  {title:'Financial statement bridge',purpose:'Review supplied P&L lines and balance checks.',roles:['statement']},
  {title:'Multi-entity consolidation',purpose:'Consolidate entity balances with explicit FX and eliminations.',roles:['consolidation']},
+ {title:'Prepared group ownership profit scenario',purpose:'Allocate supplied adjusted group profit or loss using explicitly supplied effective parent interest; illustrative only, not statutory consolidation.',roles:['ownership_profit']},
 ];
 export default function WorkflowGuide({selected,onTemplate}:{selected:Partial<Record<DatasetSchema,number>>;onTemplate:(id:DatasetSchema)=>void}){
  const ready=(id:DatasetSchema)=>selected[id]!==undefined;
