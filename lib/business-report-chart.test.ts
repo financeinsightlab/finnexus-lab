@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';import {calculateChart,chartMixedCurrencies,canSumChartMetric} from './business-report-chart';
+describe('custom report chart',()=>{
+ const table={columns:['Customer','Open INR'],rows:[['A',100],['B',-50],['A',200],['C','Missing'],['',20]]};
+ it('renders actual rows or explicitly grouped sums/averages with counts and missing exclusions',()=>{expect(calculateChart(table,0,1,'rows').bars.map(x=>x.value)).toEqual([200,100,-50]);const r=calculateChart(table,0,1,'sum');expect(r).toMatchObject({excluded:2,total:2});expect(r.bars.map(({label,value,count})=>({label,value,count}))).toEqual([{label:'A',value:300,count:2},{label:'B',value:-50,count:1}]);expect(calculateChart(table,0,1,'average').bars[0].value).toBe(150);});
+ it('blocks mixed currencies, invalid axis and summing rates or percentages',()=>{const mixed={columns:['Entity','Source currency','Amount'],rows:[['A','INR',10],['B','USD',10]]};expect(chartMixedCurrencies(mixed)).toBe(true);expect(calculateChart(mixed,0,2,'sum').error).toContain('currencies');expect(canSumChartMetric('Return rate %')).toBe(false);expect(calculateChart({columns:['Entity','Margin %'],rows:[['A',2]]},0,1,'sum').error).toContain('summed');expect(calculateChart(table,1,1,'rows').error).toContain('different');});
+});
