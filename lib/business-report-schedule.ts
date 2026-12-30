@@ -4,7 +4,7 @@ import {calculateConnected,type DatasetSchema} from './business-data-workbench';
 import {snapshotInput} from './business-report-history';
 import {kpiAlertRule} from './business-report-alert';
 export const REPORT_SCHEDULE_LIMIT=5;
-export const SCHEDULE_SCHEMA_IDS=['orders','budget','payables','customers','inventory','statement','liquidity','cash_ledger','open_receivable','open_payable','consolidation'] as const;
+export const SCHEDULE_SCHEMA_IDS=['orders','budget','payables','customers','inventory','statement','liquidity','cash_ledger','open_receivable','open_payable','consolidation','budget_revisions','returns_claims','inventory_aging','trial_balance','commerce_lines','fulfillment'] as const;
 export const REPORT_SCHEDULE_CONSENT='saved-source-report-schedule-v1';
 const label=z.string().trim().min(1).max(80).refine(s=>!/[\u0000-\u001f\u007f]/.test(s));
 const firstDate=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s);

@@ -11,7 +11,13 @@ const metricNames={
  cash_ledger:{'Receipts':'INR','Payments':'INR','Net movement':'INR','Movements':'number'},
  open_receivable:{'Open items':'number','Currencies':'number'},
  open_payable:{'Open items':'number','Currencies':'number'},
- consolidation:{'Entities':'number'}
+ consolidation:{'Entities':'number'},
+ budget_revisions:{'Matched planned lines':'number','Unmatched lines':'number','Matched planned result change':'INR'},
+ returns_claims:{'Return cases':'number','Open refunds':'INR','Overdue refunds':'INR','Overdue recovery':'INR','Cases to review':'number'},
+ inventory_aging:{'Remaining inventory units':'number','Remaining stock value':'INR','91+ day stock value':'INR'},
+ trial_balance:{'Closing debit':'INR','Closing credit':'INR','Debit minus credit':'INR','Contrary normal-side ledgers':'number'},
+ commerce_lines:{'Distinct platform-store orders':'number','Supplied net sales':'INR','Contribution after allocated costs':'INR'},
+ fulfillment:{'Remaining units':'number','Past promised ship date units':'number','Source status conflicts':'number'}
 } as const satisfies Record<string,Record<string,AlertUnit>>;
 export const alertMetrics=(schema:string)=>Object.entries((metricNames as Record<string,Record<string,AlertUnit>>)[schema]??{}).map(([metric,unit])=>({metric,unit}));
 const threshold=z.string().trim().regex(/^-?\d{1,10}(?:\.\d{1,2})?$/);

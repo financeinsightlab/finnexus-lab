@@ -562,6 +562,42 @@ try {
   }
   result.checks.push('Original TSV and flat JSON saved using explicit consent, exact byte downloads, actual restored order report and existing tenant boundaries');console.log('PRIVATE_TABULAR_FORMAT_FIXTURE_OK');
 
+  // Recurring manual marketplace report, using a fictional prepared CSV and actual authenticated controls.
+  const commerceOriginal=Buffer.from('source_platform,store_channel,order_id,line_id,sku,order_date,currency,quantity,line_gross,line_discount,line_refund,allocated_fee,allocated_shipping,allocated_ad,allocated_cogs\nAmazon,Market,FAKE-ORDER-01,L1,S1,2026-12-02,INR,1,100,0,20,10,10,5,30');
+  await vaultPanel.getByLabel('Original CSV, XLSX, TSV or JSON',{exact:true}).setInputFiles({name:'fixture-commerce.csv',mimeType:'text/csv',buffer:commerceOriginal});
+  await vaultPanel.getByLabel('Dataset label',{exact:true}).fill('Fixture marketplace lines');
+  await vaultPanel.getByLabel('Coverage starts (optional)',{exact:true}).fill('2026-12-01');
+  await vaultPanel.getByLabel('Coverage ends (optional)',{exact:true}).fill('2026-12-29');
+  await vaultPanel.getByRole('checkbox',{name:/I authorize storing this file/}).check();
+  await vaultPanel.getByRole('button',{name:'Save private dataset'}).click();
+  await vaultPanel.getByRole('article').filter({hasText:'Fixture marketplace lines'}).waitFor();
+  const commerceEntry=(await (await fresh.request.get(vault+'?org='+org.id)).json()).entries.find(x=>x.label==='Fixture marketplace lines');
+  assert.ok(commerceEntry);
+  await schedulePanel.getByLabel('Saved CSV series').selectOption(commerceEntry.seriesId);
+  await schedulePanel.getByLabel('Report calculation').selectOption('commerce_lines');
+  await schedulePanel.getByLabel('Schedule label').fill('Fixture recurring marketplace');
+  await schedulePanel.getByLabel('First due date (UTC)').fill('2026-12-29');
+  await schedulePanel.getByLabel('Alert metric').selectOption('Distinct platform-store orders');
+  await schedulePanel.getByLabel('Alert condition').selectOption('above');
+  await schedulePanel.getByLabel('Alert threshold (number)').fill('0');
+  await schedulePanel.getByRole('checkbox',{name:/I authorize creating aggregate report/}).check();
+  await schedulePanel.getByRole('button',{name:'Save recurring schedule'}).click();
+  await schedulePanel.getByText('Fixture recurring marketplace',{exact:true}).waitFor();
+  await schedulePanel.getByRole('button',{name:'Run due reports now'}).click();
+  await schedulePanel.getByText(/saved 1 new summaries/).waitFor();
+  const commerceSchedule=await prisma.businessReportSchedule.findFirst({where:{orgId:org.id,label:'Fixture recurring marketplace'}});
+  const commerceSnapshot=await prisma.businessReportSnapshot.findFirst({where:{orgId:org.id,label:'Fixture recurring marketplace'}});
+  assert.ok(commerceSchedule&&commerceSnapshot);
+  assert.equal(commerceSnapshot.reports[0].id,'commerce-line-profit');
+  assert.ok(commerceSnapshot.reports[0].metrics.some(([k,v])=>k==='Distinct platform-store orders'&&v==='1'));
+  assert.ok(!JSON.stringify(commerceSnapshot.reports).includes('FAKE-ORDER-01'));
+  const commerceAlert=await prisma.businessReportScheduleAlert.findUnique({where:{snapshotId:commerceSnapshot.id}});
+  assert.equal(commerceAlert?.status,'TRIGGERED');
+  await prisma.businessReportSchedule.update({where:{id:commerceSchedule.id},data:{nextRunAt:new Date('2026-12-29T00:00:00Z')}});
+  const unchangedMarketplace=await fresh.request.post(scheduleAPI,{headers:originHeaders,data:{action:'runDue',orgId:org.id}});
+  assert.equal((await unchangedMarketplace.json()).created,0);
+  assert.equal(await prisma.businessReportSnapshot.count({where:{orgId:org.id,label:'Fixture recurring marketplace'}}),1);
+  result.checks.push('Recurring marketplace CSV report and KPI alert through authenticated browser, aggregate-only persistence and duplicate-source suppression');console.log('RECURRING_MARKETPLACE_REPORT_FIXTURE_OK');
   await fresh.close();
   result.checks.push('Private dataset actual UI save/version, fresh-device restore, period comparison, role/tenant isolation, encrypted bytes, archive/restore and true deletion');console.log('PRIVATE_DATASET_WORKSPACE_FIXTURE_OK');
   }
