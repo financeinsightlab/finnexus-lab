@@ -8,6 +8,9 @@ const ENDPOINTS = {
   mistral:'https://api.mistral.ai/v1/chat/completions',
   openrouter:'https://openrouter.ai/api/v1/chat/completions',
   cerebras:'https://api.cerebras.ai/v1/chat/completions',
+  // Fixed official OpenAI-compatible endpoints; never accept user-supplied URLs.
+  together:'https://api.together.ai/v1/chat/completions',
+  fireworks:'https://api.fireworks.ai/inference/v1/chat/completions',
 } as const;
 type CompatibleId = keyof typeof ENDPOINTS;
 type ChatPayload = { choices?: {message?: {content?: string|null}}[]; usage?: {prompt_tokens?:number;completion_tokens?:number;total_tokens?:number};error?:unknown };

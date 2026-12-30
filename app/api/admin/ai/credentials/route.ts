@@ -2,6 +2,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isTrustedBrowserOrigin } from '@/lib/business-request-origin';
+import { boundedDatasetJSON, DatasetInputError } from '@/lib/business-dataset-vault';
 import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
@@ -69,7 +71,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+  if(!isTrustedBrowserOrigin(req))return NextResponse.json({error:'Same-site request required.'},{status:403});
+    const body = await boundedDatasetJSON(req, 16 * 1024);
     const parsed = addCredentialSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -113,7 +116,8 @@ export async function POST(req: NextRequest) {
       headers: { 'Cache-Control': 'no-store, max-age=0' },
     });
   } catch (error) {
-    console.error('Failed to add credential:', error);
+    if(error instanceof DatasetInputError)return NextResponse.json({error:error.message},{status:error.status});
+    console.error('Failed to add credential');
     return NextResponse.json({ error: 'Failed to securely store credential' }, { status: 500 });
   }
 }
@@ -124,6 +128,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
+  if(!isTrustedBrowserOrigin(req))return NextResponse.json({error:'Same-site request required.'},{status:403});
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
 

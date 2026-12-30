@@ -762,7 +762,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
                 <Key className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
                 <h3 className="text-sm font-semibold text-content-primary">No Database Credentials Stored</h3>
                 <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-                  Click &ldquo;Add Provider Credential&rdquo; to configure your Google Gemini and Groq API keys with AES-256-GCM encryption. You can add multiple keys per provider for non-random priority and failover.
+                  Click &ldquo;Add Provider Credential&rdquo; to configure keys from supported providers with AES-256-GCM encryption. You can add multiple keys per provider for non-random priority and failover.
                 </p>
                 <button
                   onClick={() => setShowAddCredModal(true)}
@@ -1037,6 +1037,7 @@ export default function AIControlCenterClient({ adminEmail }: AIControlCenterCli
             </div>
 
             <form onSubmit={handleAddCredential} className="space-y-4 text-xs">
+              <p className="rounded-lg border border-border/60 p-2 text-content-secondary">Use a key only from the selected official provider. New credentials are stored disabled. A live connection test or enabling a provider can consume its usage quota or incur charges; check your account's free tier or approved budget first. Never paste keys into public chat or customer-facing fields.</p>
               <div>
                 <label className="block text-muted-foreground mb-1 font-mono uppercase text-[10px]">
                   AI Provider

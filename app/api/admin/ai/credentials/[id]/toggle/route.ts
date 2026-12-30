@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { prisma } from '@/lib/prisma';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
+import { isTrustedBrowserOrigin } from '@/lib/business-request-origin';
+import { boundedDatasetJSON, DatasetInputError } from '@/lib/business-dataset-vault';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,11 +18,13 @@ export async function POST(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
+  if(!isTrustedBrowserOrigin(req))return NextResponse.json({error:'Same-site request required.'},{status:403});
   const { id } = await context.params;
-  const body = await req.json().catch(() => ({}));
-  const { enabled, cooldownSeconds } = body;
-
   try {
+    const data=await boundedDatasetJSON(req,4096);
+    if(!data||typeof data!=='object'||Array.isArray(data))return NextResponse.json({error:'Invalid update payload'},{status:400});
+    const {enabled,cooldownSeconds}=data as {enabled?:boolean;cooldownSeconds?:number};
+    if((enabled!==undefined&&typeof enabled!=='boolean')||(cooldownSeconds!==undefined&&(!Number.isInteger(cooldownSeconds)||cooldownSeconds<1||cooldownSeconds>86400))||(enabled!==undefined&&cooldownSeconds!==undefined))return NextResponse.json({error:'Choose one valid status or cooldown, max 86400 seconds.'},{status:400});
     if (typeof cooldownSeconds === 'number' && cooldownSeconds > 0) {
       await aiCredentialManager.setCooldown(id, cooldownSeconds);
       return NextResponse.json({ success: true, message: `Cooldown applied for ${cooldownSeconds}s` });
@@ -53,7 +57,8 @@ export async function POST(
 
     return NextResponse.json({ error: 'Invalid update payload' }, { status: 400 });
   } catch (error) {
-    console.error('Failed to update credential status:', error);
+    if(error instanceof DatasetInputError)return NextResponse.json({error:error.message},{status:error.status});
+    console.error('Failed to update credential status');
     return NextResponse.json({ error: 'Failed to update credential' }, { status: 500 });
   }
 }

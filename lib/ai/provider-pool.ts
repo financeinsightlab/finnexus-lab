@@ -1,6 +1,6 @@
-import {isAIProviderId,isSafeModelName,type AIProviderId} from './provider-catalog';
+import {AI_PROVIDER_IDS,isAIProviderId,isSafeModelName,type AIProviderId} from './provider-catalog';
 export interface AIProviderPoolEntry {provider:AIProviderId;model:string;requestsPerMinute:number;requestsPerDay:number}
-export const MAX_POOL_PROVIDERS=8;
+export const MAX_POOL_PROVIDERS=AI_PROVIDER_IDS.length;
 export function validateProviderPool(value:unknown):AIProviderPoolEntry[]|null {
  if(!Array.isArray(value)||value.length>MAX_POOL_PROVIDERS)return null;
  const seen=new Set<AIProviderId>();

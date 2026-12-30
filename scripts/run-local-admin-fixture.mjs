@@ -13,14 +13,16 @@ async function assertPortFree(port){
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
  await new Promise(resolve=>server.close(resolve));
 }
-await assertPortFree(5433);await assertPortFree(3423);
-const pg=new EmbeddedPostgres({databaseDir:directory,port:5433,user:'kunwar_ci',password:'fixture-only-password',authMethod:'password',persistent:true,initdbFlags:['--encoding=UTF8','--locale=C'],postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:e=>console.error('Fixture PostgreSQL:',String(e))});
+const fixtureDbPort=Number(process.env.KUNWAR_FIXTURE_DB_PORT||5433);
+if(!Number.isInteger(fixtureDbPort)||fixtureDbPort<5433||fixtureDbPort>5499)throw Error('Invalid isolated fixture port');
+await assertPortFree(fixtureDbPort);await assertPortFree(3423);
+const pg=new EmbeddedPostgres({databaseDir:directory,port:fixtureDbPort,user:'kunwar_ci',password:'fixture-only-password',authMethod:'password',persistent:true,initdbFlags:['--encoding=UTF8','--locale=C'],postgresFlags:['-h','127.0.0.1'],onLog:()=>{},onError:e=>console.error('Fixture PostgreSQL:',String(e))});
 let started=false,auditCode=1;
 try{
  await pg.initialise();await pg.start();started=true;await pg.createDatabase('kunwar_admin_ci');console.log('LOCAL_DISPOSABLE_POSTGRES_READY');
  const env={};
  for(const key of ['PATH','Path','HOME','SystemRoot','WINDIR','TEMP','TMP','USERPROFILE','APPDATA','LOCALAPPDATA','ComSpec','PATHEXT'])if(process.env[key])env[key]=process.env[key];
- Object.assign(env,{CI:'true',AUDIT_PLAYWRIGHT_DIR:baseDir,AUDIT_CHROME_EXECUTABLE:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',NEXT_TELEMETRY_DISABLED:'1'});
+ Object.assign(env,{CI:'true',KUNWAR_FIXTURE_DB_PORT:String(fixtureDbPort),AUDIT_PLAYWRIGHT_DIR:baseDir,AUDIT_CHROME_EXECUTABLE:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',NEXT_TELEMETRY_DISABLED:'1'});
  const child=spawn(process.execPath,['scripts/check-admin-journeys.mjs'],{env,stdio:'inherit',windowsHide:true});
  const code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve);});
  auditCode=typeof code==='number'?code:1;

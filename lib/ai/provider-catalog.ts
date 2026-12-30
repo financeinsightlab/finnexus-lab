@@ -1,6 +1,6 @@
 // Public, non-secret provider metadata shared by admin UI and server validation.
 // Only fixed, reviewed official endpoints are used by adapters.
-export const AI_PROVIDER_IDS = ['gemini','groq','openai','anthropic','deepseek','mistral','openrouter','cerebras'] as const;
+export const AI_PROVIDER_IDS = ['gemini','groq','openai','anthropic','deepseek','mistral','openrouter','cerebras','together','fireworks'] as const;
 export type AIProviderId = typeof AI_PROVIDER_IDS[number];
 export const AI_PROVIDER_CATALOG: Record<AIProviderId,{name:string;defaultModel:string;models:string[]}> = {
   gemini:{name:'Google Gemini',defaultModel:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.8-flash']},
@@ -11,6 +11,8 @@ export const AI_PROVIDER_CATALOG: Record<AIProviderId,{name:string;defaultModel:
   mistral:{name:'Mistral AI',defaultModel:'mistral-small-latest',models:['mistral-small-latest','mistral-large-latest']},
   openrouter:{name:'OpenRouter',defaultModel:'openrouter/free',models:['openrouter/free']},
   cerebras:{name:'Cerebras',defaultModel:'gpt-oss-120b',models:['gpt-oss-120b']},
+  together:{name:'Together AI (billing may apply)',defaultModel:'MiniMaxAI/MiniMax-M3.1-Flash',models:['MiniMaxAI/MiniMax-M3.1-Flash']},
+  fireworks:{name:'Fireworks AI (billing may apply)',defaultModel:'accounts/fireworks/models/glm-5p3-flash',models:['accounts/fireworks/models/glm-5p3-flash']},
 };
 export function isAIProviderId(value: unknown): value is AIProviderId {
   return typeof value === 'string' && AI_PROVIDER_IDS.includes(value as AIProviderId);

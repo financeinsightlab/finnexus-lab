@@ -5,6 +5,8 @@ import { getCurrentUser, isAdmin } from '@/lib/auth-guards';
 import { aiCredentialManager } from '@/lib/ai/credential-manager';
 import { prisma } from '@/lib/prisma';
 import { aiRouter } from '@/lib/ai/router';
+import { isTrustedBrowserOrigin } from '@/lib/business-request-origin';
+import { boundedDatasetJSON, DatasetInputError } from '@/lib/business-dataset-vault';
 import { isAIProviderId, isSafeModelName } from '@/lib/ai/provider-catalog';
 
 export const dynamic = 'force-dynamic';
@@ -18,13 +20,17 @@ export async function POST(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
+  if(!isTrustedBrowserOrigin(req))return NextResponse.json({error:'Same-site request required.'},{status:403});
   const { id } = await context.params;
   if (!id) {
     return NextResponse.json({ error: 'Missing credential ID' }, { status: 400 });
   }
 
   try {
-    const payload = await req.json().catch(() => ({}));
+    const value=await boundedDatasetJSON(req,4096);
+    if(!value||typeof value!=='object'||Array.isArray(value))return NextResponse.json({error:'Invalid verification payload'},{status:400});
+    const payload=value as {model?:string;activateForAsk?:boolean};
+    if(payload.activateForAsk!==undefined&&typeof payload.activateForAsk!=='boolean')return NextResponse.json({error:'Invalid activation value'},{status:400});
     const model = payload.model;
     const activateForAsk = payload.activateForAsk === true;
     if ((model !== undefined && !isSafeModelName(model)) || (activateForAsk && !isSafeModelName(model))) {
@@ -34,7 +40,7 @@ export async function POST(
     if (!record || !isAIProviderId(record.provider.provider)) return NextResponse.json({success:false,error:'Unsupported credential provider.',latencyMs:0},{status:404});
     const result = await aiCredentialManager.testCredential(id, model);
     let activated = false;
-    if (result.success && activateForAsk && record.provider.enabled) {
+    if (result.success && activateForAsk && record.provider.enabled && isSafeModelName(model)) {
       // This explicit admin action must not delete or replace any other credential.
       // The selected credential is tested first, then enabled for its selected model.
       const current = await aiRouter.getRoute('ask-kunwar');
@@ -71,7 +77,8 @@ export async function POST(
       headers: { 'Cache-Control': 'no-store, max-age=0' },
     });
   } catch (error) {
-    console.error('Credential test failed:', error);
+    if(error instanceof DatasetInputError)return NextResponse.json({success:false,error:error.message,latencyMs:0},{status:error.status});
+    console.error('Credential test failed');
     return NextResponse.json({
       success: false,
       latencyMs: 0,

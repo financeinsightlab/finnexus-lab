@@ -1,0 +1,18 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';import {NextRequest} from 'next/server';
+const m=vi.hoisted(()=>({user:vi.fn(),add:vi.fn(),del:vi.fn(),test:vi.fn(),cooldown:vi.fn(),audit:vi.fn(),find:vi.fn(),update:vi.fn()}));
+vi.mock('@/lib/auth-guards',()=>({getCurrentUser:m.user,isAdmin:(u:{role:string})=>u.role==='ADMIN'}));
+vi.mock('@/lib/ai/credential-manager',()=>({aiCredentialManager:{addCredential:m.add,deleteCredential:m.del,testCredential:m.test,setCooldown:m.cooldown}}));
+vi.mock('@/lib/prisma',()=>({prisma:{aIAdminAuditLog:{create:m.audit},aIProviderCredential:{findUnique:m.find,update:m.update}}}));
+vi.mock('@/lib/ai/router',()=>({aiRouter:{getRoute:vi.fn()}}));
+import {POST as create,DELETE as remove} from '../app/api/admin/ai/credentials/route';
+import {POST as verify} from '../app/api/admin/ai/credentials/[id]/test/route';
+import {POST as toggle} from '../app/api/admin/ai/credentials/[id]/toggle/route';
+const base='https://kunwaranalytics.in',params={params:Promise.resolve({id:'fixture-id'})};
+function req(path:string,body?:unknown,origin=base,method='POST',raw=false){return new NextRequest(base+path,{method,headers:{origin,'content-type':'application/json'},...(method==='DELETE'?{}:{body:raw?String(body):JSON.stringify(body)})});}
+describe('AI credential control mutation boundary',()=>{
+ beforeEach(()=>{vi.resetAllMocks();m.user.mockResolvedValue({role:'ADMIN',email:'fixture@example.invalid'});m.add.mockResolvedValue({id:'fixture',maskedKey:'mock..masked',label:'Fixture'});m.audit.mockResolvedValue({});});
+ afterEach(()=>vi.unstubAllGlobals());
+ it('rejects foreign browser origins before any secret store, deletion, provider test or toggle',async()=>{const foreign='https://example.invalid';expect((await create(req('/api/admin/ai/credentials',{providerId:'gemini',label:'Fixture',apiKey:'mock-key'},foreign))).status).toBe(403);expect((await remove(req('/api/admin/ai/credentials?id=fixture',undefined,foreign,'DELETE'))).status).toBe(403);expect((await verify(req('/api/admin/ai/credentials/fixture/test',{},foreign),params)).status).toBe(403);expect((await toggle(req('/api/admin/ai/credentials/fixture/toggle',{enabled:true},foreign),params)).status).toBe(403);for(const call of [m.add,m.del,m.test,m.update,m.audit])expect(call).not.toHaveBeenCalled();});
+ it('bounds malformed or oversized credentials before persistence and rejects invalid mutation payloads',async()=>{expect((await create(req('/api/admin/ai/credentials',{apiKey:'x'.repeat(20000)}))).status).toBe(413);expect((await create(req('/api/admin/ai/credentials','{broken',base,'POST',true))).status).toBe(400);expect((await verify(req('/api/admin/ai/credentials/fixture/test',[],base),params)).status).toBe(400);expect((await toggle(req('/api/admin/ai/credentials/fixture/toggle',{cooldownSeconds:1000000},base),params)).status).toBe(400);expect(m.add).not.toHaveBeenCalled();expect(m.test).not.toHaveBeenCalled();expect(m.cooldown).not.toHaveBeenCalled();});
+ it('same-origin authorized synthetic create exposes only masked metadata',async()=>{const key='synthetic-key-only';const r=await create(req('/api/admin/ai/credentials',{providerId:'gemini',label:'Fixture',apiKey:key}));expect(r.status).toBe(200);expect(JSON.stringify(await r.json())).not.toContain(key);expect(m.add).toHaveBeenCalledOnce();expect(JSON.stringify(m.audit.mock.calls)).not.toContain(key);});
+});
