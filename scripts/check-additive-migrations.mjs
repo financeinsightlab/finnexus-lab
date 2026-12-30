@@ -9,7 +9,7 @@ import net from 'node:net';
 import assert from 'node:assert/strict';
 const baseDir=process.env.KUNWAR_LOCAL_AUDIT_DIR,baseCommit=process.env.KUNWAR_BASE_COMMIT;
 assert.ok(baseDir&&existsSync(baseDir)&&baseCommit&&/^[a-f0-9]{7,40}$/.test(baseCommit),'Require explicit existing audit dir and known base commit');
-const port=5434,db='postgresql://kunwar_migration:fixture-only-password@127.0.0.1:'+port+'/kunwar_migration_ci?sslmode=disable';
+const port=Number(process.env.KUNWAR_MIGRATION_FIXTURE_PORT||5434);assert.ok(Number.isInteger(port)&&port>=5433&&port<=5499,'Invalid isolated migration fixture port');const db='postgresql://kunwar_migration:fixture-only-password@127.0.0.1:'+port+'/kunwar_migration_ci?sslmode=disable';
 const listening=net.createServer();await new Promise((resolve,reject)=>{listening.once('error',reject);listening.listen(port,'127.0.0.1',resolve);});await new Promise(resolve=>listening.close(resolve));
 const directory=join(baseDir,'migration-fixture-'+randomUUID()),baseSchema=join(baseDir,'base-schema-'+randomUUID()+'.prisma');
 const schema=execFileSync('git',['show',baseCommit+':prisma/schema.prisma'],{encoding:'utf8'});writeFileSync(baseSchema,schema);
