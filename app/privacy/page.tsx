@@ -4,7 +4,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Information | Kunwar Analytics',
+  title: { absolute: 'Privacy Information | Kunwar Analytics' },
   description: 'What information Kunwar Analytics uses for accounts, public profiles, community features, learning progress, contact requests, payments, private business datasets, read-only Google Sheets imports, and optional AI inference.',
   alternates: { canonical: '/privacy' },
 };

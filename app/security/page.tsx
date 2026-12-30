@@ -3,7 +3,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Security Information | Kunwar Analytics',
+  title: { absolute: 'Security Information | Kunwar Analytics' },
   description: 'Security and access-control information for Kunwar Analytics. No certification or independent audit is claimed.',
   alternates: { canonical: '/security' },
 };

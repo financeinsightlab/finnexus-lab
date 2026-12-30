@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!term || !term.seoVisible) return { title: 'Finance term not found | Kunwar Analytics', robots: { index: false, follow: true } };
   const description = term.simpleMeaning.replace(/\s+/g, ' ').slice(0, 158);
   return {
-    title: `${term.term}: Meaning, Example & Interview Answer | Kunwar Analytics`,
+    title: { absolute: `${term.term}: Meaning, Example & Interview Answer | Kunwar Analytics` },
     description,
     ...(term.seoVisible ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical: `${FINANCE_TERMS_BASE}/${term.slug}` },

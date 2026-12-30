@@ -103,6 +103,7 @@ try {
   const titleOwners = new Map();
   const descriptionOwners = new Map();
   const duplicateMeta = [];
+  const repeatedBrand = [];
   for (const path of paths) {
     assert.ok(path.startsWith('/') && !/^\/(?:\/|api(?:\/|$)|admin(?:\/|$)|auth(?:\/|$)|account(?:\/|$)|dashboard(?:\/|$))/.test(path), 'Non-public sitemap path ' + path);
     const local = new URL(path, base);
@@ -118,6 +119,7 @@ try {
     const jsonLd=[...html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
     const malformed=jsonLd.some(match=>{try{JSON.parse(match[1]);return false}catch{return true}});
     if(!title||!description||!h1||/\bnoindex\b/i.test(robots)||malformed)seoProblems.push({path,title:!!title,description:!!description,h1,indexable:!robots.includes('noindex'),validJsonLd:!malformed});
+    if(title&&/\|\s*Kunwar Analytics\s*\|\s*Kunwar Analytics\s*$/i.test(title))repeatedBrand.push(path);
     if(title){if(titleOwners.has(title))duplicateMeta.push({type:'title',path,other:titleOwners.get(title)});else titleOwners.set(title,path);}
     if(description){if(descriptionOwners.has(description))duplicateMeta.push({type:'description',path,other:descriptionOwners.get(description)});else descriptionOwners.set(description,path);}
     if (response.status !== 200 || html.includes('id="__next_error__"') ||
@@ -129,9 +131,11 @@ try {
   console.log('Public sitemap paths checked:', paths.length, 'problems:', problems.length);
   console.log('SEO metadata/H1/indexability issues:',seoProblems.length,JSON.stringify(seoProblems.slice(0,100)));
   console.log('SEO duplicate titles/descriptions:',duplicateMeta.length,JSON.stringify(duplicateMeta.slice(0,100)));
+  console.log('SEO repeated brand suffix:',repeatedBrand.length,JSON.stringify(repeatedBrand.slice(0,150)));
   // Every public sitemap page must pass the technical SEO gate.
   assert.deepEqual(seoProblems, [], 'All sitemap pages must have title, description, H1, indexability and valid structured data');
   assert.deepEqual(duplicateMeta, [], 'Sitemap page titles and descriptions must be unique');
+  assert.deepEqual(repeatedBrand, [], 'Brand suffix must not duplicate the root metadata template');
   assert.deepEqual(problems.slice(0, 10), [], 'Invalid sitemap pages or canonicals ' + JSON.stringify(problems.slice(0, 10)));
 } finally {
   if(server.exitCode===null){if(process.platform==='win32'){try{execFileSync('taskkill.exe',['/PID',String(server.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{server.kill();}}else server.kill();}

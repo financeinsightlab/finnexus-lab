@@ -15,7 +15,7 @@ import {
 } from '@/lib/finance-terms';
 
 export const metadata: Metadata = {
-  title: 'Finance Terms in Simple Words | Kunwar Analytics',
+  title: { absolute: 'Finance Terms in Simple Words | Kunwar Analytics' },
   description: 'Search finance and business terms with plain-language meanings, simple examples, interview-ready explanations and formulas.',
   alternates: { canonical: FINANCE_TERMS_BASE },
   openGraph: {

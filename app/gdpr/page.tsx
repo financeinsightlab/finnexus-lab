@@ -3,7 +3,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Rights | Kunwar Analytics',
+  title: { absolute: 'Privacy Rights | Kunwar Analytics' },
   description: 'How to contact Kunwar Analytics about access, correction, or deletion requests where applicable under privacy law.',
   alternates: { canonical: '/gdpr' },
 };

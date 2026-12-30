@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
     if (dbPost && dbPost.published && dbPost.type === 'CASE_STUDY') {
       return {
-        title: `${dbPost.title} | Case Studies | Kunwar Analytics`,
+        title: { absolute: `${dbPost.title} | Case Studies | Kunwar Analytics` },
         description: dbPost.excerpt || 'Corporate strategy and financial transformation case study.',
         alternates: { canonical: `https://kunwaranalytics.in/case-studies/${slug}` },
         openGraph: {
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${study.title} | Case Studies | Kunwar Analytics`,
+    title: { absolute: `${study.title} | Case Studies | Kunwar Analytics` },
     description: study.outcome || 'Strategic transformation, operations, and financial analysis case study.',
     alternates: { canonical: `https://kunwaranalytics.in/case-studies/${slug}` },
     openGraph: {

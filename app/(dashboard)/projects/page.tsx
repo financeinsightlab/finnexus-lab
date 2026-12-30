@@ -4,7 +4,7 @@ import ProjectsClient from './ProjectsClient';
 import ResearchSubNav from '@/components/hub-navigation/ResearchSubNav';
 
 export const metadata: Metadata = {
-    title: 'Projects | Kunwar Analytics',
+    title: { absolute: 'Projects | Kunwar Analytics' },
     description:
         'A portfolio of analytics, financial modelling, market research and automation projects — problem, approach and measured outcomes.',
     alternates: { canonical: 'https://kunwaranalytics.in/projects' },

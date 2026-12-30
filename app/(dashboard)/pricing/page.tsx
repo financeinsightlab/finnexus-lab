@@ -5,7 +5,7 @@ import PricingClient from '@/components/pricing/PricingClient';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
 
 export const metadata: Metadata = {
-  title: 'Business reporting prices & plans | Kunwar Analytics',
+  title: { absolute: 'Business reporting prices & plans | Kunwar Analytics' },
   description:
     'Try business report demos free, upgrade to official CSV and printable exports from ₹999/month, or request a separately scoped reviewed report.',
   alternates: { canonical: '/pricing' },

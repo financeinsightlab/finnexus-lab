@@ -4,7 +4,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms of Use | Kunwar Analytics',
+  title: { absolute: 'Terms of Use | Kunwar Analytics' },
   description: 'Current product terms and limitations for Kunwar Analytics accounts, public content, community features, and manually reviewed UPI access.',
   alternates: { canonical: '/terms' },
 };

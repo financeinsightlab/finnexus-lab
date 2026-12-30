@@ -4,7 +4,7 @@ import Link from 'next/link';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
 
 export const metadata: Metadata = {
-  title: 'Team & Enterprise Enquiries | Kunwar Analytics',
+  title: { absolute: 'Team & Enterprise Enquiries | Kunwar Analytics' },
   description: 'Ask about organization-level access and current availability. Team and enterprise features, pricing, and service commitments are not offered through self-service checkout.',
   alternates: { canonical: 'https://kunwaranalytics.in/enterprise' },
 };

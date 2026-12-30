@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const description = `${certificate.summary} Certificate pathway catalogue entry only; this page is not an issued credential or completion record.`;
     return {
-        title: `${certificate.title} Pathway | Kunwar Analytics`,
+        title: { absolute: `${certificate.title} Pathway | Kunwar Analytics` },
         description,
         alternates: { canonical: `https://kunwaranalytics.in/certificates/${certificate.slug}` },
         openGraph: {

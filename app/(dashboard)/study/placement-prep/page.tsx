@@ -7,7 +7,7 @@ import PromotionSlot from '@/components/promotions/PromotionSlot'
 import LearnSubNav from '@/components/hub-navigation/LearnSubNav'
 
 export const metadata: Metadata = {
-  title: 'Placement Preparation Tracker | Study Material | Kunwar Analytics',
+  title: { absolute: 'Placement Preparation Tracker | Study Material | Kunwar Analytics' },
   description:
     'A free 60-day placement preparation plan for Finance (Major) + Business Analytics (Minor) students targeting 15 LPA+ roles. Daily tracker, learning material with Q&A, formulas, concepts, and a portfolio lab with project ideas for equity research, credit risk, and BFSI analytics.',
   alternates: { canonical: 'https://kunwaranalytics.in/study/placement-prep' },

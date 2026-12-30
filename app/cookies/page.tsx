@@ -3,7 +3,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Cookie and Browser Storage Information | Kunwar Analytics',
+  title: { absolute: 'Cookie and Browser Storage Information | Kunwar Analytics' },
   description: 'Information about authentication cookies, locale preferences, and browser storage used by Kunwar Analytics.',
   alternates: { canonical: '/cookies' },
 };

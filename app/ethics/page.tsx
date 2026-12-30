@@ -3,7 +3,7 @@ import { ContentPage } from '@/components/content/ContentLayout';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Editorial and Research Ethics | Kunwar Analytics',
+  title: { absolute: 'Editorial and Research Ethics | Kunwar Analytics' },
   description: 'Editorial principles and limitations for Kunwar Analytics research, predictions, and optional AI-assisted answers.',
   alternates: { canonical: '/ethics' },
 };

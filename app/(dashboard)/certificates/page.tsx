@@ -5,7 +5,7 @@ import CertificatesClient from './CertificatesClient';
 import LearnSubNav from '@/components/hub-navigation/LearnSubNav';
 
 export const metadata: Metadata = {
-    title: 'Certificate Pathways | Kunwar Analytics',
+    title: { absolute: 'Certificate Pathways | Kunwar Analytics' },
     description:
         'Explore finance, analytics and strategy pathway listings. These catalogue entries are not earned credentials. Eligible course completions are recorded privately after lesson criteria and a passing final test; no public or cryptographic verification is provided.',
     alternates: { canonical: 'https://kunwaranalytics.in/certificates' },

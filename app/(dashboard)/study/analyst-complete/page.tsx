@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, Layers3, Sparkles, Trophy } from 'lucide-react';
 import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'Analyst Complete Course | Kunwar Analytics',
+  title: { absolute: 'Analyst Complete Course | Kunwar Analytics' },
   description: 'The standalone Analyst Complete program: explore the interactive 15-level curriculum or study each level as an independent course with separate progress, final test, and certificate.',
   alternates: { canonical: 'https://kunwaranalytics.in/study/analyst-complete' },
 };

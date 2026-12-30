@@ -8,7 +8,7 @@ import ContentFaq from '@/components/content/ContentFaq';
 import CompanySubNav from '@/components/hub-navigation/CompanySubNav';
 
 export const metadata: Metadata = {
-  title: 'Contact | Kunwar Analytics',
+  title: { absolute: 'Contact | Kunwar Analytics' },
   description:
     'Submit a research, modelling, analytics, or organization enquiry. Availability, response timing, scope, and terms are not guaranteed.',
   alternates: { canonical: 'https://kunwaranalytics.in/contact' },

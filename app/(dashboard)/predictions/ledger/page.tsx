@@ -16,7 +16,7 @@ import { logger } from '@/lib/logger';
 import { captureError } from '@/lib/observability';
 
 export const metadata: Metadata = {
-    title: 'Public Prediction Ledger | Kunwar Analytics',
+    title: { absolute: 'Public Prediction Ledger | Kunwar Analytics' },
     description:
         'A timestamped, verifiable public track record of financial forecasts made by Kunwar Analytics analysts. Weighted accuracy, hit rate, and win streaks published openly.',
     alternates: { canonical: '/predictions/ledger' },
