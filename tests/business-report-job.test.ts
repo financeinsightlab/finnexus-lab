@@ -23,4 +23,9 @@ describe('opt-in private report scheduler',()=>{
  it('marks any recorded worker error as partial',async()=>{
   expect(await runBusinessReportJob({enabled:'true',secret:'fixture',fetchImpl:async()=>json({enabled:true,checked:2,created:1,skipped:0,errors:1})})).toEqual({state:'partial',checked:2,created:1,skipped:0,errors:1});
  });
+ it('reports email provider errors without exposing untrusted response fields',async()=>{
+  const result=await runBusinessReportJob({enabled:'true',secret:'fixture',fetchImpl:async()=>json({enabled:true,checked:1,created:1,skipped:0,errors:0,notices:{enabled:true,accepted:0,skipped:0,errors:1,recipient:'private@example.test'}})});
+  expect(result.state).toBe('partial');
+  expect(JSON.stringify(result)).not.toContain('private@example.test');
+ });
 });

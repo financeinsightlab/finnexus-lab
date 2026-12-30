@@ -11,6 +11,11 @@ export async function runBusinessReportJob({enabled,secret,fetchImpl=fetch}){
  const keys=['checked','created','skipped','errors'];
  if(keys.some(k=>!Number.isInteger(body[k])||body[k]<0||body[k]>3)||body.checked!==body.created+body.skipped+body.errors)throw Error('Unexpected report worker counters.');
  const {checked,created,skipped,errors}=body;
+ const notices=body.notices;
+ if(notices!==undefined){
+  if(typeof notices?.enabled!=='boolean'||['accepted','skipped','errors'].some(k=>!Number.isInteger(notices[k])||notices[k]<0||notices[k]>3)||notices.accepted+notices.skipped+notices.errors>3)throw Error('Unexpected email notice counters.');
+  return {state:errors||notices.errors?'partial':'complete',checked,created,skipped,errors,notices:{enabled:notices.enabled,accepted:notices.accepted,skipped:notices.skipped,errors:notices.errors}};
+ }
  return {state:errors?'partial':'complete',checked,created,skipped,errors};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
