@@ -1632,6 +1632,7 @@ model BusinessReportSnapshot {
   reports Json
   notes BusinessReportNote[]
   scheduleAlert BusinessReportScheduleAlert?
+  notification BusinessReportNotice?
   review BusinessReportReview?
   reviewEvents BusinessReportReviewEvent[]
   createdAt DateTime @default(now())
@@ -1749,6 +1750,9 @@ model BusinessReportSchedule {
  lastStatus String?
  alertRule Json?
  alertEvents BusinessReportScheduleAlert[]
+ emailRecipient String?
+ emailConsentVersion String?
+ notifications BusinessReportNotice[]
  createdAt DateTime @default(now())
  @@index([enabled, nextRunAt])
  @@index([orgId, createdAt])
@@ -1795,4 +1799,19 @@ model BusinessReportReviewEvent {
  reason String?
  createdAt DateTime @default(now())
  @@unique([snapshotId,revision])
+}
+
+model BusinessReportNotice {
+ id String @id @default(cuid())
+ scheduleId String
+ schedule BusinessReportSchedule @relation(fields:[scheduleId],references:[id],onDelete:Cascade)
+ snapshotId String @unique
+ snapshot BusinessReportSnapshot @relation(fields:[snapshotId],references:[id],onDelete:Cascade)
+ recipient String
+ status String @default("PENDING")
+ attempts Int @default(0)
+ claimedAt DateTime?
+ acceptedAt DateTime?
+ createdAt DateTime @default(now())
+ @@index([status, createdAt])
 }

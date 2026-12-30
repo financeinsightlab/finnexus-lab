@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "feature/xero-read-only-pilot": false,
       "feature/shopify-read-only-pilot": false,
-      "feature/connector-integration-release": false
+      "feature/connector-integration-release": false,
+      "feature/recurring-report-expansion": false
     }
   }
 }

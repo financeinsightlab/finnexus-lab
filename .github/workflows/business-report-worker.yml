@@ -1,0 +1,22 @@
+name: Private recurring reports
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,12 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: private-business-report-worker
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main' && vars.BUSINESS_REPORT_SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bounded private report worker
+        env:
+          BUSINESS_REPORT_SCHEDULER_ENABLED: ${{ vars.BUSINESS_REPORT_SCHEDULER_ENABLED }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: node scripts/run-business-report-job.mjs

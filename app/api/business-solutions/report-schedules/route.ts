@@ -8,8 +8,9 @@ import {datasetId,datasetRole} from '@/lib/business-dataset-policy';
 import {firstRunUTC,scheduleRequest,REPORT_SCHEDULE_LIMIT,nextScheduleRun,type ScheduleCadence} from '@/lib/business-report-schedule';
 import {runDueBusinessReports} from '@/lib/business-report-schedule-worker';
 import {validatedAlertRule} from '@/lib/business-report-alert';
+import {verifiedReportRecipient} from '@/lib/business-report-notice';
 export const dynamic='force-dynamic';export const runtime='nodejs';
-const select={id:true,seriesId:true,label:true,sourceSchema:true,cadence:true,nextRunAt:true,enabled:true,lastRunAt:true,lastStatus:true,lastDatasetId:true,alertRule:true,alertEvents:{select:{metric:true,unit:true,operator:true,threshold:true,actual:true,status:true,createdAt:true},orderBy:{createdAt:'desc'},take:10}} as const;
+const select={id:true,seriesId:true,label:true,sourceSchema:true,cadence:true,nextRunAt:true,enabled:true,lastRunAt:true,lastStatus:true,lastDatasetId:true,emailConsentVersion:true,alertRule:true,alertEvents:{select:{metric:true,unit:true,operator:true,threshold:true,actual:true,status:true,createdAt:true},orderBy:{createdAt:'desc'},take:10}} as const;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 async function canManage(tx:Prisma.TransactionClient,userId:string,orgId:string){return datasetRole((await tx.membership.findUnique({where:{userId_orgId:{userId,orgId}},select:{role:true}}))?.role,true);}
 export async function GET(req:Request){
@@ -37,11 +38,18 @@ export async function POST(req:Request){
     if(await tx.businessReportSchedule.count({where:{orgId:input.orgId}})>=REPORT_SCHEDULE_LIMIT)return {kind:'full'} as const;
     const first=firstRunUTC(input.firstDate);
     if(input.cadence==='monthly'&&first.getUTCDate()>28)return {kind:'date'} as const;
-    const row=await tx.businessReportSchedule.create({data:{orgId:input.orgId,ownerId:userId,seriesId:input.seriesId,label:input.label,sourceSchema:input.sourceSchema,cadence:input.cadence,consentVersion:input.consent,nextRunAt:first,...(input.alertRule?{alertRule:input.alertRule}:{})},select});
+    const emailRecipient=input.emailNoticeConsent?verifiedReportRecipient(await tx.user.findUnique({where:{id:userId},select:{email:true,emailVerified:true}})):null;
+    if(input.emailNoticeConsent&&!emailRecipient)return {kind:'email'} as const;
+    const row=await tx.businessReportSchedule.create({data:{orgId:input.orgId,ownerId:userId,seriesId:input.seriesId,label:input.label,sourceSchema:input.sourceSchema,cadence:input.cadence,consentVersion:input.consent,nextRunAt:first,...(emailRecipient?{emailRecipient,emailConsentVersion:input.emailNoticeConsent}:{}),...(input.alertRule?{alertRule:input.alertRule}:{})},select});
     return {kind:'saved',row} as const;
    }
    const prior=await tx.businessReportSchedule.findFirst({where:{id:input.id,orgId:input.orgId}});
    if(!prior)return {kind:'missing'} as const;
+   if(input.action==='disableEmail'){
+    const row=await tx.businessReportSchedule.update({where:{id:prior.id},data:{emailRecipient:null,emailConsentVersion:null},select});
+    await tx.businessReportNotice.updateMany({where:{scheduleId:prior.id,status:'PENDING'},data:{status:'CANCELLED'}});
+    return {kind:'saved',row} as const;
+   }
    const enabled=input.action==='resume';const now=new Date();
    const row=await tx.businessReportSchedule.update({where:{id:prior.id},data:{enabled,...(enabled&&prior.nextRunAt<=now?{nextRunAt:nextScheduleRun(prior.nextRunAt,prior.cadence as ScheduleCadence,now)}:{})},select});
    return {kind:'saved',row} as const;
@@ -49,6 +57,7 @@ export async function POST(req:Request){
   if(result.kind==='denied')return json({error:'Workspace owner or admin required.'},403);
   if(result.kind==='source')return json({error:'Choose an active saved CSV version with both coverage dates.'},400);
   if(result.kind==='alert')return json({error:'Choose a supported metric and valid threshold for this report.'},400);
+  if(result.kind==='email')return json({error:'Email notices require your currently verified account email.'},400);
   if(result.kind==='date')return json({error:'Monthly schedules must start on day 1-28.'},400);
   if(result.kind==='full')return json({error:'Company schedule limit reached. Existing records are preserved.'},409);
   if(result.kind==='missing')return json({error:'Schedule not found.'},404);

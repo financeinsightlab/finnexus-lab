@@ -5,6 +5,7 @@ import {datasetKey,decryptDataset} from '@/lib/business-dataset-vault';
 import {nextScheduleRun,scheduledSnapshot,SCHEDULE_SCHEMA_IDS,REPORT_SCHEDULE_CONSENT,type ScheduleCadence} from '@/lib/business-report-schedule';
 import type {DatasetSchema} from '@/lib/business-data-workbench';
 import {evaluateReportAlert} from '@/lib/business-report-alert';
+import {REPORT_EMAIL_CONSENT} from '@/lib/business-report-notice';
 export async function runDueBusinessReports({orgId,actorId,now=new Date()}:{orgId?:string;actorId?:string;now?:Date}={}){
  if(actorId&&!orgId)throw Error('Manual execution requires a company workspace.');
  const due=await prisma.businessReportSchedule.findMany({where:{enabled:true,nextRunAt:{lte:now},...(orgId?{orgId}:{})},select:{id:true},orderBy:{nextRunAt:'asc'},take:3});
@@ -40,6 +41,9 @@ export async function runDueBusinessReports({orgId,actorId,now=new Date()}:{orgI
     const snapshot=await tx.businessReportSnapshot.create({data:{ownerId:schedule.ownerId,orgId:schedule.orgId,label:report.label,periodStart:report.periodStart,snapshotDate:report.snapshotDate,reports:report.reports}});
     const alert=schedule.alertRule?evaluateReportAlert(schedule.sourceSchema,schedule.alertRule,report.reports):null;
     if(alert){await tx.businessReportScheduleAlert.create({data:{scheduleId:schedule.id,snapshotId:snapshot.id,metric:alert.metric,unit:alert.unit,operator:alert.operator,threshold:alert.threshold,actual:alert.actual,status:alert.status}});}
+    if(process.env.BUSINESS_REPORT_EMAIL_ENABLED==='true'&&schedule.emailConsentVersion===REPORT_EMAIL_CONSENT&&schedule.emailRecipient){
+     await tx.businessReportNotice.create({data:{scheduleId:schedule.id,snapshotId:snapshot.id,recipient:schedule.emailRecipient}});
+    }
     await finish('SUMMARY_SAVED',source.id);return 'created' as const;
    },{isolationLevel:'Serializable',timeout:12000});
    if(outcome==='created')created++;else if(outcome==='errors')errors++;else skipped++;

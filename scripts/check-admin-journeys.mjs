@@ -25,7 +25,7 @@ const env = {
   PATH:process.env.PATH, HOME:process.env.HOME, NODE_ENV:'development', NEXT_TELEMETRY_DISABLED:'1',
   DATABASE_URL:db,DIRECT_URL:db,AUTH_URL:base,AUTH_TRUST_HOST:'true',
   AUTH_SECRET:randomBytes(32).toString('hex'), AI_ENCRYPTION_MASTER_KEY:randomBytes(32).toString('hex'), BUSINESS_DATASET_ENCRYPTION_KEY:randomBytes(32).toString('base64'),
-  GOOGLE_CLIENT_ID:'ci-only-unused', GOOGLE_CLIENT_SECRET:'ci-only-unused',
+  GOOGLE_CLIENT_ID:'ci-only-unused', GOOGLE_CLIENT_SECRET:'ci-only-unused', BUSINESS_REPORT_EMAIL_ENABLED:'true',
 };
 const root=process.env.AUDIT_PLAYWRIGHT_DIR;
 const require=createRequire(root?join(root,'package.json'):import.meta.url);
@@ -598,6 +598,34 @@ try {
   assert.equal((await unchangedMarketplace.json()).created,0);
   assert.equal(await prisma.businessReportSnapshot.count({where:{orgId:org.id,label:'Fixture recurring marketplace'}}),1);
   result.checks.push('Recurring marketplace CSV report and KPI alert through authenticated browser, aggregate-only persistence and duplicate-source suppression');console.log('RECURRING_MARKETPLACE_REPORT_FIXTURE_OK');
+  // Email opt-in is bound to the current verified account and never emails financial figures.
+  const emailScheduleInput={action:'create',orgId:org.id,seriesId:commerceEntry.seriesId,label:'Fixture email notice',sourceSchema:'commerce_lines',cadence:'daily',firstDate:'2026-12-29',consent:'saved-source-report-schedule-v1',emailNoticeConsent:'private-report-ready-email-v1'};
+  await prisma.user.update({where:{id:admin.id},data:{emailVerified:null}});
+  assert.equal((await fresh.request.post(scheduleAPI,{headers:originHeaders,data:emailScheduleInput})).status(),400,'Unverified account cannot enable email');
+  await prisma.user.update({where:{id:admin.id},data:{emailVerified:new Date()}});
+  await schedulePanel.getByLabel('Saved CSV series').selectOption(commerceEntry.seriesId);
+  await schedulePanel.getByLabel('Report calculation').selectOption('commerce_lines');
+  await schedulePanel.getByLabel('Schedule label').fill('Fixture email notice');
+  await schedulePanel.getByLabel('First due date (UTC)').fill('2026-12-29');
+  await schedulePanel.getByLabel('Alert metric').selectOption('');
+  await schedulePanel.getByRole('checkbox',{name:/Optional: send a generic report-ready notice/}).check();
+  await schedulePanel.getByRole('checkbox',{name:/I authorize creating aggregate report/}).check();
+  await schedulePanel.getByRole('button',{name:'Save recurring schedule'}).click();
+  await schedulePanel.getByText('Fixture email notice',{exact:true}).waitFor();
+  await schedulePanel.getByRole('button',{name:'Run due reports now'}).click();
+  await schedulePanel.getByText(/saved 1 new summaries/).waitFor();
+  const emailSchedule=await prisma.businessReportSchedule.findFirst({where:{orgId:org.id,label:'Fixture email notice'}});
+  assert.equal(emailSchedule.emailRecipient,adminEmail);
+  const notice=await prisma.businessReportNotice.findFirst({where:{scheduleId:emailSchedule.id}});
+  assert.equal(notice.recipient,adminEmail);assert.equal(notice.status,'PENDING');assert.equal(notice.attempts,0);assert.equal(notice.acceptedAt,null);
+  const schedulesResponse=await fresh.request.get(scheduleAPI+'?org='+org.id);
+  assert.ok(!JSON.stringify(await schedulesResponse.json()).includes(adminEmail),'Recipient address must not be serialized to schedule list');
+  await schedulePanel.getByRole('button',{name:'Turn off email notices'}).click();
+  await schedulePanel.getByRole('button',{name:'Turn off email notices'}).waitFor({state:'hidden'});
+  assert.equal((await prisma.businessReportNotice.findUnique({where:{id:notice.id}})).status,'CANCELLED');
+  assert.equal((await prisma.businessReportSchedule.findUnique({where:{id:emailSchedule.id}})).emailConsentVersion,null);
+  result.checks.push('Verified account email opt-in, generic private outbox, no delivery credentials, recipient not serialized, explicit opt-out cancels pending notice');console.log('PRIVATE_REPORT_EMAIL_OUTBOX_FIXTURE_OK');
+
   await fresh.close();
   result.checks.push('Private dataset actual UI save/version, fresh-device restore, period comparison, role/tenant isolation, encrypted bytes, archive/restore and true deletion');console.log('PRIVATE_DATASET_WORKSPACE_FIXTURE_OK');
   }
