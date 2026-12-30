@@ -15,5 +15,19 @@ export function collectionPromiseReview(invoicesCSV:string,promisesCSV:string,as
  const status=p?.status==='OPEN'&&p.amount>open?'Open promise exceeds open balance':p?.status==='OPEN'&&p.date<asOf?'Past promised date; verify collection':p?.status==='OPEN'?'Open promise due on supplied date':open>0?'Open invoice without active promise':'No open invoice';
  if(status==='Open promise exceeds open balance')conflict++;else if(p?.status==='OPEN'){validOpenPromises+=p.amount;if(p.date<asOf)pastOpen++;}else if(open>0)unpromised++;
  return[{id:x.id,customer:x.customer,due:x.due,open,promiseDate:p?.date??null,promiseAmount:p?.amount??null,promiseStatus:p?.status??'Not supplied',status}];});
- return {rows,openTotal,validOpenPromises,pastOpen,unpromised,conflict};
+ const timeline={past:0,next7:0,next30:0,later:0,uncovered:0,overdueUncovered:0};
+ const customers=new Map<string,{customer:string;open:number;overdue:number;consistentPromise:number;pastPromise:number;uncovered:number;overdueUncovered:number;conflicts:number}>();
+ const queue=rows.filter(x=>x.open>0||x.status==='Open promise exceeds open balance').map(x=>{
+  const conflict=x.status==='Open promise exceeds open balance',valid=x.promiseStatus==='OPEN'&&!conflict&&x.promiseAmount!==null;
+  const covered=valid?x.promiseAmount!:0,uncovered=x.open-covered,overdue=x.due<asOf;
+  const days=valid?Math.round((Date.parse(x.promiseDate!)-Date.parse(asOf))/86400000):null;
+  const bucket=days===null?'No consistent active promise':days<0?'Past promised date':days<=7?'Today through 7 days':days<=30?'8 through 30 days':'Beyond 30 days';
+  if(days!==null){if(days<0)timeline.past+=covered;else if(days<=7)timeline.next7+=covered;else if(days<=30)timeline.next30+=covered;else timeline.later+=covered;}
+  timeline.uncovered+=uncovered;if(overdue)timeline.overdueUncovered+=uncovered;
+  const customer=customers.get(x.customer)??{customer:x.customer,open:0,overdue:0,consistentPromise:0,pastPromise:0,uncovered:0,overdueUncovered:0,conflicts:0};
+  customer.open+=x.open;customer.overdue+=overdue?x.open:0;customer.consistentPromise+=covered;customer.pastPromise+=days!==null&&days<0?covered:0;customer.uncovered+=uncovered;customer.overdueUncovered+=overdue?uncovered:0;customer.conflicts+=Number(conflict);customers.set(x.customer,customer);
+  const priority=conflict?0:days!==null&&days<0?1:overdue&&uncovered>0?2:days!==null&&days<=7?3:4;
+  return {...x,covered,uncovered,overdue,bucket,priority,review:['Reconcile conflict','Verify past promise','Review uncovered overdue balance','Review upcoming promise','Monitor'][priority]};
+ }).sort((a,b)=>a.priority-b.priority||b.uncovered-a.uncovered||a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+ return {rows,openTotal,validOpenPromises,pastOpen,unpromised,conflict,timeline,queue,customers:[...customers.values()].sort((a,b)=>b.overdueUncovered-a.overdueUncovered||b.open-a.open||a.customer.localeCompare(b.customer))};
 }
