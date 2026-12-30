@@ -1,4 +1,10 @@
 {
   "crons": [],
-  "git": { "deploymentEnabled": { "feature/xero-read-only-pilot": false } }
+  "git": {
+    "deploymentEnabled": {
+      "feature/xero-read-only-pilot": false,
+      "feature/shopify-read-only-pilot": false,
+      "feature/connector-integration-release": false
+    }
+  }
 }

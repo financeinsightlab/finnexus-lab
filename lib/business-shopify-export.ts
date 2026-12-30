@@ -46,3 +46,17 @@ export function summarizeShopifyOrders(csv:string){
  for(const r of records){const g=groups.get(r.currency)??{currency:r.currency,orders:0,total:0,knownRefund:0,missingRefund:0,cancelled:0,quantity:0};g.orders++;g.total+=r.total;if(r.refund===null)g.missingRefund++;else g.knownRefund+=r.refund;if(r.cancelled)g.cancelled++;g.quantity+=r.quantity;if(![g.total,g.knownRefund,g.quantity].every(Number.isSafeInteger))throw new InputError('Source totals exceed safe precision.');groups.set(r.currency,g);}
  return {records,groups:[...groups.values()].sort((a,b)=>a.currency.localeCompare(b.currency)),missingRefund:records.filter(x=>x.refund===null).length};
 }
+
+export const SHOPIFY_CATALOG_COLUMNS=['shopify_product_ref','shopify_product_title','shopify_product_status','shopify_product_updated_date'] as const;
+export function summarizeShopifyCatalog(csv:string){
+ const {rows,header,indices}=parseHeader(csv,SHOPIFY_CATALOG_COLUMNS),seen=new Set<string>();
+ const records=rows.map(row=>{
+  if(row.length!==header.length)throw new InputError('Shopify catalog row has wrong column count.');
+  const get=(key:typeof SHOPIFY_CATALOG_COLUMNS[number])=>row[indices[key]].trim();
+  const ref=get('shopify_product_ref'),title=get('shopify_product_title'),status=get('shopify_product_status'),updated=get('shopify_product_updated_date');
+  if(!/^gid:\/\/shopify\/Product\/\d{1,30}$/.test(ref)||seen.has(ref)||!title||title.length>300||!/^[A-Z_]{1,40}$/.test(status)||updated.length!==10)throw new InputError('Invalid or duplicate Shopify catalog record.');
+  seen.add(ref);return {ref,title,status,updated:date(updated)};
+ });
+ const groups=new Map<string,number>();for(const row of records)groups.set(row.status,(groups.get(row.status)??0)+1);
+ return {records,groups:[...groups].sort(([a],[b])=>a.localeCompare(b))};
+}
