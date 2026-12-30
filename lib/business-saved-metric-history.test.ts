@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';import {historyMetricOptions,metricHistory,type SavedMetricSnapshot} from './business-saved-metric-history';
+const s=(id:string,start:string,end:string,value:string):SavedMetricSnapshot=>({id,label:id,periodStart:start,snapshotDate:end,createdAt:end+'T12:00:00Z',reports:[{id:'cash',title:'Cash',metrics:[['Revenue',value]]}]});
+describe('private saved metric history',()=>{
+ it('sorts saved periods and calculates change only for matching unit, equal length and non-overlap',()=>{const r=metricHistory([s('Dec','2026-12-01','2026-12-29','₹1,000'),s('Nov','2026-11-01','2026-11-29','₹800')],'cash','Revenue');expect(r.map(x=>[x.id,x.days,x.change])).toEqual([['Nov',29,null],['Dec',29,200]]);expect(historyMetricOptions([s('Dec','2026-12-01','2026-12-29','₹1,000')])).toEqual([{reportId:'cash',title:'Cash',metric:'Revenue'}]);});
+ it('keeps versions separate, refuses overlaps, unequal lengths and different units',()=>{const rows=[s('A','2026-11-01','2026-11-29','₹800'),s('B','2026-11-01','2026-11-29','₹900'),s('C','2026-12-01','2026-12-30','₹1,000'),s('D','2027-01-01','2027-01-30','42')];const r=metricHistory(rows,'cash','Revenue');expect(r.map(x=>x.change)).toEqual([null,null,null,null]);expect(r[1].reason).toContain('Overlapping');expect(r[2].reason).toContain('lengths');expect(r[3].reason).toContain('units');});
+});

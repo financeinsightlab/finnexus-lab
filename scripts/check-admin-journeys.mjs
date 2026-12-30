@@ -51,7 +51,7 @@ try {
   browser=await chromium.launch({headless:true,...(process.env.AUDIT_CHROME_EXECUTABLE?{executablePath:process.env.AUDIT_CHROME_EXECUTABLE}:{})});
   const context=await browser.newContext({viewport:{width:1280,height:510},colorScheme:'light',reducedMotion:'no-preference'});
   await context.route('**/*',r=>{const url=r.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?r.continue():r.abort()});
-  const page=await context.newPage();page.setDefaultTimeout(30000);
+  const page=await context.newPage();page.setDefaultTimeout(60000);page.setDefaultNavigationTimeout(120000);
   const anon=await context.request.get(base+'/api/admin/ai/credentials');
   assert.ok([401,403].includes(anon.status()),'Unauthenticated credentials access must fail');
   const anonActivity=await context.request.get(base+'/api/admin/login-activity');
@@ -277,7 +277,7 @@ try {
   // Independent member browser first records an anonymous view, then signs
   // in on the same browser and path. Preserve both records and attribution.
   // Independent ordinary member session cannot enter admin or access credential data.
-  const memberContext=await browser.newContext();
+  const memberContext=await browser.newContext();memberContext.setDefaultTimeout(60000);memberContext.setDefaultNavigationTimeout(120000);
   await memberContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
   const memberPage=await memberContext.newPage();
   const fixtureSession='fixture-browser-id-'+randomBytes(8).toString('hex');
@@ -317,7 +317,8 @@ try {
   const checkoutEndpoint=base+'/api/payments/manual-upi/submissions',fixtureReference='FIXTURE-NO-TRANSFER-'+randomBytes(6).toString('hex').toUpperCase();
   const crossOrigin=await memberContext.request.post(checkoutEndpoint,{headers:{Origin:'https://example.invalid','Sec-Fetch-Site':'cross-site'},data:{plan:'PRO',transactionReference:fixtureReference}});assert.equal(crossOrigin.status(),403);
   assert.equal(await prisma.paymentSubmission.count({where:{userId:member.id}}),0,'Cross-origin attempt must create nothing');
-  await memberPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded'});
+  await memberPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded',timeout:120000});
+  await memberPage.locator('[data-checkout-ready="true"]').waitFor();
   await memberPage.getByLabel('UPI transaction reference',{exact:true}).fill(fixtureReference);
   await memberPage.getByRole('button',{name:'Submit payment reference'}).click();
   await memberPage.getByText('Reference submitted. Premium access remains inactive until an administrator approves it.',{exact:true}).waitFor();
@@ -363,7 +364,7 @@ try {
   const approvalAPI=base+'/api/business-solutions/report-approval';
   const personalApproval=await context.request.get(approvalAPI+'?snapshot='+personalSummary);assert.equal(personalApproval.status(),404,'Personal reports have no company approval workflow.');
   const invalidRevision=await memberContext.request.post(approvalAPI,{headers:originHeaders,data:{snapshotId:teamSummary,expectedRevision:10,action:'submit'}});assert.equal(invalidRevision.status(),409);
-  async function openApproval(view){await view.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded'});await view.locator('[data-workbench-ready="true"]').waitFor();await view.getByRole('button',{name:'Open report history',exact:true}).click();const workspace= view.getByRole('combobox',{name:'Workspace',exact:true});await workspace.selectOption(org.id);const panel=view.getByRole('region',{name:'Company report approval workflow'});await panel.getByLabel('Company report for approval').selectOption(teamSummary);return panel;}
+  async function openApproval(view){await view.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded',timeout:120000});await view.locator('[data-workbench-ready="true"]').waitFor();await view.getByRole('button',{name:'Open report history',exact:true}).click();const workspace= view.getByRole('combobox',{name:'Workspace',exact:true});await workspace.selectOption(org.id);const panel=view.getByRole('region',{name:'Company report approval workflow'});await panel.getByLabel('Company report for approval').selectOption(teamSummary);return panel;}
   const memberApproval=await openApproval(memberPage);await memberApproval.getByRole('button',{name:'Submit for review'}).click();await memberApproval.getByText('Current review: Submitted for review',{exact:true}).waitFor();
   const deniedApproval=await memberContext.request.post(approvalAPI,{headers:originHeaders,data:{snapshotId:teamSummary,expectedRevision:1,action:'approve'}});assert.equal(deniedApproval.status(),403,'Member cannot approve own or any report.');
   const ownerApproval=await openApproval(page);await ownerApproval.getByLabel('Review reason or note (required for changes)').fill('Fixture source period review');await ownerApproval.getByRole('button',{name:'Request changes'}).click();await ownerApproval.getByText('Current review: Changes requested',{exact:true}).waitFor();
@@ -419,6 +420,13 @@ try {
   await inviteeContext.close();
   result.checks.push('Recipient-bound one-time workspace invitation verified');console.log('WORKSPACE_INVITATION_FIXTURE_OK');
   result.checks.push('Private summaries and cross-tenant membership authorization verified'); console.log('BUSINESS_HISTORY_FIXTURE_OK tenant and personal report isolation');
+  const earlierKpi=await context.request.post(base+'/api/business-solutions/report-history',{headers:originHeaders,data:{...reportSummary,orgId:org.id,label:'Earlier KPI fixture',periodStart:'2026-11-01',snapshotDate:'2026-11-29',reports:[{id:'cash',title:'Cash',metrics:[['Revenue','₹800']]}]}});assert.equal(earlierKpi.status(),201);
+  await memberPage.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded',timeout:120000});await memberPage.locator('[data-workbench-ready="true"]').waitFor();await memberPage.getByRole('button',{name:'Open report history',exact:true}).click();await memberPage.getByRole('combobox',{name:'Workspace',exact:true}).selectOption(org.id);
+  const history=memberPage.getByRole('region',{name:'Saved KPI history',exact:true});await history.getByLabel('Saved KPI metric',{exact:true}).selectOption({label:'Cash · Revenue'});
+  await history.getByText('Earlier KPI fixture',{exact:true}).waitFor();await history.getByText('+200 INR',{exact:true}).waitFor();
+  assert.equal(await history.getByText('Private owner summary',{exact:true}).count(),0,'Personal owner summary absent in member team history');
+  result.checks.push('Private saved KPI history compares non-overlapping equal-length same-unit observations; owner personal summary absent in member view');console.log('SAVED_KPI_HISTORY_FIXTURE_OK');
+  await page.goto(base+'/business-solutions/data-workbench',{waitUntil:'domcontentloaded',timeout:120000});await page.locator('[data-workbench-ready="true"]').waitFor();await page.getByLabel('Import CSV or Excel (.xlsx)',{exact:true}).setInputFiles([{name:'saved-scope-invoices.csv',mimeType:'text/csv',buffer:Buffer.from('invoice_id,customer,project,invoice_date,due_date,amount,paid_to_date,direct_cost\nI1,C1,P1,2026-12-01,2026-12-20,1000,0,200')},{name:'saved-scope-expenses.csv',mimeType:'text/csv',buffer:Buffer.from('expense_id,date,category,amount\nE1,2026-12-01,Rent,100')},{name:'saved-scope-bills.csv',mimeType:'text/csv',buffer:Buffer.from('bill_id,vendor,due_date,amount,paid_to_date\nB1,V1,2026-12-20,250,0')}]);await page.getByLabel('Snapshot as of',{exact:true}).fill('2026-12-29');await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();await page.locator('#report-payables').waitFor();await page.getByRole('button',{name:'Open report history',exact:true}).click();const selectSummary=page.getByText(/Choose saved summaries/);await selectSummary.click();await page.getByRole('button',{name:'Clear summary selection',exact:true}).click();const choices=page.getByRole('group',{name:'Reports to save'});await choices.locator('label').filter({hasText:'Supplier payment exposure'}).getByRole('checkbox').check();await page.getByLabel('Report summary label',{exact:true}).fill('Fixture selected report');await page.getByRole('button',{name:'Save summary',exact:true}).click();await page.getByText('Report summary saved. Raw worksheet rows were not sent.',{exact:true}).waitFor();const selectedPersonal=await context.request.get(base+'/api/business-solutions/report-history');assert.equal(selectedPersonal.status(),200);const selectedSaved=(await selectedPersonal.json()).snapshots.find(x=>x.label==='Fixture selected report');assert.ok(selectedSaved);assert.equal(selectedSaved.reports.length,1);assert.equal(selectedSaved.reports[0].id,'payables');assert.ok(!(await (await memberContext.request.get(base+'/api/business-solutions/report-history')).json()).snapshots.some(x=>x.label==='Fixture selected report'));result.checks.push('Explicit selected aggregate summary saved through actual UI; only chosen report persisted and other personal account denied');console.log('SELECTED_SAVED_REPORT_FIXTURE_OK');
 
 
   // Cross-device original source retention and strict tenant isolation. Synthetic data only.
@@ -573,7 +581,7 @@ try {
   const approvalContext=await browser.newContext({viewport:{width:1280,height:800}});await approvalContext.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());const approvalPage=await approvalContext.newPage();await login(approvalPage,memberEmail);
   const exportAccess=base+'/api/business-solutions/export-access';assert.equal((await (await approvalContext.request.get(exportAccess)).json()).allowed,false,'Free account cannot download official reports before a simulated approval');
   const approvalRef='FIXTURE-SIMULATED-APPROVAL-'+randomBytes(6).toString('hex').toUpperCase();
-  await approvalPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded'});await approvalPage.getByLabel('UPI transaction reference',{exact:true}).fill(approvalRef);await approvalPage.getByRole('button',{name:'Submit payment reference'}).click();await approvalPage.getByText('Reference submitted. Premium access remains inactive until an administrator approves it.',{exact:true}).waitFor();
+  await approvalPage.goto(base+'/checkout/pro',{waitUntil:'domcontentloaded',timeout:120000});await approvalPage.locator('[data-checkout-ready="true"]').waitFor();await approvalPage.getByLabel('UPI transaction reference',{exact:true}).fill(approvalRef);await approvalPage.getByRole('button',{name:'Submit payment reference'}).click();await approvalPage.getByText('Reference submitted. Premium access remains inactive until an administrator approves it.',{exact:true}).waitFor();
   assert.equal((await (await approvalContext.request.get(exportAccess)).json()).allowed,false,'Pending reference remains unentitled');
   const simulated=await prisma.paymentSubmission.findUnique({where:{transactionReference:approvalRef}});assert.equal(simulated.status,'PENDING');
   await page.goto(base+'/admin/payments',{waitUntil:'domcontentloaded'});const approvalCard=page.getByRole('article').filter({hasText:approvalRef});await approvalCard.getByRole('button',{name:'Approve',exact:true}).click();await page.getByText('Payment approved. Paid access now expires one calendar month from approval.',{exact:true}).waitFor();

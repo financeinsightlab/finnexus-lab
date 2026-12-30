@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+const subscribeReady=()=>()=>{};const clientReady=()=>true;const serverReady=()=>false;
 
 interface CheckoutClientProps {
     plan: 'PRO' | 'ELITE';
@@ -39,6 +40,7 @@ export default function CheckoutClient({
     qrPath,
     signedIn,
 }: CheckoutClientProps) {
+    const hydrated=useSyncExternalStore(subscribeReady,clientReady,serverReady);
     const [transactionReference, setTransactionReference] = useState('');
     const [payments, setPayments] = useState<UserPayment[]>([]);
     const [loadingHistory, setLoadingHistory] = useState(signedIn);
@@ -65,6 +67,7 @@ export default function CheckoutClient({
 
     async function submitPayment(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if(!hydrated||submitting)return;
         setSubmitting(true);
         setError(null);
         setNotice(null);
@@ -131,13 +134,14 @@ export default function CheckoutClient({
                             Pay exactly <strong>{amountLabel}</strong> to the displayed UPI ID. After the transfer, enter the transaction reference shown by your UPI app. Do not upload or email a screenshot.
                         </div>
 
-                        <form onSubmit={submitPayment} className="mt-5 space-y-3">
+                        <form data-checkout-ready={hydrated?"true":"false"} onSubmit={submitPayment} className="mt-5 space-y-3">
                             <label htmlFor="transactionReference" className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
                                 UPI transaction reference
                             </label>
                             <input
                                 id="transactionReference"
                                 name="transactionReference"
+                                disabled={!hydrated||submitting}
                                 value={transactionReference}
                                 onChange={(event) => setTransactionReference(event.target.value)}
                                 autoComplete="off"
@@ -154,7 +158,7 @@ export default function CheckoutClient({
                             {notice && <p role="status" className="text-sm text-teal-700 dark:text-teal-300">{notice}</p>}
                             <button
                                 type="submit"
-                                disabled={submitting || transactionReference.trim().length < 6}
+                                disabled={!hydrated || submitting || transactionReference.trim().length < 6}
                                 className="w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {submitting ? 'Submitting…' : 'Submit payment reference'}
