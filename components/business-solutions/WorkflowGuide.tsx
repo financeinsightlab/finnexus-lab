@@ -32,6 +32,7 @@ const workflows:Workflow[]=[
  {title:'Marketplace profitability',category:'Commerce & inventory',purpose:'Assess actual order contribution, SKU performance, costs and refund exposure.',roles:['orders']},
  {title:'Three-way payout reconciliation',category:'Commerce & inventory',purpose:'Match expected balances to actual signed settlement lines and optionally bank transfers.',roles:['expected_settlement','settlement_transactions'],optional:['bank_payout']},
  {title:'Touchpoint model comparison',category:'Customers & marketing',purpose:'Compare first, last, linear and 7-day half-life allocation from explicit UTC events and conversions. No event tracking or causal inference.',roles:['orders','touchpoints']},
+ {title:'Prepared conversion experiment',category:'Customers & marketing',purpose:'Compare supplied control and treatment conversion counts, observed rate differences and eligible approximate intervals. Randomization is declared, not verified; no causal lift guarantee.',roles:['experiment_arms']},
  {title:'Campaign attribution',category:'Customers & marketing',purpose:'Allocate order revenue using supplied campaign weights; compare independent spend.',roles:['orders','attribution','marketing_spend']},
  {title:'Customer intelligence',category:'Customers & marketing',purpose:'Understand observed repeat purchases and customer value from order records.',roles:['customers']},
  {title:'Inventory intelligence',category:'Commerce & inventory',purpose:'Review stock cover and sales velocity.',roles:['inventory']},
