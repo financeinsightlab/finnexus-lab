@@ -77,7 +77,10 @@ try {
           assert.match(await page.locator('section#m1 .course-lesson-heading:visible').first().innerText(),/Module 01/);
           assert.equal(await page.locator('main > section.lesson:visible').count(),1,'Module navigation should hide inactive lessons');
           await page.locator('aside label.navlink[for="r-home"]').click();
-          await page.waitForFunction(text=>[...document.querySelectorAll('.course-lesson-heading')].some(el=>el.getClientRects().length&&el.textContent?.includes(text)),homeHeading,{timeout:7000});
+          await page.locator('section#home .course-lesson-heading:visible').first().waitFor({state:'visible'});
+          assert.equal(await page.locator('section#home .course-lesson-heading:visible').first().innerText(),homeHeading,'Home lesson text restored');
+          assert.equal(await page.locator('#r-home').isChecked(),true,'Home radio selected');
+          assert.equal(await page.locator('main > section.lesson:visible').count(),1,'Returning home hides inactive lessons');
           console.log('COURSE_SEMANTIC_NAV_OK existing lesson radio navigation and visible lesson headings retained');
         }
         const measured = await page.evaluate(() => {
