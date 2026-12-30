@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';import {prepareShopifyOrders,summarizeShopifyOrders} from './business-shopify-export';
+const header='Name,Financial Status,Currency,Total,Created at,Lineitem quantity,Refunded Amount,Cancelled at,Email,Phone,Phone';
+const body='\n#100,paid,INR,1500,2026-12-01 10:00:00 +0530,2,100,,fake@example.test,555,666\n#100,,,,,1,,,other@example.test,,\n#101,pending,USD,20,2026-12-02,1,,,,,';
+describe('native Shopify order CSV adapter',()=>{
+ it('counts each order once and strips unrelated fields including duplicate phone headers',()=>{const raw=header+body;const p=prepareShopifyOrders(raw),r=summarizeShopifyOrders(p.csv);expect(p).toMatchObject({orders:2,sourceRows:3,missingRefund:1});expect(p.csv).not.toContain('fake@example.test');expect(p.csv).not.toContain('Phone');expect(r.groups).toEqual([{currency:'INR',orders:1,total:150000,knownRefund:10000,missingRefund:0,cancelled:0,quantity:3},{currency:'USD',orders:1,total:2000,knownRefund:0,missingRefund:1,cancelled:0,quantity:1}]);expect(raw).toContain('fake@example.test');});
+ it('allows only a clear contiguous blank-reference line and rejects conflicts',()=>{expect(prepareShopifyOrders(header+body.replace('#100,,,,,1',',,,,,1')).continuations).toBe(1);expect(()=>prepareShopifyOrders(header+body.replace('#100,,,,,1','#100,,,999,,1'))).toThrow(/Conflicting/);expect(()=>prepareShopifyOrders(header+'\n,,,,,1,,,,,')).toThrow(/Blank order/);expect(()=>prepareShopifyOrders(header.replace('Currency','Currency,Currency')+body)).toThrow(/exactly once/);});
+});
