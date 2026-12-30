@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';import {filterSource} from './business-source-filter';import {parseCSV} from './business-intelligence';
+describe('non-destructive source filters',()=>{
+ const csv='SKU,Channel,Amount,Date\nA,Web,100,2026-12-01\nB,Store,200,2026-12-10\nC,Web,50,2026-12-20\nD,Web,unknown,2026-12-21\nE,Web,150,2026-12-31';
+ it('uses all rules, reports noncomparable records and retains originals',()=>{const r=filterSource(csv,[{column:'channel',mode:'equals',value:'Web'},{column:'amount',mode:'number-gte',value:'100'},{column:'date',mode:'date-lte',value:'2026-12-29'}]);expect(r).toMatchObject({sourceRows:5,rows:1,excluded:3,notComparable:1});expect(parseCSV(r.csv)[1][0]).toBe('A');expect(parseCSV(csv)).toHaveLength(6);});
+ it('supports explicit blank and case-sensitive exact text, rejects missing columns/dates',()=>{expect(filterSource('name,amount\nA,\nB,0',[{column:'amount',mode:'blank',value:''}]).rows).toBe(1);expect(filterSource(csv,[{column:'channel',mode:'equals',value:'web'}]).rows).toBe(0);expect(()=>filterSource(csv,[{column:'date',mode:'date-lte',value:'2026-02-30'}])).toThrow(/valid/);expect(()=>filterSource(csv,[{column:'missing',mode:'equals',value:'X'}])).toThrow();});
+});
