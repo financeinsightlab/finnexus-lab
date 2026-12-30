@@ -11,7 +11,7 @@ describe('private report ready notices',()=>{
    expect(canSendReportNotice({...authorization,...change})).toBe(false);
  });
  it('contains only a generic authenticated link, no report label, values or attachments',()=>{
-  const payload=genericReportEmail(user.email);expect(payload.to).toEqual([user.email]);expect(Object.keys(payload).sort()).toEqual(['from','subject','text','to']);
+  const payload=genericReportEmail(user.email);expect(payload.to).toEqual([user.email]);expect(payload.from).toBe('Kunwar Analytics Reports <reports@notify.kunwaranalytics.in>');expect(Object.keys(payload).sort()).toEqual(['from','subject','text','to']);
   expect(payload.text).toContain('https://kunwaranalytics.in/business-solutions/data-workbench');
   expect(()=>genericReportEmail('invalid')).toThrow();
  });

@@ -9,7 +9,7 @@ export function canSendReportNotice(input:{recipient:string;scheduleRecipient:st
  return input.enabled&&input.consent===REPORT_EMAIL_CONSENT&&datasetRole(input.role,true)&&input.recipient===input.scheduleRecipient&&input.recipient===verifiedReportRecipient(input.user);
 }
 export function genericReportEmail(recipient:string){if(!email.safeParse(recipient).success)throw Error('Invalid recipient');
- return {from:'Kunwar Analytics Reports <reports@kunwaranalytics.in>',to:[recipient],subject:'Your private report is ready',text:'A new private report is available. Sign in to your Kunwar Analytics account and open your private report history to review it. No financial or company details are included in this email. Manage or pause email notices in report schedules.\nhttps://kunwaranalytics.in/business-solutions/data-workbench'};
+ return {from:'Kunwar Analytics Reports <reports@notify.kunwaranalytics.in>',to:[recipient],subject:'Your private report is ready',text:'A new private report is available. Sign in to your Kunwar Analytics account and open your private report history to review it. No financial or company details are included in this email. Manage or pause email notices in report schedules.\nhttps://kunwaranalytics.in/business-solutions/data-workbench'};
 }
 export async function sendGenericReportEmail(input:{recipient:string;snapshotId:string;apiKey:string;fetchImpl?:typeof fetch}){
  if(!/^[a-zA-Z0-9_-]{1,80}$/.test(input.snapshotId)||!input.apiKey.trim())throw Error('Invalid delivery configuration');
