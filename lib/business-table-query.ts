@@ -19,10 +19,22 @@ const groupColumns=new Map<string,readonly string[]>([
 ]);
 export function evidenceTables(r:WorkbookResult):Table[]{return[{id:'summary',title:r.title,columns:r.columns,rows:r.rows},...(r.details??[])];}
 export function queryEvidenceTable(report:WorkbookResult,tableId:string,question:string):Answer{
- const table=evidenceTables(report).find(x=>x.id===tableId);const note='Only selected calculated rows; no missing values imputed, predictions or external AI. '+report.note;
+ let table=evidenceTables(report).find(x=>x.id===tableId);let note='Only selected calculated rows; no missing values imputed, predictions or external AI. '+report.note;
  const unsupported=(text:string):Answer=>({text,note,rows:[],columns:[],supported:false});
  if(!table)return unsupported('Choose a calculated evidence table.');
- const original=question.trim().slice(0,200),q=norm(original);
+ let original=question.trim().slice(0,200);
+ const condition=/^((?:sum|total|average|highest|lowest|top [1-5] by|count rows|how many rows|row count)(?: [\s\S]+?)?) where (.+?) is (.+?)\??$/i.exec(original);
+ if(condition){
+  const indices=table.columns.map((c,i)=>norm(c)===norm(condition[2])?i:-1).filter(i=>i>=0);
+  if(indices.length!==1)return unsupported('Use one exact displayed filter column.');
+  const index=indices[0],value=condition[3].trim();
+  if(!value)return unsupported('Provide an exact filter value.');
+  const comparable=(x:string|number)=>table?.columns[index]==='Age bucket'?String(x).replace(/[\u2013\u2014]/g,'-'):String(x);
+  const filtered=table.rows.filter(r=>comparable(r[index])===comparable(value)),before=table.rows.length;
+  note+=' Exact filter '+table.columns[index]+' is '+value+'; '+filtered.length+' of '+before+' calculated rows match.';
+  table={...table,rows:filtered};original=condition[1].trim();
+ }
+ const q=norm(original);
  const evidence=(text:string,rows:(string|number)[][]=[]):Answer=>({text,note,rows,columns:rows.length?table.columns:[],supported:true});
  if(/^(how many rows|count rows|row count)\??$/.test(q))return evidence(table.rows.length+' calculated rows in '+table.title+'.');
  const grouped=/^(sum|total|average) (.+?) by (.+?)\??$/i.exec(original);
@@ -59,5 +71,5 @@ export function queryEvidenceTable(report:WorkbookResult,tableId:string,question
  if(filter){const index=table.columns.findIndex(c=>norm(c)===norm(filter[1]));if(index<0)return unsupported('Use an exact displayed column label.');const v=filter[2].trim(),matches=table.rows.filter(r=>String(r[index])===v);
   return evidence(matches.length+' exact matching row(s) for '+table.columns[index]+'.'+(matches.length>5?' First 5 shown.':''),matches.slice(0,5));
  }
- return unsupported('Try: highest <column>, lowest <column>, top 3 by <column>, sum <amount column> by <category column>, how many rows, or show rows where <column> is <exact value>. Unsupported questions never invent an answer.');
+ return unsupported('Try: highest <column>, lowest <column>, top 3 by <column>, sum <amount column> by <category column>, how many rows, or sum <amount> where <column> is <exact value>, or show rows where <column> is <exact value>. Unsupported questions never invent an answer.');
 }
