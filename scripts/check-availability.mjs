@@ -86,6 +86,18 @@ try {
   await read('/api/learning/courses/academy-excel/summary', 401);
   const resource = await read('/study/courses/DAX_Cheat_Sheet.md');
   assert.ok(resource.bytes.equals(readFileSync('PowerBI-Zero-to-Expert/DAX_Cheat_Sheet.md')));
+  const conditionalPaths = ['/study/courses/DAX_Cheat_Sheet.md', '/study/analyst-course', '/study/analyst-course/achievements-engine.js'];
+  for (const path of conditionalPaths) {
+    const first = await read(path);
+    const tag = first.res.headers.get('etag');
+    assert.ok(tag, path + ' missing ETag');
+    const repeat = await fetch(base + path, { headers: { 'If-None-Match': tag }, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+    assert.equal(repeat.status, 304, path + ' must revalidate without resending content');
+    assert.equal((await repeat.arrayBuffer()).byteLength, 0);
+    assert.equal(repeat.headers.get('etag'), tag);
+    console.log('CONDITIONAL_COURSE_OK', path, first.bytes.length, 'bytes unchanged; repeat body 0 bytes');
+  }
+
   const lab = await read('/study/courses');
   assert.ok(lab.bytes.equals(readFileSync('public/course-media/power-bi.html')), 'Lab must use the static export');
   const tracks = [...lab.text.matchAll(/src="(\/course-media\/[a-f0-9]+\.mp3)"/g)];

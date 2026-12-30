@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { NextRequest, NextResponse } from 'next/server'
+import { isWithinCourseDirectory, publicCourseResponse } from '@/lib/public-course-response'
 
 const COURSE_DIR = path.join(process.cwd(), 'public', 'analyst-course')
 
@@ -297,13 +298,8 @@ export async function GET(
       (_, jsFile) => `src="/study/analyst-course/${jsFile}"`
     )
 
-    return new NextResponse(html, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600',
-      },
-    })
+    return publicCourseResponse(request, html, 'text/html; charset=utf-8',
+      'public, max-age=0, s-maxage=86400, stale-while-revalidate=3600')
   }
 
   // ── Serve static assets (JS files, CSVs, images, etc.) ────────────────────
@@ -312,7 +308,7 @@ export async function GET(
 
   // Security: block directory traversal
   const resolvedPath = path.resolve(filePath)
-  if (!resolvedPath.startsWith(path.resolve(COURSE_DIR))) {
+  if (!isWithinCourseDirectory(COURSE_DIR, resolvedPath)) {
     return new NextResponse('Access Denied', { status: 403 })
   }
 
@@ -324,11 +320,6 @@ export async function GET(
   const contentType = MIME_TYPES[ext] || 'application/octet-stream'
   const fileBuffer = fs.readFileSync(resolvedPath)
 
-  return new NextResponse(fileBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=3600',
-    },
-  })
+  return publicCourseResponse(request, fileBuffer, contentType,
+    'public, max-age=3600, s-maxage=3600, stale-while-revalidate=3600')
 }

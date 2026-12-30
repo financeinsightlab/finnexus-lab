@@ -2,6 +2,7 @@ import { renderCourse } from '@/scripts/powerbi-html.mjs'
 import fs from 'fs'
 import path from 'path'
 import { NextRequest, NextResponse } from 'next/server'
+import { isWithinCourseDirectory, publicCourseResponse } from '@/lib/public-course-response'
 
 const COURSES_DIR = path.join(process.cwd(), 'PowerBI-Zero-to-Expert')
 
@@ -37,13 +38,8 @@ export async function GET(
     // Fallback if a local next dev or next build omitted the static export.
     const htmlContent = renderCourse()
     if (!htmlContent) return new NextResponse('Course application not found', { status: 404 })
-    return new NextResponse(htmlContent, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=3600',
-      },
-    })
+    return publicCourseResponse(request, htmlContent, 'text/html; charset=utf-8',
+      'public, max-age=0, s-maxage=86400, stale-while-revalidate=3600')
   }
 
   // Serve static assets (e.g. english_audio/*.mp3, datasets/*.csv, markdown files, etc.)
@@ -52,7 +48,7 @@ export async function GET(
 
   // Security check against directory traversal
   const resolvedPath = path.resolve(filePath)
-  if (!resolvedPath.startsWith(path.resolve(COURSES_DIR) + path.sep)) {
+  if (!isWithinCourseDirectory(COURSES_DIR, resolvedPath)) {
     return new NextResponse('Access Denied', { status: 403 })
   }
 
@@ -65,11 +61,6 @@ export async function GET(
 
   const fileBuffer = fs.readFileSync(resolvedPath)
 
-  return new NextResponse(fileBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=3600',
-    },
-  })
+  return publicCourseResponse(request, fileBuffer, contentType,
+    'public, max-age=3600, s-maxage=3600, stale-while-revalidate=3600')
 }
