@@ -18,14 +18,29 @@ export function skuDemandForecast(csv:string,asOf:string,stockCsv?:string){
  const inventory=new Map<string,ReturnType<typeof inventoryReport>['rows'][number]>(stockCsv?inventoryReport(stockCsv).rows.map(x=>[JSON.stringify([x.sku,x.channel]),x]):[]);
  const results=[...groups.entries()].map(([key,g])=>{
   const series=g.observations.sort((a,b)=>a.week-b.week),count=series.length;
-  const no=(status:string)=>({sku:g.sku,channel:g.channel,count,status,method:null,mae:null,weekly:null,stock:null,reorder:null,gap:null});
+  const no=(status:string)=>({sku:g.sku,channel:g.channel,count,status,method:null,mae:null,bias:null,zeroWeeks:null,candidates:[],weekly:null,stock:null,reorder:null,gap:null});
   if(count<8||count>52||series.some((x,i)=>x.week!==series[0].week+i*WEEK)||series.at(-1)!.week!==lastComplete)return no('Need 8-52 consecutive completed weeks ending at the last full week');
   if(series.some(x=>!x.available))return no('Stockout/unknown availability: observed sales may understate demand');
   const start=count-Math.min(6,Math.max(3,Math.floor(count/4)));
-  const pred=(i:number,method:string)=>method==='Last observed'?series[i-1].units:series.slice(i-4,i).reduce((a,x)=>a+x.units,0)/4;
-  const scored=['Last observed','Trailing 4-week average'].map(method=>({method,mae:series.slice(start).reduce((a,x,j)=>a+Math.abs(x.units-pred(start+j,method)),0)/(count-start),weekly:pred(count,method)})).sort((a,b)=>a.mae-b.mae||a.method.localeCompare(b.method));
+  const training=series.slice(0,start);
+  const methods=['Last observed','Trailing 4-week average'];
+  // Eligibility is decided from the initial training prefix, not from held-out observations.
+  if(start>=8&&training.filter(x=>x.units>0).length>=2&&training.filter(x=>x.units===0).length>=2)methods.push('Intermittent SBA (alpha 0.2)');
+  const pred=(i:number,method:string)=>{
+   if(method==='Last observed')return series[i-1].units;
+   if(method==='Trailing 4-week average')return series.slice(i-4,i).reduce((a,x)=>a+x.units,0)/4;
+   // Syntetos–Boylan approximation: fixed alpha for positive size and inter-arrival interval,
+   // updated only when observed sales are positive. No stockout weeks are permitted.
+   const alpha=.2;let size=0,interval=0,last=-1;
+   for(let j=0;j<i;j++){const x=series[j].units;if(x===0)continue;if(last===-1){size=x;interval=j+1;}else{size=(1-alpha)*size+alpha*x;interval=(1-alpha)*interval+alpha*(j-last);}last=j;}
+   return last<0?0:(1-alpha/2)*size/interval;
+  };
+  const scored=methods.map(method=>{
+   const errors=series.slice(start).map((x,j)=>pred(start+j,method)-x.units);
+   return {method,mae:errors.reduce((a,e)=>a+Math.abs(e),0)/errors.length,bias:errors.reduce((a,e)=>a+e,0)/errors.length,weekly:pred(count,method),holdout:errors.length};
+  }).sort((a,b)=>a.mae-b.mae||a.method.localeCompare(b.method));
   const best=scored[0],basis=inventory.get(key),reorder=basis?Math.ceil(best.weekly/7*basis.lead+basis.safety):null;
-  return {sku:g.sku,channel:g.channel,count,status:basis?'Forecast and supplied-stock review':'Forecast only; no matching stock basis',...best,stock:basis?.stock??null,reorder,gap:reorder===null?null:Math.max(0,reorder-basis!.stock)};
+  return {sku:g.sku,channel:g.channel,count,status:basis?'Forecast and supplied-stock review':'Forecast only; no matching stock basis',...best,zeroWeeks:series.filter(x=>x.units===0).length,candidates:scored,stock:basis?.stock??null,reorder,gap:reorder===null?null:Math.max(0,reorder-basis!.stock)};
  });
  return {results,nextWeek:format(lastComplete+WEEK),forecastable:results.filter(r=>r.weekly!==null).length,flagged:results.filter(r=>r.weekly===null).length,matched:results.filter(r=>r.reorder!==null).length};
 }
