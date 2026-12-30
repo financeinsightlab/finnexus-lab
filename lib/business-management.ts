@@ -22,14 +22,15 @@ export type CashAssumptions={opening:string;weeklyOtherReceipts:string;weeklyOth
 const percentage=(s:string)=>{if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(s)||Number(s)>100)throw new InputError('Collection rate must be between 0 and 100%.');return Number(s)/100;};
 const days=(s:string)=>{if(!/^\d{1,3}$/.test(s)||Number(s)>90)throw new InputError('Collection delay must be 0–90 whole days.');return Number(s);};
 /** Due-date projection, never bank cash or guaranteed receipts. All overdue open items start tomorrow; delay applies to collections only. */
-export function dueDateForecast(invoiceCsv:string,billCsv:string,asOf:string,input:CashAssumptions){
+export function dueDateForecast(invoiceCsv:string,billCsv:string,asOf:string,input:CashAssumptions,horizon:number=13){
+ if(![4,13,26].includes(horizon))throw new InputError('Forecast horizon must be 4, 13 or 26 weeks.');
  const cutoff=day(asOf);const invoices=readInvoices(invoiceCsv);if(invoices.some(x=>day(x.date)>cutoff))throw new InputError('Invoice snapshot includes future invoices.');
  const bills=payableReport(billCsv,asOf).rows;
  const opening=parseMoney(input.opening,'Opening cash',true),otherIn=parseMoney(input.weeklyOtherReceipts,'Other weekly receipts'),otherOut=parseMoney(input.weeklyOtherPayments,'Other weekly payments'),collection=percentage(input.collectionPercent),delay=days(input.delayDays);
- const snapshots=Array.from({length:13},(_,i)=>({week:i+1,start:new Date(cutoff+(i*7+1)*DAY).toISOString().slice(0,10),end:new Date(cutoff+(i+1)*7*DAY).toISOString().slice(0,10),receipts:0,payments:0}));
+ const snapshots=Array.from({length:horizon},(_,i)=>({week:i+1,start:new Date(cutoff+(i*7+1)*DAY).toISOString().slice(0,10),end:new Date(cutoff+(i+1)*7*DAY).toISOString().slice(0,10),receipts:0,payments:0}));
  let excludedReceivables=0,excludedPayables=0,uncollected=0;
- for(const x of invoices){const balance=x.amount-x.paid;if(balance<=0)continue;const expected=Math.round(balance*collection);uncollected+=balance-expected;const due=Math.max(cutoff+DAY,day(x.due))+delay*DAY;const week=Math.floor((due-cutoff-DAY)/(7*DAY));if(week>=13)excludedReceivables+=expected;else snapshots[week].receipts+=expected;}
- for(const x of bills){const due=Math.max(cutoff+DAY,day(x.due));const week=Math.floor((due-cutoff-DAY)/(7*DAY));if(week>=13)excludedPayables+=x.balance;else snapshots[week].payments+=x.balance;}
+ for(const x of invoices){const balance=x.amount-x.paid;if(balance<=0)continue;const expected=Math.round(balance*collection);uncollected+=balance-expected;const due=Math.max(cutoff+DAY,day(x.due))+delay*DAY;const week=Math.floor((due-cutoff-DAY)/(7*DAY));if(week>=horizon)excludedReceivables+=expected;else snapshots[week].receipts+=expected;}
+ for(const x of bills){const due=Math.max(cutoff+DAY,day(x.due));const week=Math.floor((due-cutoff-DAY)/(7*DAY));if(week>=horizon)excludedPayables+=x.balance;else snapshots[week].payments+=x.balance;}
  let balance=opening;const rows=snapshots.map(w=>{const startCash=balance;balance+=w.receipts+otherIn-w.payments-otherOut;return {...w,opening:startCash,otherIn,otherOut,closing:balance};});
  return {rows,opening,closing:balance,minimum:Math.min(opening,...rows.map(x=>x.closing)),shortfallWeeks:rows.filter(x=>x.closing<0).length,excludedReceivables,excludedPayables,uncollected};
 }
