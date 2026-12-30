@@ -1,5 +1,5 @@
 import type {LocalDataset} from './business-data-workbench';
-export type SourceProvenance={kind:'csv'|'xlsx'|'google-sheets'|'zoho-books';importedAt:string;snapshotAsOf?:string;refreshRef?:string;refreshCount?:number};
+export type SourceProvenance={kind:'csv'|'xlsx'|'tsv'|'json'|'google-sheets'|'zoho-books';importedAt:string;snapshotAsOf?:string;refreshRef?:string;refreshCount?:number};
 export type ConnectedSourceInput={name:string;csv:string;asOf?:string;source:SourceProvenance;refreshExisting?:boolean};
 /** Replace only the specifically identified temporary connected source after a user's explicit refresh.
  * Saved versions are independent and are never modified by this helper. */

@@ -2,6 +2,7 @@ import {calculateConnected,identifyDataset,SCHEMAS,type DatasetSchema,type Local
 import {compareNumericMetrics} from './business-report-history';
 import {DATASET_FILE_LIMIT} from './business-dataset-policy';
 import {readBusinessXlsx} from './business-xlsx';
+import {tabularToCSV} from './business-tabular-formats';
 
 export async function parseSavedSource(fileName:string,buffer:ArrayBuffer):Promise<LocalDataset[]>{
  if(buffer.byteLength===0||buffer.byteLength>DATASET_FILE_LIMIT)throw Error('File must be nonempty and no larger than 2 MB.');
@@ -9,8 +10,8 @@ export async function parseSavedSource(fileName:string,buffer:ArrayBuffer):Promi
   const workbook=await readBusinessXlsx(buffer);
   return workbook.datasets.map(d=>({name:fileName+' · '+d.name,csv:d.csv}));
  }
- if(!/\.csv$/i.test(fileName))throw Error('Only CSV and XLSX sources are supported.');
- const csv=new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+ if(!/\.(csv|tsv|json)$/i.test(fileName))throw Error('Only CSV, XLSX, TSV and flat JSON sources are supported.');
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer),csv=/\.csv$/i.test(fileName)?text:tabularToCSV(text,/\.tsv$/i.test(fileName)?'tsv':'json');
  identifyDataset(csv);
  return [{name:fileName,csv}];
 }

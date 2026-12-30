@@ -1,5 +1,6 @@
 import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {parseCSV} from './business-intelligence';
+import {tabularToCSV} from './business-tabular-formats';
 import {DATASET_BODY_LIMIT,DATASET_FILE_LIMIT} from './business-dataset-policy';
 
 export class DatasetInputError extends Error{
@@ -45,6 +46,9 @@ export function decodeDatasetFile(content:string,fileName:string):Buffer{
    const rows=parseCSV(value),width=rows[0].length;
    if(width>120||rows.some(row=>row.length!==width||row.some(cell=>cell.length>2000)))throw Error('Invalid table dimensions.');
   }catch{throw new DatasetInputError(400,'CSV must be UTF-8, with at most 5,000 data rows, 120 columns and 2,000 characters per cell, and consistent column counts.');}
+ }else if(/\.(tsv|json)$/i.test(fileName)){
+  try{const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);tabularToCSV(text,/\.tsv$/i.test(fileName)?'tsv':'json');}
+  catch{throw new DatasetInputError(400,'TSV or flat JSON must be UTF-8, within the row, column, cell and 2 MB limits; nested objects or duplicate fields are not supported.');}
  }else if(/\.xlsx$/i.test(fileName)){
   const fail=()=>{throw new DatasetInputError(400,'Choose a valid, non-macro XLSX workbook within the safe ZIP limits.');};
   if(bytes.length<22||bytes.readUInt32LE(0)!==0x04034b50)fail();
@@ -66,6 +70,6 @@ export function decodeDatasetFile(content:string,fileName:string):Buffer{
    at+=46+n+extra+comment;
   }
   if(at!==end||!workbook||!rels)fail();
- }else throw new DatasetInputError(400,'Only CSV and XLSX files are accepted.');
+ }else throw new DatasetInputError(400,'Only CSV, XLSX, TSV and flat JSON files are accepted.');
  return bytes;
 }

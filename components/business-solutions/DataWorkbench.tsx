@@ -26,6 +26,7 @@ import {mergeConnectedSource} from '@/lib/business-source-refresh';
 import DatasetLibrary from './DatasetLibrary';
 import {calculateConnected,identifyDataset,SCHEMAS,reportCSV,type LocalDataset,type DatasetSchema,type WorkbookResult} from '@/lib/business-data-workbench';
 import {readBusinessXlsx} from '@/lib/business-xlsx';
+import {tabularToCSV} from '@/lib/business-tabular-formats';
 import {MAX_FILE_BYTES,DEMO_INVOICES,DEMO_EXPENSES,DEMO_ECOM,EXPENSE_HEADERS} from '@/lib/business-intelligence';
 import {DEMO_BUDGET,DEMO_PAYABLES,DEMO_INVENTORY,DEMO_CUSTOMERS} from '@/lib/business-planning';
 const card='rounded-2xl bg-surface border border-border-subtle p-5 shadow-sm';
@@ -81,7 +82,7 @@ export default function DataWorkbench({initialDemo=false}:{initialDemo?:boolean}
     const now=dateNow();setStart(now.slice(0,7)+'-01');setAsOf(now);
     setMessage('Local source library cleared. Saved files are unchanged.');
   }
-  async function addFiles(files:FileList|null){if(!files?.length)return;setBusy(true);setErrors([]);try{const next:LocalDataset[]=[];let formulas=0;for(const file of Array.from(files)){if(file.size>MAX_FILE_BYTES)throw Error(file.name+' exceeds 2 MB.');if(file.name.toLowerCase().endsWith('.xlsx')){const x=await readBusinessXlsx(await file.arrayBuffer());formulas+=x.cachedFormulaCount;next.push(...x.datasets.map(d=>({name:file.name+' · '+d.name,csv:d.csv,source:{kind:'xlsx' as const,importedAt:new Date().toISOString()}})));}else if(file.name.toLowerCase().endsWith('.csv'))next.push({name:file.name,csv:await file.text(),source:{kind:'csv',importedAt:new Date().toISOString()}});else throw Error('Use .csv or .xlsx files. Legacy .xls and macro workbooks are not supported.');}
+  async function addFiles(files:FileList|null){if(!files?.length)return;setBusy(true);setErrors([]);try{const next:LocalDataset[]=[];let formulas=0;for(const file of Array.from(files)){if(file.size>MAX_FILE_BYTES)throw Error(file.name+' exceeds 2 MB.');if(file.name.toLowerCase().endsWith('.xlsx')){const x=await readBusinessXlsx(await file.arrayBuffer());formulas+=x.cachedFormulaCount;next.push(...x.datasets.map(d=>({name:file.name+' · '+d.name,csv:d.csv,source:{kind:'xlsx' as const,importedAt:new Date().toISOString()}})));}else if(file.name.toLowerCase().endsWith('.csv'))next.push({name:file.name,csv:await file.text(),source:{kind:'csv',importedAt:new Date().toISOString()}});else if(/\.(tsv|json)$/i.test(file.name)){const kind=/\.tsv$/i.test(file.name)?'tsv':'json';const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());next.push({name:file.name,csv:tabularToCSV(text,kind),source:{kind,importedAt:new Date().toISOString()}});}else throw Error('Use CSV, XLSX, TSV or flat JSON. Legacy .xls and macro workbooks are not supported.');}
     if(sourceRevisionRef.current!==sourceRevision)throw Error('Workspace changed while reading files. Retry in the active workspace.');const merged=[...(demo?[]:datasets),...next];if(merged.length>12)throw Error('Maximum 12 datasets in one local workspace.');loadDatasets(merged);setMessage(next.length+' dataset(s) loaded. Ready means required columns are present; validate to calculate.'+(formulas?' '+formulas+' formula cells use saved cached values; recalculate in Excel if stale.':''));if(demo){const now=dateNow();setStart(now.slice(0,7)+'-01');setAsOf(now);}
     }catch(e){setErrors([e instanceof Error?e.message:'Import failed.']);}finally{setBusy(false);}}
   function assign(schema:DatasetSchema,index:string){setSelected(prev=>{const next={...prev};if(index==='')delete next[schema];else next[schema]=Number(index);return next});setReport([]);}
@@ -111,8 +112,8 @@ export default function DataWorkbench({initialDemo=false}:{initialDemo?:boolean}
         </div>
         <div className="rounded-xl border border-border-subtle bg-surface p-4">
           <h3 className="font-semibold text-content-primary">Analyze your files</h3>
-          <p className="mt-2 text-sm text-content-secondary">Use CSV or XLSX, up to 2 MB per file. Excel supports up to 8 visible worksheets and 5,000 rows per sheet; no macros or external workbook links.</p>
-          <label className="mt-3 block text-sm font-semibold text-content-primary">Import CSV or Excel (.xlsx)<input className={control+' mt-2'} type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy} onChange={e=>{void addFiles(e.target.files);e.target.value='';}}/></label>
+          <p className="mt-2 text-sm text-content-secondary">Use CSV, XLSX, TSV or flat JSON (array of scalar-field records), up to 2 MB per file. Excel supports up to 8 visible worksheets and 5,000 rows per sheet; no macros or external workbook links.</p>
+          <label className="mt-3 block text-sm font-semibold text-content-primary">Import CSV, XLSX, TSV or JSON<input className={control+' mt-2'} type="file" multiple accept=".csv,.xlsx,.tsv,.json,text/csv,text/tab-separated-values,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy} onChange={e=>{void addFiles(e.target.files);e.target.value='';}}/></label>
           {demo&&<p className="mt-2 text-xs text-content-secondary">Importing files replaces demo sources without saving them.</p>}
         </div>
       </div>

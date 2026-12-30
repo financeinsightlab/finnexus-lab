@@ -11,7 +11,7 @@ export const datasetId = z.string().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value, 'Invalid calendar date.');
 const clean = (length:number) => z.string().trim().max(length).refine(s=>!/[\u0000-\u001f\u007f]/.test(s),'Control characters are not allowed.');
 const profileText=z.string().trim().max(1000).refine(s=>!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s),'Control characters are not allowed.');
-const filename = clean(160).refine(s=>s.length>4 && /\.(csv|xlsx)$/i.test(s) && !/[/\\]/.test(s) && !/^\./.test(s),'Use a CSV or XLSX filename.');
+const filename = clean(160).refine(s=>s.length>4 && /\.(csv|xlsx|tsv|json)$/i.test(s) && !/[/\\]/.test(s) && !/^\./.test(s),'Use a CSV, XLSX, TSV or JSON filename.');
 export const datasetUploadInput = z.object({
   orgId:datasetId,
   label:clean(80).refine(s=>s.length>0),
