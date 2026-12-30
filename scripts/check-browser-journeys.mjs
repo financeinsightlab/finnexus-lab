@@ -194,6 +194,23 @@ try {
           console.log('BUSINESS_FORECAST_AND_TARGET_OK 13 weeks and real metric target');
           // Use actual local source files rather than changing the example or importing live provider data.
           await page.getByRole('button',{name:'Clear local workspace'}).click();
+          // Local Tally XML adapter: entirely fictional month-end closing balances, no live accounting provider.
+          await page.getByRole('button',{name:'Import Tally closing balances'}).click();
+          await page.getByLabel('Tally XML file',{exact:true}).setInputFiles({name:'fixture-tally.xml',mimeType:'application/xml',buffer:Buffer.from('<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION><LEDGER NAME="Fixture Cash"><PARENT>Cash-in-hand</PARENT><CLOSINGBALANCE>-1250.50</CLOSINGBALANCE></LEDGER><LEDGER NAME="Fixture Capital"><PARENT>Capital Account</PARENT><CLOSINGBALANCE>1250.50</CLOSINGBALANCE></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>')});
+          await page.getByLabel('Tally closing month',{exact:true}).fill('2026-12');
+          await page.getByRole('checkbox',{name:/I confirm this is one company/}).check();
+          await page.getByRole('button',{name:'Preview Tally closing balances'}).click();
+          await page.getByText('2 ledger rows validated · 2026-12-31',{exact:true}).waitFor();
+          await page.getByRole('button',{name:'Add prepared Tally trial balance'}).click();
+          await page.getByText(/Prepared Tally trial balance added locally/).waitFor();
+          await page.getByRole('button',{name:/Validate & calculate connected reports/}).click();
+          await page.getByRole('heading',{name:'Prepared ledger-wise trial balance review',exact:true}).waitFor();
+          await page.locator('summary').filter({hasText:'Ledger closing balance source evidence'}).click();
+          const tallyEvidence=page.getByRole('region',{name:'Ledger closing balance source evidence table'});
+          await tallyEvidence.getByText('Fixture Cash',{exact:true}).waitFor();
+          assert.equal(await tallyEvidence.locator('tbody tr').count(),2);
+          console.log('TALLY_LOCAL_EXPORT_FIXTURE_OK two balanced fictional ledger rows');
+          await page.getByRole('button',{name:'Clear local workspace'}).click();
           await page.getByLabel('Import CSV, XLSX, TSV or JSON',{exact:true}).setInputFiles([
            {name:'expected.csv',mimeType:'text/csv',buffer:Buffer.from('channel,order_id,order_date,due_date,currency,expected_amount\nStore,A,2026-12-01,2026-12-05,INR,100')},
            {name:'settled.csv',mimeType:'text/csv',buffer:Buffer.from('channel,settlement_line_id,order_id,payout_id,settlement_date,currency,settlement_amount\nStore,L1,A,P1,2026-12-03,INR,40\nStore,L2,A,P1,2026-12-04,INR,20')},

@@ -12,6 +12,7 @@ import SourceJoinPanel from './SourceJoinPanel';
 import SourceFilterPanel from './SourceFilterPanel';
 import ShopifyExportPanel from './ShopifyExportPanel';
 import AccountingOpenPrepPanel from './AccountingOpenPrepPanel';
+import TallyExportPanel from './TallyExportPanel';
 import CalculatedFieldPanel from './CalculatedFieldPanel';
 import ManagementScorecard from './ManagementScorecard';
 import ReportExplorer from './ReportExplorer';
@@ -128,6 +129,7 @@ export default function DataWorkbench({initialDemo=false}:{initialDemo?:boolean}
       {busy&&<p role="status" className="mt-2 text-sm">Reading workbook locally…</p>}
       {message&&<p className="mt-3 text-sm font-semibold text-brand" role="status">{message}</p>}
       {demo&&<p className="mt-2 text-xs text-content-secondary">Fictional sample workbook; not a customer case or live data.</p>}
+  {!connectorDemo&&<TallyExportPanel key={'tally:'+sourceRevision} disabled={!demo&&datasets.length>=12} onAdd={(prepared,cutoff)=>{if(connectorDemo||sourceRevisionRef.current!==sourceRevision){setErrors(['Clear the fictional connector demo or retry in the active workspace.']);return false;}const base=demo?[]:datasets;if(base.length>=12){setErrors(['Workspace already contains 12 datasets.']);return false;}const next=[...base,prepared];if(demo)setSourceOrg('');loadDatasets(next);setMapIndex(next.length-1);if(!base.length){setStart(cutoff.slice(0,7)+'-01');setAsOf(cutoff);}setMessage('Prepared Tally trial balance added locally. Review the ledger-wise report and reconcile the original source totals before using it. The original XML and books are unchanged.');return true;}}/>}
   <WorkflowGuide selected={selected} onTemplate={id=>{const schema=SCHEMAS.find(s=>s.id===id);if(schema)download(schema.id+'-template.csv',schema.columns.join(','));}}/>
   <ConnectorPanel onImport={data=>{try{if(sourceRevisionRef.current!==sourceRevision)throw Error('Workspace changed while importing. Review the active company and retry.');const pilot=data.source.kind==='xero'||data.source.kind==='shopify';if((pilot&&!demo&&datasets.some(d=>d.source?.kind!==data.source.kind))||(connectorDemo&&!pilot))throw Error('Clear the workspace before mixing real data or separate fictional connector pilots.');if(pilot)setSourceOrg('');const result=mergeConnectedSource(datasets,data,demo);loadDatasets(result.datasets);setMessage(result.refreshed?'Connected source refreshed. Existing saved versions unchanged. Review mappings and recalculate.':'Connected source loaded. Review fields and matching snapshot date before calculating.');if(demo){const now=data.asOf??dateNow();setStart(now.slice(0,7)+'-01');setAsOf(now);}else if(data.asOf&&datasets.length===0){setAsOf(data.asOf);setStart(data.asOf.slice(0,7)+'-01');}else if(result.refreshed&&data.asOf&&data.asOf!==asOf){setMessage('Connected snapshot refreshed as of '+data.asOf+'. Select a matching reporting date before calculating. Saved versions unchanged.');}return true;}catch(e){setErrors([e instanceof Error?e.message:'Connected import failed.']);return false;}}}/>
   </section>
